@@ -213,9 +213,6 @@
           <button type="button" onclick="navigateToStore('ملابس')" data-nav="ملابس" class="nav-link-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-plum hover:text-rosegold cursor-pointer">
             ملابس
           </button>
-          <button type="button" onclick="navigateToStore('مكياج')" data-nav="مكياج" class="nav-link-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-plum hover:text-rosegold cursor-pointer">
-            مكياج
-          </button>
           <button type="button" onclick="scrollToOffersSection()" data-nav="العروض" class="nav-link-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-plum hover:text-rosegold flex items-center gap-1 cursor-pointer">
             <span>الأكثر طلباً وعروض</span>
             <span class="w-1.5 h-1.5 rounded-full bg-rosegold"></span>
@@ -270,9 +267,6 @@
         </button>
         <button type="button" onclick="navigateToStore('ملابس')" data-nav="ملابس" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
           ملابس
-        </button>
-        <button type="button" onclick="navigateToStore('مكياج')" data-nav="مكياج" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
-          مكياج
         </button>
         <button type="button" onclick="scrollToOffersSection()" data-nav="العروض" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
           الأكثر طلباً وعروض
@@ -635,7 +629,6 @@
               <li><button type="button" onclick="navigateToStore('بيجامات')" class="hover:text-rosegold transition-colors cursor-pointer">بيجامات حريمي</button></li>
               <li><button type="button" onclick="navigateToStore('إكسسوارات')" class="hover:text-rosegold transition-colors cursor-pointer">إكسسوارات</button></li>
               <li><button type="button" onclick="navigateToStore('ملابس')" class="hover:text-rosegold transition-colors cursor-pointer">ملابس</button></li>
-              <li><button type="button" onclick="navigateToStore('مكياج')" class="hover:text-rosegold transition-colors cursor-pointer">مكياج</button></li>
               <li><button type="button" onclick="navigateToStore('العروض')" class="hover:text-rosegold transition-colors cursor-pointer">الأكثر طلباً وعروض</button></li>
             </ul>
           </div>
@@ -1219,7 +1212,7 @@
                 <input type="file" id="add-prod-img-file" accept="image/*" multiple class="hidden" onchange="handleProductImageFile(this, 'add')" />
                 <button type="button" onclick="document.getElementById('add-prod-img-file').click()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">
                   <svg class="w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                  إضافة صور من الجهاز
+                  إضافة صور من الجهاز (حتى 8 صور)
                 </button>
                 <div id="add-prod-img-previews" class="flex items-center gap-1.5 flex-wrap"></div>
               </div>
@@ -1339,7 +1332,7 @@
             <input type="file" id="edit-prod-img-file" accept="image/*" multiple class="hidden" onchange="handleProductImageFile(this, 'edit')" />
             <button type="button" onclick="document.getElementById('edit-prod-img-file').click()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">
               <svg class="w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              إضافة صور من الجهاز
+              إضافة صور من الجهاز (حتى 8 صور)
             </button>
             <div id="edit-prod-img-previews" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
@@ -1409,18 +1402,29 @@
       if (!prod.image && prod.images.length) prod.image = prod.images[0];
     }
     let _quickViewProductId = null;
+    let _quickViewImgIdx = 0;
 
-    // Switch the main image in the quick-view gallery (index is a number, safe for inline onclick)
+    // Switch the main image in the quick-view gallery (index is a number, safe for inline onclick).
+    // The index wraps around, so swiping past the last photo returns to the first one.
     window.switchQuickViewImage = function (idx) {
       const prod = appState.products.find(p => p.id === _quickViewProductId);
       const imgs = prod ? getProductImages(prod) : [];
+      if (!imgs.length) return;
+      _quickViewImgIdx = ((idx % imgs.length) + imgs.length) % imgs.length;
       const main = document.getElementById("quick-view-main-img");
-      if (main && imgs[idx]) {
-        main.src = sanitizeImageUrl(imgs[idx], main.src);
+      if (main && imgs[_quickViewImgIdx]) {
+        main.src = sanitizeImageUrl(imgs[_quickViewImgIdx], main.src);
         document.querySelectorAll(".qv-thumb").forEach(b => { b.style.borderColor = "transparent"; });
-        const btn = document.querySelector('.qv-thumb[data-idx="' + idx + '"]');
+        const btn = document.querySelector('.qv-thumb[data-idx="' + _quickViewImgIdx + '"]');
         if (btn) btn.style.borderColor = "#B76E79";
       }
+      const counter = document.getElementById("quick-view-img-counter");
+      if (counter) counter.textContent = (_quickViewImgIdx + 1) + " / " + imgs.length;
+    };
+
+    // Step one photo forward (+1) or back (-1), used by swipe and arrow buttons.
+    window.stepQuickViewImage = function (dir) {
+      switchQuickViewImage(_quickViewImgIdx + dir);
     };
 
     // =========================================================================
@@ -1442,17 +1446,6 @@
           <circle cx="160" cy="142" r="6" fill="#F8E5EA" stroke="#B76E79" stroke-width="2"/>
           <path d="M160 152 L174 172 L160 194 L146 172 Z" fill="#F8E5EA" stroke="#B76E79" stroke-width="2.5" stroke-linejoin="round"/>
           <circle cx="160" cy="172" r="4" fill="#B76E79"/>
-        `;
-      } else if (category === "ملابس") {
-        iconPath = `
-          <path d="M138 82 L160 98 L182 82 L195 118 L178 124 L192 212 L128 212 L142 124 L125 118 Z" fill="#F8E5EA" stroke="#B76E79" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M142 132 L178 132" stroke="#B76E79" stroke-width="2" stroke-linecap="round"/>
-        `;
-      } else if (category === "مكياج") {
-        iconPath = `
-          <rect x="142" y="140" width="36" height="68" rx="6" fill="#F8E5EA" stroke="#B76E79" stroke-width="2.5"/>
-          <rect x="147" y="114" width="26" height="26" rx="3" fill="#FFFFFF" stroke="#B76E79" stroke-width="2.2"/>
-          <path d="M149 114 L149 94 C149 88, 171 84, 171 96 L171 114 Z" fill="#C9828D" stroke="#B76E79" stroke-width="2.2"/>
         `;
       } else {
         iconPath = `
@@ -1833,9 +1826,9 @@
                   <p class="text-[11px] text-plum-muted line-clamp-1 mt-0.5">${escapeHtml(item.fabric)}</p>
                 </div>
 
-                <div class="flex flex-wrap items-baseline gap-1.5 mt-1.5">
+                <div class="flex items-baseline gap-1.5 mt-1.5">
                   <span class="text-sm sm:text-base font-extrabold text-rosegold">${item.price} ج.م</span>
-                  ${item.oldPrice && item.oldPrice > item.price ? `<span class="text-[11px] text-plum-muted line-through">${item.oldPrice} ج.م</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-blush-tint text-rosegold">خصم ${Math.round(((item.oldPrice - item.price) / item.oldPrice) * 100)}%</span>` : ""}
+                  ${item.oldPrice ? `<span class="text-[11px] text-plum-muted line-through">${item.oldPrice} ج.م</span>` : ""}
                 </div>
               </div>
             </div>
@@ -1967,8 +1960,6 @@
         "الكل": "جميع منتجات رزان",
         "بيجامات": "قسم البيجامات الحريمي",
         "إكسسوارات": "قسم الإكسسوارات المطلية",
-        "ملابس": "قسم الملابس النسائية",
-        "مكياج": "قسم المكياج ومستحضرات التجميل",
         "العروض": "الأكثر طلباً وعروض التوفير"
       };
       if (heading) heading.textContent = headingMap[appState.selectedCategory] || "منتجات رزان";
@@ -2053,9 +2044,9 @@
             </div>
 
             <div class="p-3 sm:p-4 pt-2 space-y-2.5">
-              <div class="flex flex-wrap items-baseline gap-1.5">
+              <div class="flex items-baseline gap-1.5">
                 <span class="text-sm sm:text-base font-extrabold text-rosegold">${product.price} ج.م</span>
-                ${product.oldPrice && product.oldPrice > product.price ? `<span class="text-[11px] text-plum-muted line-through">${product.oldPrice} ج.م</span><span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blush-tint text-rosegold">خصم ${Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%</span>` : ""}
+                ${product.oldPrice ? `<span class="text-[11px] text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
               </div>
 
               <button
@@ -2130,18 +2121,24 @@
       const isOut = product.stock <= 0;
       const safeIdJs = escapeJsStr(product.id);
       _quickViewProductId = product.id;
+      _quickViewImgIdx = 0;
 
       body.innerHTML = `
         <div class="bg-blush-soft relative flex flex-col">
-          <div class="aspect-[4/5] sm:aspect-auto sm:flex-1 relative">
+          <div id="quick-view-main-wrap" style="touch-action: pan-y;" class="aspect-[4/5] sm:aspect-auto sm:flex-1 relative">
             <img
               id="quick-view-main-img"
               src="${escapeHtml(safeImg)}"
               alt="${escapeHtml(product.name)}"
               onerror="this.onerror=null; this.src='${fallbackSvg}';"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover select-none"
+              draggable="false"
             />
             ${product.badge ? `<span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold rose-gold-gradient text-white shadow-xs">${escapeHtml(product.badge)}</span>` : ""}
+            ${_qvImgs.length > 1 ? `
+            <button type="button" onclick="stepQuickViewImage(1)" aria-label="الصورة التالية" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">‹</button>
+            <button type="button" onclick="stepQuickViewImage(-1)" aria-label="الصورة السابقة" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">›</button>
+            <span id="quick-view-img-counter" class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold">1 / ${_qvImgs.length}</span>` : ""}
           </div>
           ${_qvImgs.length > 1 ? `<div class="flex gap-2 p-2 overflow-x-auto no-scrollbar">${_qvImgs.map((im, i) => `
             <button type="button" onclick="switchQuickViewImage(${i})" data-idx="${i}" style="border:2px solid ${i === 0 ? "#B76E79" : "transparent"}" class="qv-thumb shrink-0 rounded-lg overflow-hidden cursor-pointer">
@@ -2210,6 +2207,22 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       focusModal(modal);
+      // Swipe left/right on the main photo to flip between product photos
+      // (touch-action: pan-y on the wrapper keeps vertical scrolling working).
+      const _qvWrap = document.getElementById("quick-view-main-wrap");
+      if (_qvWrap) {
+        let _qvTouchX = null;
+        _qvWrap.addEventListener("touchstart", function (e) {
+          if (e.touches && e.touches.length) _qvTouchX = e.touches[0].clientX;
+        }, { passive: true });
+        _qvWrap.addEventListener("touchend", function (e) {
+          if (_qvTouchX == null) return;
+          const _endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : _qvTouchX;
+          const _dx = _endX - _qvTouchX;
+          _qvTouchX = null;
+          if (Math.abs(_dx) > 40) stepQuickViewImage(_dx < 0 ? 1 : -1);
+        }, { passive: true });
+      }
       // Let the phone's system back button close the quick view instead of
       // leaving the store: one history entry per modal opening.
       if (!_quickViewHistoryPushed) {
@@ -3068,13 +3081,12 @@
         showToast("كمّلي بيانات EmailJS الأول (Public Key و Service ID و Template ID والإيميل)", "error");
         return;
       }
-      const _testDep = calcDeposit(150);
       const testOrder = {
         id: "#RZ-TEST", customerName: "عميلة تجريبية", phone: "01012345678",
         governorate: "الشرقية", address: "عنوان تجريبي", notes: "إيميل تجريبي من لوحة الإدارة",
         items: [{ name: "بيجامة تجريبية", variant: "M", qty: 1, price: 100 }],
-        subtotal: 100, shipping: 50, grandTotal: 150, depositRequired: _testDep,
-        remainingOnDelivery: 150 - _testDep, depositMethod: "فودافون كاش", createdAt: new Date().toLocaleString("ar-EG")
+        subtotal: 100, shipping: 50, grandTotal: 150, depositRequired: 30,
+        remainingOnDelivery: 120, depositMethod: "فودافون كاش", createdAt: new Date().toLocaleString("ar-EG")
       };
       showToast("جاري إرسال الإيميل التجريبي...");
       sendOrderEmail(testOrder).then(sent => {
@@ -3205,7 +3217,6 @@
     let _firestoreModulePromise = null;
     let _firestoreInstance = null;
     let _firestoreListenersStarted = false;
-    let _adminOrdersListenerStarted = false;
 
     async function getFirebaseAuth() {
       if (_authInstance) return _authInstance;
@@ -3221,14 +3232,6 @@
       const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }] = await _authModulePromise;
       const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_AUTH_CONFIG);
       const auth = getAuth(app);
-      onAuthStateChanged(auth, (user) => {
-        if (user && isEmailAuthorized(user.email)) {
-          _verifiedAdminEmail = user.email;
-          startAdminOrdersListener();
-        } else {
-          _verifiedAdminEmail = null;
-        }
-      });
       _authInstance = { app, auth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut };
       return _authInstance;
     }
@@ -3256,13 +3259,10 @@
     async function syncProductToFirestore(product) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !product?.id) return false;
+        if (!fsCtx || !product?.id) return;
         await fsCtx.setDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id), product);
-        return true;
       } catch (e) {
         console.warn("Firestore product sync error:", e.message);
-        showToast("تعذر مزامنة المنتج مع السحابة — تأكدي من تسجيل الدخول وحجم الصور", "error");
-        return false;
       }
     }
     // Sync any DEFAULT_PRODUCTS missing from the cloud list (e.g. a product
@@ -3421,10 +3421,10 @@
         }
       }, (err) => console.warn("Settings snapshot error:", err.message));
 
-      // 2. Products listener
+      // 2. Products listener (seeds default products once if collection is empty)
       let seededOnce = false;
       onSnapshot(collection(db, "razan_products"), async (snapshot) => {
-        if (snapshot.empty && !seededOnce && DEFAULT_PRODUCTS.length > 0) {
+        if (snapshot.empty && !seededOnce) {
           seededOnce = true;
           try {
             await seedDefaultProductsToFirestore(fsCtx);
@@ -3433,44 +3433,48 @@
           }
           return;
         }
-        const cloudProducts = [];
-        snapshot.forEach((d) => {
-          const p = d.data();
-          if (p && p.name && typeof p.price === "number") {
-            cloudProducts.push({ ...p, id: p.id || d.id });
+        if (!snapshot.empty) {
+          const cloudProducts = [];
+          snapshot.forEach((d) => {
+            const p = d.data();
+            if (p && p.name && typeof p.price === "number") {
+              cloudProducts.push({ ...p, id: p.id || d.id });
+            }
+          });
+          if (cloudProducts.length > 0) {
+            const orderMap = new Map(DEFAULT_PRODUCTS.map((p, idx) => [p.id, idx]));
+            cloudProducts.sort((a, b) => {
+              const ia = orderMap.has(a.id) ? orderMap.get(a.id) : -1;
+              const ib = orderMap.has(b.id) ? orderMap.get(b.id) : -1;
+              if (ia !== -1 && ib !== -1) return ia - ib;
+              if (ia === -1 && ib !== -1) return -1;
+              if (ia !== -1 && ib === -1) return 1;
+              return String(b.id).localeCompare(String(a.id));
+            });
+            appState.products = cloudProducts;
+            if (!_productsCloudReady) {
+              _productsCloudReady = true;
+              if (_productsFallbackTimer) { clearTimeout(_productsFallbackTimer); _productsFallbackTimer = null; }
+            }
+            appState.products.forEach(p => normalizeProductImages(p));
+            appState.products.forEach((p) => {
+              if (!appState.selectedVariants[p.id] && p.variants?.length) {
+                appState.selectedVariants[p.id] = p.variants[0];
+              }
+            });
+            try {
+              localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(appState.products));
+            } catch (_) {}
+            renderOffersShowcase();
+            renderCategoryTabs();
+            renderProductsGrid();
+            syncMissingDefaultProducts();
+            const prodCountEl = document.getElementById("admin-prod-count");
+            if (prodCountEl) prodCountEl.textContent = appState.products.length;
+            if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
+              renderAdminProductsList();
+            }
           }
-        });
-        const orderMap = new Map(DEFAULT_PRODUCTS.map((p, idx) => [p.id, idx]));
-        cloudProducts.sort((a, b) => {
-          const ia = orderMap.has(a.id) ? orderMap.get(a.id) : -1;
-          const ib = orderMap.has(b.id) ? orderMap.get(b.id) : -1;
-          if (ia !== -1 && ib !== -1) return ia - ib;
-          if (ia === -1 && ib !== -1) return -1;
-          if (ia !== -1 && ib === -1) return 1;
-          return String(b.id).localeCompare(String(a.id));
-        });
-        appState.products = cloudProducts;
-        if (!_productsCloudReady) {
-          _productsCloudReady = true;
-          if (_productsFallbackTimer) { clearTimeout(_productsFallbackTimer); _productsFallbackTimer = null; }
-        }
-        appState.products.forEach(p => normalizeProductImages(p));
-        appState.products.forEach((p) => {
-          if (!appState.selectedVariants[p.id] && p.variants?.length) {
-            appState.selectedVariants[p.id] = p.variants[0];
-          }
-        });
-        try {
-          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(appState.products));
-        } catch (_) {}
-        renderOffersShowcase();
-        renderCategoryTabs();
-        renderProductsGrid();
-        syncMissingDefaultProducts();
-        const prodCountEl = document.getElementById("admin-prod-count");
-        if (prodCountEl) prodCountEl.textContent = appState.products.length;
-        if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
-          renderAdminProductsList();
         }
       }, (err) => console.warn("Products snapshot error:", err.message));
 
@@ -3491,16 +3495,8 @@
         }
         updateCartFinancials();
       }, (err) => console.warn("Promos snapshot error:", err.message));
-    }
 
-    // 3. Admin-only Orders listener (attached only after admin Google sign-in
-    // so Firestore rules never kill the listener before authentication).
-    async function startAdminOrdersListener() {
-      if (_adminOrdersListenerStarted) return;
-      const fsCtx = await getFirestoreDb();
-      if (!fsCtx) return;
-      _adminOrdersListenerStarted = true;
-      const { db, collection, onSnapshot, query, orderBy } = fsCtx;
+      // 3. Orders listener (ordered newest first)
       const ordersQuery = query(collection(db, "razan_orders"), orderBy("createdAtTs", "desc"));
       onSnapshot(ordersQuery, (snapshot) => {
         const cloudOrders = [];
@@ -3508,10 +3504,12 @@
           const o = d.data();
           if (o) cloudOrders.push(o);
         });
+        // Merge: if an order was changed on this device more recently than
+        // the cloud copy (e.g. status just updated but the cloud write
+        // failed), keep the local version and retry syncing it instead of
+        // silently reverting to the stale cloud status on refresh.
         const localById = new Map(appState.orders.map(o => [o.id, o]));
-        const seenIds = new Set();
-        const merged = cloudOrders.map(co => {
-          seenIds.add(co.id);
+        appState.orders = cloudOrders.map(co => {
           const lo = localById.get(co.id);
           if (lo && (lo.updatedAt || 0) > (co.updatedAt || 0)) {
             saveOrderToFirestore(lo);
@@ -3519,7 +3517,6 @@
           }
           return co;
         });
-        appState.orders = merged;
         appState.orders.forEach(normalizeOrderStatus);
         try {
           localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
@@ -3529,10 +3526,7 @@
         if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "orders") {
           renderAdminOrdersList();
         }
-      }, (err) => {
-        _adminOrdersListenerStarted = false;
-        console.warn("Orders snapshot error:", err.message);
-      });
+      }, (err) => console.warn("Orders snapshot error:", err.message));
     }
 
     function isEmailAuthorized(email) {
@@ -3627,9 +3621,6 @@
     window.openAdminModal = async function () {
       try {
         const fb = await getFirebaseAuth();
-        if (fb && typeof fb.auth.authStateReady === "function") {
-          await fb.auth.authStateReady();
-        }
         if (fb && fb.auth.currentUser && isEmailAuthorized(fb.auth.currentUser.email)) {
           _verifiedAdminEmail = fb.auth.currentUser.email;
           showAdminModalContent();
@@ -3646,7 +3637,6 @@
     };
 
     function showAdminModalContent() {
-      startAdminOrdersListener();
       syncMissingDefaultProducts();
       document.getElementById("admin-set-whatsapp").value = appState.settings.whatsapp;
       document.getElementById("admin-set-whatsapp2").value = appState.settings.whatsapp2 || "";
@@ -3762,7 +3752,7 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          const MAX = 720;
+          const MAX = 900;
           let w = img.width, h = img.height;
           if (w > MAX || h > MAX) {
             const scale = MAX / Math.max(w, h);
@@ -3778,13 +3768,22 @@
             const r2 = new FileReader();
             r2.onload = function (ev) { done(String(ev.target.result || "")); };
             r2.readAsDataURL(blob);
-          }, "image/jpeg", 0.74);
+          }, "image/jpeg", 0.82);
         };
         img.onerror = function () { done(""); };
         img.src = String(e.target.result || "");
       };
       reader.onerror = function () { done(""); };
       reader.readAsDataURL(file);
+    }
+
+    // Product photos: up to 8 per product (was 4). Firestore allows 1 MB per
+    // product document, so the real limit is total size — picked photos together
+    // must stay under ~900K characters of base64 (~675 KB) or the save fails.
+    const MAX_PRODUCT_IMAGES = 8;
+    const MAX_PRODUCT_IMAGES_CHARS = 900000;
+    function pickedImagesTotalChars(arr) {
+      return arr.reduce((n, s) => n + String(s || "").length, 0);
     }
 
     window.handleProductImageFile = function (input, kind) {
@@ -3794,20 +3793,32 @@
         input.value = "";
         return;
       }
-      if (files.length > 4) showToast("أقصى عدد 4 صور للمنتج الواحد — تم أخذ أول 4 صور", "error");
-      const queue = files.slice(0, 4);
-      let done = 0, added = 0;
+      const targetArr = kind === "edit" ? _editProdImages : _addProdImages;
+      const slotsLeft = Math.max(0, MAX_PRODUCT_IMAGES - targetArr.length);
+      if (slotsLeft <= 0) {
+        showToast("وصلتي لأقصى عدد صور (8) — احذفي صورة أولاً لإضافة غيرها", "error");
+        input.value = "";
+        return;
+      }
+      if (files.length > slotsLeft) showToast(`أقصى عدد 8 صور للمنتج الواحد — تم أخذ أول ${slotsLeft} صور من اختيارك`, "error");
+      const queue = files.slice(0, slotsLeft);
+      let done = 0, added = 0, skippedSize = 0;
       queue.forEach(file => {
         compressImageFile(file, function (dataUrl) {
           done++;
           if (dataUrl) {
-            if (kind === "edit") _editProdImages.push(dataUrl);
-            else _addProdImages.push(dataUrl);
-            added++;
-            renderPickedImages(kind);
+            const arr = kind === "edit" ? _editProdImages : _addProdImages;
+            if (pickedImagesTotalChars(arr) + dataUrl.length > MAX_PRODUCT_IMAGES_CHARS) {
+              skippedSize++;
+            } else {
+              arr.push(dataUrl);
+              added++;
+              renderPickedImages(kind);
+            }
           }
           if (done === queue.length) {
-            showToast(added ? `تم تجهيز ${added} صورة` : "تعذر قراءة الصور، جربي صوراً أخرى");
+            if (skippedSize) showToast("بعض الصور حجمها كبير ولم تُضف — قلّلي عدد الصور أو اختاري صوراً أصغر", "error");
+            else showToast(added ? `تم تجهيز ${added} صورة` : "تعذر قراءة الصور، جربي صوراً أخرى");
           }
         });
       });
@@ -4027,7 +4038,7 @@
       prod.price = price;
       prod.stock = Math.max(0, Math.floor(stock));
       prod.oldPrice = oldPrice > price ? oldPrice : null;
-      prod.badge = badge || null;
+      prod.badge = badge || prod.badge || null;
       prod.isOffer = category === "العروض";
       if (variants.length) {
         prod.variants = variants;
@@ -4229,6 +4240,14 @@
         closeAdminModal();
         closeGoogleAuthModal();
         closeEditProductModal();
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const qv = document.getElementById("quick-view-modal");
+        if (qv && !qv.classList.contains("hidden")) {
+          // In this RTL gallery, moving left shows the next photo.
+          stepQuickViewImage(e.key === "ArrowLeft" ? 1 : -1);
+          e.preventDefault();
+        }
       }
     });
 
