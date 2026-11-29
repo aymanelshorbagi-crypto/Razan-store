@@ -1488,6 +1488,20 @@
       if (color) return color;
       return size || "";
     }
+    // Color -> photo (added 2026-11-29): photos match colors BY ORDER —
+    // 1st photo = 1st color, 2nd photo = 2nd color, and so on. Tapping a
+    // color therefore shows that color's photo on the card, in the offers
+    // showcase and in the quick view. A color with no matching photo
+    // (fewer photos than colors) keeps the first photo.
+    function colorImageIndex(prod) {
+      const imgs = getProductImages(prod);
+      const ci = getProductColors(prod).indexOf(getSelectedColor(prod));
+      return (ci > 0 && imgs.length > ci) ? ci : 0;
+    }
+    function displayImage(prod) {
+      const imgs = getProductImages(prod);
+      return imgs.length ? imgs[colorImageIndex(prod)] : "";
+    }
     // Color dots shared by the card, the offers showcase and the quick view.
     // A custom color name that is not in the palette has no hex, so it renders
     // as a small text pill instead of a dot.
@@ -1904,7 +1918,7 @@
       container.innerHTML = showcaseItems.map(item => {
         const selectedSize = getSelectedSize(item);
         const fallbackSvg = createRoseGoldIllustrationUrl(item.category, item.name);
-        const safeImg = sanitizeImageUrl(primaryImage(item), fallbackSvg);
+        const safeImg = sanitizeImageUrl(displayImage(item), fallbackSvg);
         const _imgs = getProductImages(item);
         const isOut = item.stock <= 0;
         const safeIdJs = escapeJsStr(item.id);
@@ -2084,7 +2098,7 @@
       grid.innerHTML = filtered.map(product => {
         const selectedVar = getSelectedSize(product);
         const fallbackSvg = createRoseGoldIllustrationUrl(product.category, product.name);
-        const safeImg = sanitizeImageUrl(primaryImage(product), fallbackSvg);
+        const safeImg = sanitizeImageUrl(displayImage(product), fallbackSvg);
         const _imgs = getProductImages(product);
         const isOut = product.stock <= 0;
         const isLow = product.stock > 0 && product.stock <= 5;
@@ -2237,12 +2251,12 @@
       const body = document.getElementById("quick-view-body");
       const selectedVar = getSelectedSize(product);
       const fallbackSvg = createRoseGoldIllustrationUrl(product.category, product.name);
-      const safeImg = sanitizeImageUrl(primaryImage(product), fallbackSvg);
       const _qvImgs = getProductImages(product);
       const isOut = product.stock <= 0;
       const safeIdJs = escapeJsStr(product.id);
       _quickViewProductId = product.id;
-      _quickViewImgIdx = 0;
+      _quickViewImgIdx = colorImageIndex(product);
+      const safeImg = sanitizeImageUrl(_qvImgs[_quickViewImgIdx] || primaryImage(product), fallbackSvg);
 
       body.innerHTML = `
         <div class="bg-blush-soft relative flex flex-col">
@@ -2259,10 +2273,10 @@
             ${_qvImgs.length > 1 ? `
             <button type="button" onclick="stepQuickViewImage(1)" aria-label="الصورة التالية" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">‹</button>
             <button type="button" onclick="stepQuickViewImage(-1)" aria-label="الصورة السابقة" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">›</button>
-            <span id="quick-view-img-counter" class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold">1 / ${_qvImgs.length}</span>` : ""}
+            <span id="quick-view-img-counter" class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold">${_quickViewImgIdx + 1} / ${_qvImgs.length}</span>` : ""}
           </div>
           ${_qvImgs.length > 1 ? `<div class="flex gap-2 p-2 overflow-x-auto no-scrollbar">${_qvImgs.map((im, i) => `
-            <button type="button" onclick="switchQuickViewImage(${i})" data-idx="${i}" style="border:2px solid ${i === 0 ? "#B76E79" : "transparent"}" class="qv-thumb shrink-0 rounded-lg overflow-hidden cursor-pointer">
+            <button type="button" onclick="switchQuickViewImage(${i})" data-idx="${i}" style="border:2px solid ${i === _quickViewImgIdx ? "#B76E79" : "transparent"}" class="qv-thumb shrink-0 rounded-lg overflow-hidden cursor-pointer">
               <img src="${escapeHtml(sanitizeImageUrl(im, fallbackSvg))}" alt="صورة ${i + 1}" class="w-14 h-16 object-cover" />
             </button>`).join("")}</div>` : ""}
         </div>
@@ -2422,7 +2436,7 @@
           price: product.price,
           variant,
           qty: 1,
-          image: primaryImage(product)
+          image: displayImage(product)
         });
       }
 
