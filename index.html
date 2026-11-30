@@ -5,6 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8FA'/%3E%3Cpath d='M22 48V17H34.5C40.5 17 44.3 20.2 44.3 25.3C44.3 29.5 41.5 32.4 37.2 33.3L45.7 48H40.1L32.5 34H27.1V48H22ZM27.1 30.1H33.8C37.5 30.1 39.6 28.2 39.6 25.3C39.6 22.4 37.5 20.7 33.8 20.7H27.1V30.1Z' fill='%23B76E79'/%3E%3C/svg%3E">
   <title>رزان | RAZAN — بيجامات، إكسسوارات وملابس أنيقة</title>
+  <meta name="description" content="متجر رزان — بيجامات قطن وستان، إكسسوارات، ملابس كاجوال وميكب أورجينال. ديبوزت 25% والباقي عند الاستلام، شحن لكل المحافظات." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="RAZAN | رزان" />
+  <meta property="og:title" content="رزان | RAZAN — بيجامات، إكسسوارات وملابس أنيقة" />
+  <meta property="og:description" content="بيجامات قطن وستان، إكسسوارات، ملابس كاجوال وميكب أورجينال. ديبوزت 25% والباقي عند الاستلام." />
+  <meta property="og:url" content="https://razan-store.pages.dev/" />
+  <!-- og:url + canonical: change both if you move to a custom domain -->
+  <link rel="canonical" href="https://razan-store.pages.dev/" />
+  <meta name="theme-color" content="#B76E79" />
+  <meta property="og:image" content="https://razan-store.pages.dev/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="رزان | RAZAN — بيجامات، إكسسوارات وملابس أنيقة" />
+  <meta name="twitter:description" content="بيجامات قطن وستان، إكسسوارات، ملابس كاجوال وميكب أورجينال. ديبوزت 25% والباقي عند الاستلام." />
+  <meta name="twitter:image" content="https://razan-store.pages.dev/assets/og-image.jpg" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"OnlineStore","name":"RAZAN | رزان","url":"https://razan-store.pages.dev/","sameAs":["https://www.facebook.com/share/1FUvX4vgSQ/","https://www.instagram.com/razan.store.eg/","https://www.tiktok.com/@razan.store.eg"],"contactPoint":{"@type":"ContactPoint","contactType":"customer service","availableLanguage":"ar"}}
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -382,6 +401,16 @@
       </div>
     </section>
 
+    <section id="reviews-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12">
+      <div class="border-t border-blush-border pt-7">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-xl font-extrabold text-plum">💬 آراء عميلاتنا</h2>
+          <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">تقييمات حقيقية من عميلات استلموا طلباتهم</p>
+        </div>
+        <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5"></div>
+      </div>
+    </section>
+
 
 
   <!-- ===================================================================== -->
@@ -553,7 +582,7 @@
         <h2 class="text-base sm:text-lg font-extrabold text-plum mb-1">تتبعي طلبك</h2>
         <p class="text-xs text-plum-muted mb-4">اكتبي رقم الطلب ورقم الموبايل اللي طلبتي بيه عشان تشوفي حالة الطلب لحظياً من أي جهاز.</p>
         <div class="space-y-3">
-          <input type="text" id="track-order-ref" dir="ltr" placeholder="#RZ-1001" class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <input type="text" id="track-order-ref" dir="ltr" placeholder="#RZ-123456" class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
           <input type="tel" id="track-order-phone" dir="ltr" maxlength="11" placeholder="01012345678" class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
           <button type="button" onclick="trackOrder()" class="w-full py-3 rounded-full rose-gold-gradient text-white font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer">عرض حالة الطلب</button>
           <div id="track-order-result"></div>
@@ -892,7 +921,7 @@
       </div>
 
       <div>
-        <span class="px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-extrabold" id="modal-order-ref">#RZ-1001</span>
+        <span class="px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-extrabold" id="modal-order-ref">#RZ-123456</span>
         <h3 class="text-lg sm:text-xl font-extrabold text-plum mt-2">تم تجهيز طلبك بنجاح!</h3>
         <p id="modal-deposit-reminder" class="text-xs sm:text-sm text-plum-muted mt-1.5 leading-relaxed">
           لإتمام حجز القطع، يرجى تحويل <strong class="text-rosegold">ديبوزت 25% من إجمالي الطلب</strong> وإرسال صورة التحويل (سكرين شوت) في محادثة واتساب.
@@ -1034,6 +1063,9 @@
         </button>
         <button type="button" onclick="switchAdminTab('promos')" id="admin-tab-btn-promos" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
           أكواد الخصم
+        </button>
+        <button type="button" onclick="switchAdminTab('reviews')" id="admin-tab-btn-reviews" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
+          آراء العميلات
         </button>
       </div>
 
@@ -1235,6 +1267,40 @@
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">أكواد الخصم الحالية</h3>
           <div id="admin-promos-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="admin-panel-reviews" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl space-y-4">
+          <h3 class="text-sm font-extrabold text-plum">إضافة تقييم عميلة</h3>
+          <p class="text-[11px] text-plum-muted leading-relaxed">بعد ما العميلة تستلم طلبها، اطلبي منها تقييم على واتساب، وبعدين ضيفيه هنا — الاسم والتقييم والكلام زي ما قالته بالظبط، من غير تعديل.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-plum mb-1">اسم العميلة *</label>
+              <input type="text" id="review-new-name" placeholder="مثال: سارة" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-plum mb-1">التقييم (نجوم)</label>
+              <select id="review-new-stars" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★☆ (4)</option>
+                <option value="3">★★★☆☆ (3)</option>
+              </select>
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-plum mb-1">كلام العميلة *</label>
+              <textarea id="review-new-text" rows="2" placeholder="مثال: الخامة ممتازة والمقاس مضبوط، والتوصيل كان سريع" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold"></textarea>
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-plum mb-1">المنتج (اختياري)</label>
+              <input type="text" id="review-new-product" placeholder="مثال: طقم شتوي أنيق" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+            </div>
+          </div>
+          <button type="button" onclick="addAdminReview()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">إضافة التقييم</button>
+        </div>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl">
+          <h3 class="text-sm font-extrabold text-plum mb-3">التقييمات الحالية</h3>
+          <div id="admin-reviews-list" class="space-y-2"></div>
         </div>
       </div>
 
@@ -1558,6 +1624,7 @@
       CART: "razan_store_cart_v1",
       PROMOS: "razan_store_promos_v1",
       APPLIED_PROMO: "razan_applied_promo_v1",
+      REVIEWS: "razan_store_reviews_v1",
       SYNCED_DEFAULTS: "razan_synced_defaults_v1"
     };
 
@@ -1590,7 +1657,8 @@
       lastWhatsAppReceiptText: "",
       adminTab: "settings",
       promos: [],
-      appliedPromoCode: ""
+      appliedPromoCode: "",
+      reviews: []
     };
 
     function loadPersistedData() {
@@ -1619,6 +1687,11 @@
         if (savedPromos) {
           const parsedPromos = JSON.parse(savedPromos);
           if (Array.isArray(parsedPromos)) appState.promos = parsedPromos.filter(p => p && p.code);
+        }
+        const savedReviews = localStorage.getItem(STORAGE_KEYS.REVIEWS);
+        if (savedReviews) {
+          const parsedReviews = JSON.parse(savedReviews);
+          if (Array.isArray(parsedReviews)) appState.reviews = parsedReviews.filter(r => r && r.name && r.text);
         }
         const savedPromoCode = localStorage.getItem(STORAGE_KEYS.APPLIED_PROMO);
         if (savedPromoCode) appState.appliedPromoCode = savedPromoCode;
@@ -1991,6 +2064,32 @@
         </div>`).join("");
     }
 
+    // Product structured data for search engines: rebuilt from the live
+    // catalog on every render, so it never lists stale or invented products.
+    // Only products with a real https image get an image (data-URL images
+    // are not valid in JSON-LD).
+    function updateProductJsonLd() {
+      try {
+        let tag = document.getElementById("product-jsonld");
+        if (!tag) {
+          tag = document.createElement("script");
+          tag.type = "application/ld+json";
+          tag.id = "product-jsonld";
+          document.head.appendChild(tag);
+        }
+        const items = (appState.products || []).filter(p => p && p.price > 0).slice(0, 20).map(p => {
+          const img = getProductImages(p).find(u => typeof u === "string" && /^https?:\/\//.test(u));
+          const offer = { "@type": "Offer", price: p.price, priceCurrency: "EGP",
+            availability: (p.stock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" };
+          const prod = { "@type": "Product", name: p.name, description: p.description || p.name, offers: offer };
+          if (img) prod.image = img;
+          return prod;
+        });
+        tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList",
+          itemListElement: items.map((item, i) => ({ "@type": "ListItem", position: i + 1, item })) });
+      } catch (_) {}
+    }
+
     function renderProductsGrid() {
       const grid = document.getElementById("products-grid");
       const emptyState = document.getElementById("empty-catalog-state");
@@ -2113,6 +2212,7 @@
           </article>
         `;
       }).join("");
+      updateProductJsonLd();
     }
 
     window.setCatalogCategory = function (cat) {
@@ -2240,6 +2340,11 @@
 
             <div class="bg-blush-soft rounded-xl p-2.5 text-[11px] text-plum border border-blush-border">
               ✦ يحجز بديبوزت <strong>${getDepositPercent()}%</strong> من إجمالي الطلب والباقي عند الاستلام مع المعاينة.
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔍 معاينة قبل الاستلام</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔄 استبدال المقاس خلال 7 أيام</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🚚 شحن لكل المحافظات</span>
             </div>
           </div>
 
@@ -2612,6 +2717,102 @@
       updateCartFinancials();
     };
 
+    // =========================================================================
+    // Customer reviews (آراء العميلات) — the admin adds them from real
+    // customer messages after delivery; nothing is invented. Reviews are
+    // stored in the `razan_reviews` Firestore collection (public read) and
+    // mirrored in localStorage. The storefront section stays hidden until
+    // the first real review exists, so the store never shows fake reviews.
+    // =========================================================================
+    function persistReviews() {
+      try { localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(appState.reviews)); } catch (_) {}
+    }
+
+    function reviewStarsHtml(stars) {
+      const s = Math.max(1, Math.min(5, Number(stars) || 5));
+      return "★".repeat(s) + "☆".repeat(5 - s);
+    }
+
+    function renderReviews() {
+      const section = document.getElementById("reviews-section");
+      const list = document.getElementById("reviews-list");
+      if (!section || !list) return;
+      const reviews = appState.reviews || [];
+      section.classList.toggle("hidden", reviews.length === 0);
+      if (!reviews.length) { list.innerHTML = ""; return; }
+      list.innerHTML = reviews.map(r => `
+        <div class="bg-white rounded-3xl p-5 border border-blush-border shadow-2xs">
+          <div class="text-rosegold text-sm tracking-wide mb-1" dir="ltr">${reviewStarsHtml(r.stars)}</div>
+          <p class="text-xs sm:text-sm text-plum leading-relaxed">"${escapeHtml(r.text)}"</p>
+          <div class="text-[11px] font-bold text-plum-muted mt-3">${escapeHtml(r.name)}${r.product ? " • " + escapeHtml(r.product) : ""}</div>
+        </div>`).join("");
+    }
+
+    async function syncReviewToFirestore(review) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || !review?.id) return;
+        await fsCtx.setDoc(fsCtx.doc(fsCtx.db, "razan_reviews", review.id), review);
+      } catch (e) {
+        console.warn("Firestore review sync error:", e.message);
+      }
+    }
+
+    async function deleteReviewFromFirestore(review) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || !review?.id) return;
+        await fsCtx.deleteDoc(fsCtx.doc(fsCtx.db, "razan_reviews", review.id));
+      } catch (e) {
+        console.warn("Firestore review delete error:", e.message);
+      }
+    }
+
+    window.addAdminReview = function () {
+      const name = document.getElementById("review-new-name")?.value.trim();
+      const text = document.getElementById("review-new-text")?.value.trim();
+      const product = document.getElementById("review-new-product")?.value.trim();
+      const stars = Math.max(1, Math.min(5, Number(document.getElementById("review-new-stars")?.value) || 5));
+      if (!name) { showToast("اكتبي اسم العميلة الأول", "error"); return; }
+      if (!text) { showToast("اكتبي كلام العميلة الأول", "error"); return; }
+      const review = { id: "review-" + Date.now(), name, stars, text, product: product || "", createdAt: Date.now() };
+      appState.reviews.unshift(review);
+      persistReviews();
+      syncReviewToFirestore(review);
+      renderReviews();
+      ["review-new-name", "review-new-text", "review-new-product"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      renderAdminReviewsList();
+      showToast("تمت إضافة التقييم");
+    };
+
+    window.deleteAdminReview = function (id) {
+      appState.reviews = appState.reviews.filter(r => r.id !== id);
+      persistReviews();
+      deleteReviewFromFirestore({ id });
+      renderReviews();
+      renderAdminReviewsList();
+      showToast("تم حذف التقييم");
+    };
+
+    function renderAdminReviewsList() {
+      const list = document.getElementById("admin-reviews-list");
+      if (!list) return;
+      if (!appState.reviews.length) {
+        list.innerHTML = `<p class="text-xs text-plum-muted">لسه مفيش تقييمات — ضيفي أول تقييم من النموذج اللي فوق بعد ما عميلة تستلم طلبها.</p>`;
+        return;
+      }
+      list.innerHTML = appState.reviews.map(r => `
+        <div class="flex items-center justify-between gap-2 rounded-2xl border border-blush-border bg-blush-soft/60 px-3 py-2.5">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-plum">${escapeHtml(r.name)} <span class="text-rosegold" dir="ltr">${reviewStarsHtml(r.stars)}</span></div>
+            <div class="text-[11px] text-plum-muted truncate">"${escapeHtml(r.text)}"${r.product ? " • " + escapeHtml(r.product) : ""}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="deleteAdminReview('${escapeJsStr(r.id)}')" class="px-3 py-1.5 rounded-full bg-white border border-red-200 text-[11px] font-bold text-red-600 cursor-pointer">حذف</button>
+          </div>
+        </div>`).join("");
+    }
+
     function renderAdminPromosList() {
       const list = document.getElementById("admin-promos-list");
       if (!list) return;
@@ -2770,8 +2971,12 @@
       return "201008485337";
     }
 
-    window.handleWhatsAppCheckout = function (event) {
+    // Double-submit guard for the checkout (see handleWhatsAppCheckout).
+    let _checkoutSubmitting = false;
+
+    window.handleWhatsAppCheckout = async function (event) {
       event.preventDefault();
+      if (_checkoutSubmitting) return;
       if (appState.cart.length === 0) return;
 
       const name = document.getElementById("checkout-name").value.trim();
@@ -2814,6 +3019,17 @@
         showToast("يرجى استكمال البيانات المطلوبة بشكل صحيح", "error");
         return;
       }
+      // While a checkout is in flight (the order save can take up to 8s on
+      // a weak connection), ignore further submits and disable the button,
+      // so the same order can't be sent twice. The button also shows a
+      // waiting text until then. The flag, the button state and the button
+      // text are restored in the finally block below, so even a JavaScript
+      // error mid-checkout can't leave the customer unable to order.
+      _checkoutSubmitting = true;
+      const _submitBtn = document.querySelector('#whatsapp-checkout-form button[type="submit"]');
+      const _submitBtnHtml = _submitBtn ? _submitBtn.innerHTML : null;
+      if (_submitBtn) { _submitBtn.disabled = true; _submitBtn.textContent = "جاري إرسال طلبك..."; }
+      try {
 
       // Re-validate the promo at checkout: a code deactivated after it was
       // applied must not silently discount the order.
@@ -2827,7 +3043,7 @@
       }
       const { subtotal, discount, promoCode, shipping, grandTotal, depositRequired, remainingOnDelivery } = calculateCartTotals(gov);
 
-      const orderRef = "#RZ-" + Math.floor(1000 + Math.random() * 9000);
+      let orderRef = "#RZ-" + Math.floor(100000 + Math.random() * 900000);
       const nowStr = new Date().toLocaleString("ar-EG", {
         year: "numeric",
         month: "short",
@@ -2865,14 +3081,45 @@
       };
 
       appState.orders.unshift(orderRecord);
-      saveOrderToFirestore(orderRecord);
-      saveTrackingDoc(orderRecord);
+      // Save the order first, then the tracking doc: the Firestore rule
+      // only lets a tracking doc be created when its order already exists,
+      // so the tracking save must wait for the order save to finish.
+      // The save has an 8s timeout (see saveOrderWithTimeout): on a weak
+      // connection the write can hang, and the modal must still open.
+      // Retry ONCE, and only on 'denied' — a rules rejection usually means
+      // another order already owns this number. A timeout means the first
+      // write may still land later, so retrying would create a duplicate
+      // order: never retry on timeout (or on a plain error). If the save
+      // ultimately fails, say so loudly: the customer must still send the
+      // WhatsApp message below, because that is what reaches the admin when
+      // Firestore didn't get the order. (The order email is sent either
+      // way, as a second channel.)
+      let saveRes = await saveOrderWithTimeout(orderRecord);
+      if (saveRes === 'denied') {
+        const freshRef = "#RZ-" + Math.floor(100000 + Math.random() * 900000);
+        orderRecord.id = freshRef;
+        orderRef = freshRef;
+        orderRecord.updatedAt = Date.now();
+        saveRes = await saveOrderWithTimeout(orderRecord);
+      }
+      if (saveRes === 'ok') {
+        saveTrackingDoc(orderRecord);
+      } else {
+        showToast("تعذّر حفظ الطلب في المتجر — من فضلك ابعتي رسالة الواتساب اللي هتظهر دلوقتي، والطلب هيوصلنا منها وهنأكده معاكي", "error");
+      }
       sendOrderEmail(orderRecord).then(sent => {
         if (sent) showToast("تم إرسال إشعار بالطلب على إيميلك");
       });
+      // Aggregate quantities per product (the same product can sit in
+      // several cart lines with different sizes/colors) and decrement each
+      // product once, atomically, via increment(-qty).
+      const _stockDeductions = {};
       appState.cart.forEach(item => {
-        const prod = appState.products.find(p => p.id === item.productId);
-        if (prod) syncProductToFirestore(prod);
+        _stockDeductions[item.productId] = (_stockDeductions[item.productId] || 0) + (item.qty || 0);
+      });
+      Object.keys(_stockDeductions).forEach(pid => {
+        const prod = appState.products.find(p => p.id === pid);
+        if (prod) syncProductStockToFirestore(prod, _stockDeductions[pid]);
       });
 
       const itemsLines = orderRecord.items
@@ -2923,6 +3170,13 @@
       renderProductsGrid();
 
       openOrderSuccessModal(orderRecord, waUrl);
+      } finally {
+        _checkoutSubmitting = false;
+        if (_submitBtn) {
+          _submitBtn.disabled = false;
+          if (_submitBtnHtml !== null) _submitBtn.innerHTML = _submitBtnHtml;
+        }
+      }
     };
 
     function openOrderSuccessModal(order, waUrl) {
@@ -3330,6 +3584,44 @@
         console.warn("Firestore product sync error:", e.message);
       }
     }
+    // Atomic stock decrement for CUSTOMER checkout: increment(-qty) is
+    // applied server-side, so two customers ordering at the same moment
+    // can't overwrite each other's deduction (an absolute { stock } write
+    // would: both read 10, one writes 8, the other writes 7, and the final
+    // stock is 7 instead of 5). The public rule accepts increment writes:
+    // request.resource.data holds the post-increment value, so the stock-only
+    // and at-most-10 checks still apply.
+    // Two edges handled here: (1) a quantity over 10 is split into chunks
+    // of at most 10, because the rule rejects a bigger single decrement;
+    // (2) the live stock is read first and the deduction is capped at
+    // what's actually there, so a stale local copy can't push the stock
+    // below zero and reject the whole write. Admin paths (edit / add /
+    // delete-restore) keep using syncProductToFirestore, because isAdmin()
+    // lets the admin write the whole product.
+    async function syncProductStockToFirestore(product, qty) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || !product?.id) return false;
+        const wanted = Math.max(1, Math.floor(qty || 0));
+        let liveStock = null;
+        try {
+          const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id));
+          if (snap.exists()) liveStock = snap.data().stock;
+        } catch (_) {}
+        const n = liveStock == null ? wanted : Math.min(wanted, Math.max(0, Math.floor(liveStock || 0)));
+        if (n <= 0) return false;
+        let remaining = n;
+        while (remaining > 0) {
+          const chunk = Math.min(remaining, 10);
+          await fsCtx.updateDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id), { stock: fsCtx.increment(-chunk) });
+          remaining -= chunk;
+        }
+        return true;
+      } catch (e) {
+        console.warn("Firestore stock sync error:", e.message);
+        return false;
+      }
+    }
     // Sync any DEFAULT_PRODUCTS missing from the cloud list (e.g. a product
     // added to index.html after the collection was first seeded). Admin-only:
     // Firestore rules reject product creates from anyone else, and this never
@@ -3388,20 +3680,37 @@
       }
     }
 
+    // Returns 'ok', 'denied' (rules rejection — e.g. another order already
+    // owns this number, since setDoc on an existing doc is an update,
+    // admin-only) or 'error' (anything else). Callers need the distinction:
+    // only 'denied' is worth retrying with a fresh order number.
     async function saveOrderToFirestore(orderRecord) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !orderRecord) return false;
+        if (!fsCtx || !orderRecord) return 'error';
         const docId = String(orderRecord.id || ("RZ-" + Date.now())).replace(/[^a-zA-Z0-9_-]/g, "_");
         await fsCtx.setDoc(
           fsCtx.doc(fsCtx.db, "razan_orders", docId),
           { ...orderRecord, createdAtTs: orderRecord.createdAtTs || Date.now() }
         );
-        return true;
+        return 'ok';
       } catch (e) {
         console.warn("Firestore order save error:", e.message);
-        return false;
+        return (e && e.code === 'permission-denied') ? 'denied' : 'error';
       }
+    }
+    // Firestore writes can hang indefinitely on a weak connection (the SDK
+    // queues the write until connectivity returns), which would freeze the
+    // checkout: no modal, no WhatsApp link, cart not cleared. Race the save
+    // against an 8s timeout and treat a timeout as a failure — the success
+    // modal (with the WhatsApp message) still opens either way.
+    function saveOrderWithTimeout(orderRecord) {
+      let timer = null;
+      const timeoutP = new Promise(resolve => { timer = setTimeout(() => resolve('timeout'), 8000); });
+      return Promise.race([
+        saveOrderToFirestore(orderRecord).then(res => { if (timer) clearTimeout(timer); return res; }),
+        timeoutP
+      ]);
     }
 
     // Live order tracking (status-only, no personal data): one tiny public
@@ -3563,6 +3872,24 @@
         }
         updateCartFinancials();
       }, (err) => console.warn("Promos snapshot error:", err.message));
+
+      // Reviews listener (public read; admin writes only)
+      onSnapshot(collection(db, "razan_reviews"), (snapshot) => {
+        const cloudReviews = [];
+        snapshot.forEach((d) => {
+          const r = d.data();
+          if (r && r.name && r.text) cloudReviews.push({ ...r, id: r.id || d.id });
+        });
+        cloudReviews.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        appState.reviews = cloudReviews;
+        try {
+          localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(appState.reviews));
+        } catch (_) {}
+        renderReviews();
+        if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "reviews") {
+          renderAdminReviewsList();
+        }
+      }, (err) => console.warn("Reviews snapshot error:", err.message));
 
       // 3. Orders listener (ordered newest first)
       const ordersQuery = query(collection(db, "razan_orders"), orderBy("createdAtTs", "desc"));
@@ -3737,7 +4064,7 @@
 
     window.switchAdminTab = function (tab) {
       appState.adminTab = tab;
-      ["settings", "products", "orders", "promos"].forEach(t => {
+      ["settings", "products", "orders", "promos", "reviews"].forEach(t => {
         const panel = document.getElementById(`admin-panel-${t}`);
         const btn = document.getElementById(`admin-tab-btn-${t}`);
         if (t === tab) {
@@ -3752,6 +4079,7 @@
       if (tab === "products") renderAdminProductsList();
       if (tab === "orders") renderAdminOrdersList();
       if (tab === "promos") renderAdminPromosList();
+      if (tab === "reviews") renderAdminReviewsList();
     };
 
     function readSettingsFromForm() {
@@ -4283,8 +4611,8 @@
       order.updatedAt = Date.now();
       persistData();
       renderAdminOrdersList();
-      saveOrderToFirestore(order).then(async ok => {
-        if (!ok) {
+      saveOrderToFirestore(order).then(async res => {
+        if (res !== 'ok') {
           showToast("لم تُحفظ الحالة في قاعدة البيانات — انشر قواعد Firestore الجديدة (firestore.rules) من Firebase Console ثم غيّر الحالة مرة أخرى", "error");
           return;
         }
@@ -4369,6 +4697,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       loadPersistedData();
+      renderReviews();
       applyThemeIcon();
       syncSettingsToUI();
       // Don't paint the stale baked-in list first: show loading placeholders
