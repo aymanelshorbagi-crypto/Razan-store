@@ -37,7 +37,7 @@
   <!-- Google Fonts: Cairo & Amiri -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -64,7 +64,7 @@
           },
           fontFamily: {
             cairo: ['"Cairo"', 'sans-serif'],
-            amiri: ['"Amiri"', 'serif']
+            amiri: ['"El Messiri"', 'serif']
           }
         }
       }
@@ -80,7 +80,7 @@
     }
 
     .rose-gold-gradient {
-      background: linear-gradient(135deg, #C9828D 0%, #B76E79 50%, #D49B9E 100%);
+      background: #B76E79;
     }
 
     .rose-gold-soft-gradient {
@@ -88,9 +88,7 @@
     }
 
     .rose-gold-text-gradient {
-      background: linear-gradient(135deg, #9E5662 0%, #B76E79 50%, #C9828D 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #9E5662;
     }
 
     /* Subtle custom scrollbar */
@@ -127,6 +125,16 @@
       animation: popCheck 0.25s ease-out;
     }
 
+    /* ================= RAZAN REDESIGN: base ================= */
+    html, body { overflow-x: clip; }
+    :focus-visible { outline: 2px solid #9E5662; outline-offset: 2px; }
+    html.dark :focus-visible { outline-color: #D49B9E; }
+    .rose-gold-gradient:hover { background: #9E5662; }
+    h1, h2 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
     /* ================= RAZAN DARK MODE ================= */
     html.dark { color-scheme: dark; }
     html.dark, html.dark body { background-color: #1d1216 !important; color: #f7e8ec !important; }
@@ -168,7 +176,7 @@
     }
   </style>
 </head>
-<body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-hidden min-h-screen flex flex-col">
+<body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
   <!-- TOAST NOTIFICATION CONTAINER                                          -->
@@ -181,7 +189,7 @@
   <!-- 1. SLIM ANNOUNCEMENT BAR & STICKY BOUTIQUE HEADER                     -->
   <!-- ===================================================================== -->
   <div class="bg-blush-soft/90 border-b border-blush-border py-1.5 px-3 text-center text-[11px] sm:text-xs font-medium text-plum-muted">
-    شحن لجميع المحافظات • دفع عند الاستلام • <span id="hero-deposit-pill" class="text-rosegold font-bold">حجز بديبوزت 25%</span>
+    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>شحن لجميع المحافظات</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rosegold font-bold">حجز بديبوزت 25%</span></span>
   </div>
 
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blush-border">
@@ -302,14 +310,13 @@
   <!-- ===================================================================== -->
   <div id="storefront-view" class="flex-1">
 
-    <!-- 2. MINIMAL EDITORIAL BOUTIQUE HEADER (AIRY & COMPACT) -->
-    <section class="border-b border-blush-border/80 py-4 sm:py-6 px-3 sm:px-6 text-center">
-      <div class="max-w-2xl mx-auto space-y-1">
-        <p class="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] text-rosegold uppercase">RAZAN BOUTIQUE</p>
-        <h1 class="font-amiri text-2xl sm:text-4xl font-bold text-plum leading-snug">
-          أناقة هادية وتفاصيل تليق بيكي
+    <!-- 2. HERO: large editorial headline, catalog starts right below -->
+    <section class="px-3 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-6 sm:pb-10">
+      <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-5 lg:gap-10 items-end">
+        <h1 class="lg:col-span-8 font-amiri text-[2.6rem] sm:text-6xl lg:text-7xl font-bold text-plum leading-[1.15]">
+          أناقة هادية<br>وتفاصيل تليق بيكي
         </h1>
-        <p id="hero-subtext" class="text-xs sm:text-sm text-plum-muted">
+        <p id="hero-subtext" class="lg:col-span-4 text-sm sm:text-base text-plum-muted leading-relaxed lg:pb-3">
           بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — حجز بديبوزت 25% والباقي عند الاستلام
         </p>
       </div>
@@ -359,8 +366,8 @@
       </div>
 
       <!-- Active Section Header -->
-      <div class="flex items-center justify-between py-3">
-        <h2 id="catalog-heading" class="text-base sm:text-lg font-extrabold text-plum">جميع منتجات رزان</h2>
+      <div class="flex items-end justify-between pt-8 pb-5">
+        <h2 id="catalog-heading" class="font-amiri text-2xl sm:text-4xl font-bold text-plum">جميع منتجات رزان</h2>
         <span class="flex items-center gap-2">
           <span id="catalog-count" class="text-xs font-semibold text-plum-muted">12 منتج</span>
         </span>
@@ -368,6 +375,9 @@
 
       <!-- Responsive Product Grid -->
       <div id="products-grid" class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6"></div>
+
+      <!-- Pagination: 12 products per page -->
+      <div id="products-pagination" class="flex flex-wrap items-center justify-center gap-2 mt-6"></div>
 
       <!-- Empty Filter State -->
       <div id="empty-catalog-state" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-blush-border mt-4">
@@ -389,7 +399,7 @@
       <div class="border-t border-blush-border pt-7">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base sm:text-xl font-extrabold text-plum">الأكثر طلباً وعروض رزان</h2>
+            <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">الأكثر طلباً وعروض رزان</h2>
             <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">باكدجات التوفير والقطع الأعلى مبيعاً</p>
           </div>
           <button type="button" onclick="selectCategoryAndScroll('العروض')" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4 shrink-0 cursor-pointer">
@@ -404,7 +414,7 @@
     <section id="reviews-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12">
       <div class="border-t border-blush-border pt-7">
         <div class="mb-4">
-          <h2 class="text-base sm:text-xl font-extrabold text-plum">💬 آراء عميلاتنا</h2>
+          <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">آراء عميلاتنا</h2>
           <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">تقييمات حقيقية من عميلات استلموا طلباتهم</p>
         </div>
         <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5"></div>
@@ -424,7 +434,6 @@
     <!-- Back to Store Breadcrumb & Header -->
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-5 sm:p-7 border border-blush-border shadow-2xs">
       <div>
-        <span class="inline-block px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-bold mb-2">خدمة عملاء رزان</span>
         <h1 class="text-xl sm:text-2xl font-extrabold text-plum">الشحن والتوصيل ونظام حجز الديبوزت</h1>
         <p class="text-xs sm:text-sm text-plum-muted mt-1">كل التفاصيل الخاصة بمواعيد الشحن للمحافظات، خطوات تأكيد الطلب، وطرق التواصل المباشر.</p>
       </div>
@@ -1628,7 +1637,8 @@
       PROMOS: "razan_store_promos_v1",
       APPLIED_PROMO: "razan_applied_promo_v1",
       REVIEWS: "razan_store_reviews_v1",
-      SYNCED_DEFAULTS: "razan_synced_defaults_v1"
+      SYNCED_DEFAULTS: "razan_synced_defaults_v1",
+      PENDING_PRODUCTS: "razan_pending_products_v1"
     };
 
     const DEFAULT_SETTINGS = {
@@ -1654,6 +1664,7 @@
       activeView: "store",
       selectedCategory: "الكل",
       searchQuery: "",
+      productsPage: 1,
       sortBy: "featured",
       selectedVariants: {},
       selectedColors: {},
@@ -1663,6 +1674,35 @@
       appliedPromoCode: "",
       reviews: []
     };
+
+    // Pagination: 12 products per page on the storefront grid.
+    const PRODUCTS_PER_PAGE = 12;
+
+    // Products whose Firestore save is still unconfirmed. The products
+    // listener replaces the local list with the cloud list; without this set
+    // a just-added product would be wiped from the screen (and from
+    // localStorage) whenever its cloud save failed or was still in flight.
+    // Persisted so a pending product survives a page reload too.
+    let _pendingProductIds = new Set();
+    function loadPendingProductIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PENDING_PRODUCTS);
+        _pendingProductIds = new Set(raw ? JSON.parse(raw) : []);
+      } catch (_) { _pendingProductIds = new Set(); }
+    }
+    function savePendingProductIds() {
+      try { localStorage.setItem(STORAGE_KEYS.PENDING_PRODUCTS, JSON.stringify([..._pendingProductIds])); } catch (_) {}
+    }
+    loadPendingProductIds();
+
+    // Arabic-Indic digits (٠-٩) typed on an Arabic keyboard: Number() rejects
+    // them, so a price typed as ٧٥٠ became NaN/0 and the add form silently
+    // did nothing. Normalize them to Western digits first.
+    function parseArabicNumber(val) {
+      const s = String(val ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
+      const n = Number(s);
+      return isNaN(n) ? NaN : n;
+    }
 
     function loadPersistedData() {
       try {
@@ -1856,6 +1896,7 @@
       document.getElementById("storefront-view").classList.remove("hidden");
 
       appState.selectedCategory = category;
+      appState.productsPage = 1;
       highlightNavButtons(category === "الكل" ? "الرئيسية" : category);
       renderCategoryTabs();
       renderProductsGrid();
@@ -1868,6 +1909,7 @@
       document.getElementById("storefront-view").classList.remove("hidden");
 
       appState.selectedCategory = category;
+      appState.productsPage = 1;
       highlightNavButtons(category === "الكل" ? "الرئيسية" : category);
       renderCategoryTabs();
       renderProductsGrid();
@@ -2102,6 +2144,13 @@
 
       const filtered = getFilteredCatalogProducts();
 
+      // Pagination: 12 products per page.
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
+      if (appState.productsPage > totalPages) appState.productsPage = totalPages;
+      if (appState.productsPage < 1) appState.productsPage = 1;
+      const pageStart = (appState.productsPage - 1) * PRODUCTS_PER_PAGE;
+      const pageItems = filtered.slice(pageStart, pageStart + PRODUCTS_PER_PAGE);
+
       const headingMap = {
         "الكل": "جميع منتجات رزان",
         "بيجامات": "قسم البيجامات الحريمي",
@@ -2109,17 +2158,21 @@
         "العروض": "الأكثر طلباً وعروض التوفير"
       };
       if (heading) heading.textContent = headingMap[appState.selectedCategory] || "منتجات رزان";
-      if (countLbl) countLbl.textContent = `${filtered.length} ${filtered.length === 1 ? "منتج" : "منتجات"}`;
+      if (countLbl) countLbl.textContent = filtered.length <= PRODUCTS_PER_PAGE
+        ? `${filtered.length} ${filtered.length === 1 ? "منتج" : "منتجات"}`
+        : `عرض ${pageStart + 1}–${Math.min(pageStart + PRODUCTS_PER_PAGE, filtered.length)} من ${filtered.length} منتج`;
 
       if (filtered.length === 0) {
         grid.innerHTML = "";
         emptyState.classList.remove("hidden");
+        const pgEmpty = document.getElementById("products-pagination");
+        if (pgEmpty) pgEmpty.innerHTML = "";
         return;
       }
 
       emptyState.classList.add("hidden");
 
-      grid.innerHTML = filtered.map(product => {
+      grid.innerHTML = pageItems.map(product => {
         const selectedVar = getSelectedSize(product);
         const fallbackSvg = createRoseGoldIllustrationUrl(product.category, product.name);
         const safeImg = sanitizeImageUrl(displayImage(product), fallbackSvg);
@@ -2159,7 +2212,7 @@
         }).join("") + colorDotsHtml(product, "w-5 h-5", "selectColor");
 
         return `
-          <article class="bg-white rounded-2xl sm:rounded-3xl border border-blush-border overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-rosegold/60 transition-all duration-300 group">
+          <article class="bg-white rounded-xl border border-blush-border overflow-hidden flex flex-col justify-between hover:border-rosegold transition-colors duration-200 group">
             <div>
               <div onclick="openQuickViewModal('${safeIdJs}')" class="relative aspect-[4/5] bg-blush-soft overflow-hidden cursor-pointer">
                 ${topBadgeHtml}
@@ -2173,12 +2226,12 @@
                   alt="${escapeHtml(product.name)}"
                   loading="lazy"
                   onerror="this.onerror=null; this.src='${fallbackSvg}';"
-                  class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ${isOut ? "opacity-60 grayscale-[30%]" : ""}"
+                  class="w-full h-full object-cover object-center ${isOut ? "opacity-60 grayscale-[30%]" : ""}"
                 />
               </div>
 
               <div class="p-3 sm:p-4 pb-2">
-                <h3 onclick="openQuickViewModal('${safeIdJs}')" class="text-xs sm:text-sm font-extrabold text-plum line-clamp-1 cursor-pointer hover:text-rosegold transition-colors">
+                <h3 onclick="openQuickViewModal('${safeIdJs}')" class="text-sm sm:text-base font-bold text-plum line-clamp-1 cursor-pointer hover:text-rosegold transition-colors">
                   ${escapeHtml(product.name)}
                 </h3>
                 <p class="text-[11px] text-plum-muted line-clamp-1 mt-0.5">${escapeHtml(product.fabric || "")}</p>
@@ -2191,7 +2244,7 @@
 
             <div class="p-3 sm:p-4 pt-2 space-y-2.5">
               <div class="flex items-baseline gap-1.5">
-                <span class="text-sm sm:text-base font-extrabold text-rosegold">${product.price} ج.م</span>
+                <span class="text-base sm:text-lg font-extrabold text-plum">${product.price} ج.م</span>
                 ${product.oldPrice ? `<span class="text-[11px] text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
               </div>
 
@@ -2216,10 +2269,45 @@
         `;
       }).join("");
       updateProductJsonLd();
+      renderProductsPagination(filtered.length, totalPages);
     }
+
+    function renderProductsPagination(total, totalPages) {
+      const pg = document.getElementById("products-pagination");
+      if (!pg) return;
+      if (totalPages <= 1) { pg.innerHTML = ""; return; }
+      const cur = appState.productsPage;
+      const pages = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        if (cur > 3) pages.push("…");
+        for (let i = Math.max(2, cur - 1); i <= Math.min(totalPages - 1, cur + 1); i++) pages.push(i);
+        if (cur < totalPages - 2) pages.push("…");
+        pages.push(totalPages);
+      }
+      const numBtn = (p) => p === "…"
+        ? `<span class="px-2 py-2 text-xs font-bold text-plum-muted">…</span>`
+        : `<button type="button" onclick="goProductsPage(${p})" class="min-w-9 px-3 py-2 rounded-full text-xs font-bold cursor-pointer ${p === cur ? "rose-gold-gradient text-white shadow-2xs" : "bg-white text-plum border border-blush-border hover:border-rosegold"}">${p}</button>`;
+      pg.innerHTML = `
+        <button type="button" onclick="goProductsPage(${cur - 1})" ${cur <= 1 ? "disabled" : ""} class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${cur <= 1 ? "bg-blush/60 text-plum-muted/60 border border-blush-border cursor-not-allowed" : "bg-white text-plum border border-blush-border hover:border-rosegold"}">السابق</button>
+        ${pages.map(numBtn).join("")}
+        <button type="button" onclick="goProductsPage(${cur + 1})" ${cur >= totalPages ? "disabled" : ""} class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${cur >= totalPages ? "bg-blush/60 text-plum-muted/60 border border-blush-border cursor-not-allowed" : "bg-white text-plum border border-blush-border hover:border-rosegold"}">التالي</button>`;
+    }
+
+    window.goProductsPage = function (n) {
+      const total = getFilteredCatalogProducts().length;
+      const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PER_PAGE));
+      appState.productsPage = Math.min(Math.max(1, n), totalPages);
+      renderProductsGrid();
+      const grid = document.getElementById("products-grid");
+      if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
 
     window.setCatalogCategory = function (cat) {
       appState.selectedCategory = cat;
+      appState.productsPage = 1;
       highlightNavButtons(cat === "الكل" ? "الرئيسية" : cat);
       renderCategoryTabs();
       renderProductsGrid();
@@ -2227,6 +2315,7 @@
 
     window.handleCatalogSearch = function (val) {
       appState.searchQuery = val;
+      appState.productsPage = 1;
       const clearBtn = document.getElementById("clear-catalog-search");
       if (val.length > 0) clearBtn?.classList.remove("hidden");
       else clearBtn?.classList.add("hidden");
@@ -3581,10 +3670,16 @@
     async function syncProductToFirestore(product) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !product?.id) return;
+        if (!fsCtx || !product?.id) return false;
         await fsCtx.setDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id), product);
+        _pendingProductIds.delete(product.id);
+        savePendingProductIds();
+        return true;
       } catch (e) {
         console.warn("Firestore product sync error:", e.message);
+        _pendingProductIds.add(product.id);
+        savePendingProductIds();
+        return false;
       }
     }
     // Atomic stock decrement for CUSTOMER checkout: increment(-qty) is
@@ -3827,7 +3922,15 @@
               if (ia !== -1 && ib === -1) return 1;
               return String(b.id).localeCompare(String(a.id));
             });
-            appState.products = cloudProducts;
+            // Merge, don't wipe: keep locally-added products whose cloud save
+            // is still pending (see _pendingProductIds). The old wholesale
+            // replace deleted a just-added product whenever its cloud save
+            // failed or was still in flight when a snapshot arrived.
+            const cloudIds = new Set(cloudProducts.map(p => p.id));
+            _pendingProductIds.forEach(id => { if (cloudIds.has(id)) _pendingProductIds.delete(id); });
+            savePendingProductIds();
+            const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cloudIds.has(p.id));
+            appState.products = [...pendingLocal, ...cloudProducts];
             if (!_productsCloudReady) {
               _productsCloudReady = true;
               if (_productsFallbackTimer) { clearTimeout(_productsFallbackTimer); _productsFallbackTimer = null; }
@@ -4165,12 +4268,12 @@
     let _addProdImages = [];
     let _editProdImages = [];
 
-    function compressImageFile(file, done) {
+    function compressImageFile(file, done, maxDim, quality) {
       const reader = new FileReader();
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          const MAX = 900;
+          const MAX = maxDim || 900;
           let w = img.width, h = img.height;
           if (w > MAX || h > MAX) {
             const scale = MAX / Math.max(w, h);
@@ -4186,7 +4289,7 @@
             const r2 = new FileReader();
             r2.onload = function (ev) { done(String(ev.target.result || "")); };
             r2.readAsDataURL(blob);
-          }, "image/jpeg", 0.82);
+          }, "image/jpeg", (quality == null ? 0.82 : quality));
         };
         img.onerror = function () { done(""); };
         img.src = String(e.target.result || "");
@@ -4198,10 +4301,19 @@
     // Product photos: up to 8 per product (was 4). Firestore allows 1 MB per
     // product document, so the real limit is total size — picked photos together
     // must stay under ~900K characters of base64 (~675 KB) or the save fails.
+    // Adaptive compression: instead of skipping photos that don't fit, the
+    // picked batch is recompressed at lower settings (smaller + lower quality)
+    // until the whole batch fits the budget. Only the last resort still skips.
     const MAX_PRODUCT_IMAGES = 8;
     const MAX_PRODUCT_IMAGES_CHARS = 900000;
+    // [maxDim, jpegQuality] attempts, from best quality down. The last combo
+    // is ~20% of the size of the first, so 8 detailed photos still fit.
+    const PHOTO_FIT_COMBOS = [[900, 0.82], [800, 0.72], [700, 0.62], [600, 0.55], [500, 0.48]];
     function pickedImagesTotalChars(arr) {
       return arr.reduce((n, s) => n + String(s || "").length, 0);
+    }
+    function compressFilesAt(files, maxDim, quality) {
+      return Promise.all(files.map(f => new Promise(res => compressImageFile(f, res, maxDim, quality))));
     }
 
     window.handleProductImageFile = function (input, kind) {
@@ -4220,27 +4332,43 @@
       }
       if (files.length > slotsLeft) showToast(`أقصى عدد 8 صور للمنتج الواحد — تم أخذ أول ${slotsLeft} صور من اختيارك`, "error");
       const queue = files.slice(0, slotsLeft);
-      let done = 0, added = 0, skippedSize = 0;
-      queue.forEach(file => {
-        compressImageFile(file, function (dataUrl) {
-          done++;
-          if (dataUrl) {
+      input.value = "";
+      const baseChars = pickedImagesTotalChars(targetArr);
+      let comboIdx = 0;
+      const tryCombo = () => {
+        const [dim, q] = PHOTO_FIT_COMBOS[comboIdx];
+        compressFilesAt(queue, dim, q).then(results => {
+          const urls = results.filter(Boolean);
+          const total = baseChars + urls.reduce((n, s) => n + s.length, 0);
+          if (total <= MAX_PRODUCT_IMAGES_CHARS) {
+            // Fits: keep the whole batch.
             const arr = kind === "edit" ? _editProdImages : _addProdImages;
-            if (pickedImagesTotalChars(arr) + dataUrl.length > MAX_PRODUCT_IMAGES_CHARS) {
-              skippedSize++;
-            } else {
-              arr.push(dataUrl);
-              added++;
-              renderPickedImages(kind);
-            }
-          }
-          if (done === queue.length) {
-            if (skippedSize) showToast("بعض الصور حجمها كبير ولم تُضف — قلّلي عدد الصور أو اختاري صوراً أصغر", "error");
+            urls.forEach(u => arr.push(u));
+            renderPickedImages(kind);
+            if (!urls.length) showToast("تعذر قراءة الصور، جربي صوراً أخرى", "error");
+            else if (comboIdx === 0) showToast(`تم تجهيز ${urls.length} صورة`);
+            else showToast(`تم ضغط الصور تلقائياً لتناسب حجم المنتج — ${urls.length} صورة جاهزة`);
+          } else if (comboIdx < PHOTO_FIT_COMBOS.length - 1) {
+            // Too big: recompress the same files at lower settings.
+            comboIdx++;
+            tryCombo();
+          } else {
+            // Last resort (even the smallest combo doesn't fit): keep in
+            // order what fits, skip the rest — same as the old behavior.
+            const arr = kind === "edit" ? _editProdImages : _addProdImages;
+            let added = 0, skipped = 0;
+            urls.forEach(u => {
+              if (pickedImagesTotalChars(arr) + u.length <= MAX_PRODUCT_IMAGES_CHARS) { arr.push(u); added++; }
+              else skipped++;
+            });
+            skipped += queue.length - urls.length;
+            renderPickedImages(kind);
+            if (skipped) showToast("بعض الصور حجمها كبير ولم تُضف — قلّلي عدد الصور أو اختاري صوراً أصغر", "error");
             else showToast(added ? `تم تجهيز ${added} صورة` : "تعذر قراءة الصور، جربي صوراً أخرى");
           }
         });
-      });
-      input.value = "";
+      };
+      tryCombo();
     };
 
     // Thumbnails of the picked images: X removes, star makes it the primary (first).
@@ -4277,25 +4405,37 @@
       renderPickedImages(kind);
     }
 
-    window.handleAdminAddProduct = function (event) {
+    window.handleAdminAddProduct = async function (event) {
       event.preventDefault();
       const name = document.getElementById("add-prod-name").value.trim();
       const category = document.getElementById("add-prod-cat").value;
-      const price = Number(document.getElementById("add-prod-price").value);
-      const oldPriceInput = Number(document.getElementById("add-prod-oldprice")?.value) || 0;
+      const price = parseArabicNumber(document.getElementById("add-prod-price").value);
+      const oldPriceInput = parseArabicNumber(document.getElementById("add-prod-oldprice")?.value) || 0;
       const oldPrice = oldPriceInput > price ? oldPriceInput : null;
-      const stock = Number(document.getElementById("add-prod-stock").value);
+      const stockRaw = parseArabicNumber(document.getElementById("add-prod-stock").value);
+      const stock = isNaN(stockRaw) ? 0 : Math.max(0, stockRaw);
       const sizes = document.getElementById("add-prod-sizes").value.split(",").map(v => v.trim()).filter(Boolean);
       const sizeNote = document.getElementById("add-prod-sizenote").value.trim();
       const colors = _addProdColors.slice();
       const rawImgUrl = document.getElementById("add-prod-img").value.trim();
       const fabric = document.getElementById("add-prod-desc").value.trim();
 
-      if (!name || price <= 0) return;
+      if (!name) { showToast("اكتبي اسم المنتج الأول", "error"); document.getElementById("add-prod-name").focus(); return; }
+      if (!(price > 0)) { showToast("اكتبي سعر صحيح أكبر من صفر", "error"); document.getElementById("add-prod-price").focus(); return; }
 
       const fallbackSvg = createRoseGoldIllustrationUrl(category, name);
       const _pickedImgs = _addProdImages.slice();
-      if (rawImgUrl) _pickedImgs.push(sanitizeImageUrl(rawImgUrl, fallbackSvg));
+      if (rawImgUrl) {
+        const safeUrl = sanitizeImageUrl(rawImgUrl, fallbackSvg);
+        // A pasted data: URL (e.g. a phone photo copied as a link) bypasses the
+        // picker size guard and can push the product document over Firestore's
+        // 1 MB limit, which fails the cloud save. Count it in the same guard.
+        if (safeUrl.startsWith("data:") && safeUrl !== fallbackSvg && pickedImagesTotalChars(_pickedImgs) + safeUrl.length > MAX_PRODUCT_IMAGES_CHARS) {
+          showToast("رابط الصورة كبير جداً — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
+        } else {
+          _pickedImgs.push(safeUrl);
+        }
+      }
       if (!_pickedImgs.length) _pickedImgs.push(fallbackSvg);
       const newProd = {
         id: "rz-" + Date.now(),
@@ -4320,8 +4460,10 @@
       appState.products.unshift(newProd);
       appState.selectedVariants[newProd.id] = newProd.sizes[0];
       if (colors.length) appState.selectedColors[newProd.id] = colors[0];
+      appState.productsPage = 1;
       persistData();
-      syncProductToFirestore(newProd);
+      const savedToCloud = await syncProductToFirestore(newProd);
+      if (!savedToCloud) showToast("المنتج اتحفظ على جهازك بس، ومتحفظش في السحابة — اتأكدي من النت، ولو استمرت المشكلة عدّلي المنتج واحفظيه تاني", "error");
 
       event.target.reset();
       resetProductImagePicker("add");
@@ -4391,6 +4533,8 @@
       const syncedIds = loadSyncedDefaultIds();
       syncedIds.add(id);
       saveSyncedDefaultIds(syncedIds);
+      _pendingProductIds.delete(id);
+      savePendingProductIds();
       appState.products = appState.products.filter(p => p.id !== id);
       appState.cart = appState.cart.filter(c => c.productId !== id);
       persistData();
