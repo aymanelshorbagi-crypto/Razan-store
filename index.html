@@ -2360,6 +2360,7 @@
     window.openQuickViewModal = function (productId) {
       const product = appState.products.find(p => p.id === productId);
       if (!product) return;
+      normalizeProductOptions(product);
 
       const modal = document.getElementById("quick-view-modal");
       const body = document.getElementById("quick-view-body");
@@ -2435,7 +2436,7 @@
             </div>
             <div class="flex flex-wrap gap-1.5 pt-1">
               <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔍 معاينة قبل الاستلام</span>
-              <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔄 استبدال المقاس خلال 7 أيام</span>
+              ${getProductSizes(product).length > 1 ? `<span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔄 استبدال المقاس خلال 7 أيام</span>` : ""}
               <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🚚 شحن لكل المحافظات</span>
             </div>
           </div>
@@ -3682,6 +3683,18 @@
         return false;
       }
     }
+    // Same 8s timeout as checkout (see saveOrderWithTimeout): a Firestore
+    // write can hang indefinitely on a weak connection, which used to freeze
+    // the add-product form — no re-render, no toast, and the product looked
+    // lost. Returns true/false, or 'timeout' (treated as a failure).
+    function saveProductWithTimeout(product) {
+      let timer = null;
+      const timeoutP = new Promise(resolve => { timer = setTimeout(() => resolve('timeout'), 8000); });
+      return Promise.race([
+        syncProductToFirestore(product).then(res => { if (timer) clearTimeout(timer); return res; }),
+        timeoutP
+      ]);
+    }
     // Atomic stock decrement for CUSTOMER checkout: increment(-qty) is
     // applied server-side, so two customers ordering at the same moment
     // can't overwrite each other's deduction (an absolute { stock } write
@@ -4461,9 +4474,19 @@
       appState.selectedVariants[newProd.id] = newProd.sizes[0];
       if (colors.length) appState.selectedColors[newProd.id] = colors[0];
       appState.productsPage = 1;
+      // Show the new product right away: reset the storefront filter/search
+      // so it is visible on the homepage instead of hidden behind the old
+      // category or search text ("بعد ما اضيفه مش الاقيه").
+      appState.selectedCategory = "الكل";
+      appState.searchQuery = "";
+      const _searchInp = document.getElementById("catalog-search-input");
+      if (_searchInp) _searchInp.value = "";
       persistData();
-      const savedToCloud = await syncProductToFirestore(newProd);
-      if (!savedToCloud) showToast("المنتج اتحفظ على جهازك بس، ومتحفظش في السحابة — اتأكدي من النت، ولو استمرت المشكلة عدّلي المنتج واحفظيه تاني", "error");
+      // Mark pending BEFORE the cloud save: if the save hangs (weak net)
+      // and the page is reloaded, the products listener keeps pending
+      // products instead of wiping them with the cloud list.
+      _pendingProductIds.add(newProd.id);
+      savePendingProductIds();
 
       event.target.reset();
       resetProductImagePicker("add");
@@ -4476,6 +4499,13 @@
       renderCategoryTabs();
       renderProductsGrid();
       showToast(`تمت إضافة "${name}" بنجاح`);
+
+      // Cloud save runs AFTER the UI already updated, with the same 8s
+      // timeout as checkout: a hanging save no longer freezes the form.
+      // NOTE: saveProductWithTimeout returns true | false | 'timeout' — the
+      // string 'timeout' is truthy, so the check must be !== true.
+      const savedToCloud = await saveProductWithTimeout(newProd);
+      if (savedToCloud !== true) showToast("المنتج اتحفظ على جهازك بس، ومتحفظش في السحابة — اتأكدي من النت، ولو استمرت المشكلة عدّلي المنتج واحفظيه تاني", "error");
     };
 
     function renderAdminProductsList() {
