@@ -4905,11 +4905,11 @@
         console.error("Bosta create-delivery error:", e);
         const code = String((e && e.code) || "");
         if (code === "auth/network-request-failed") {
-          showToast("مشكلة في النت أثناء التحقق من الدخول — جرّبي تاني (" + code + ")", "error");
+          showToast("مشكلة في النت أثناء التحقق من الدخول — جرّبي تاني [v2 | " + code + "]", "error");
         } else if (code.indexOf("auth/") === 0) {
-          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة [" + code.slice(0, 90) + "]", "error");
+          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة [v2 | " + code.slice(0, 90) + "]", "error");
         } else {
-          showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني", "error");
+          showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني [v2 | " + (code || String((e && e.message) || e)).slice(0, 80) + "]", "error");
         }
       } finally {
         renderAdminOrdersList();
