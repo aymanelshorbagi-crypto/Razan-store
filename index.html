@@ -1053,6 +1053,9 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span id="low-stock-badge" class="hidden px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold border border-amber-200"></span>
+          <button type="button" onclick="signOutAdmin()" class="px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold shadow-2xs cursor-pointer">
+            تسجيل الخروج
+          </button>
           <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-2xs cursor-pointer">
             العودة للمتجر
           </button>
@@ -4187,6 +4190,16 @@
       if (!m || m.classList.contains("hidden")) return;
       m.classList.add("hidden");
       restoreModalFocus();
+    };
+
+    window.signOutAdmin = async function () {
+      try {
+        const fb = await getFirebaseAuth();
+        if (fb && fb.auth) await fb.signOut(fb.auth);
+      } catch (_) {}
+      _verifiedAdminEmail = null;
+      closeAdminModal();
+      showToast("تم تسجيل الخروج من لوحة الإدارة");
     };
 
     window.switchAdminTab = function (tab) {
