@@ -1119,6 +1119,11 @@
                 <label class="block text-xs font-bold text-plum mb-1">رابط تيك توك</label>
                 <input type="url" id="admin-set-tiktok" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
+              <div>
+                <label class="block text-xs font-bold text-plum mb-1">رابط Worker بوسطة (لإنشاء الشحنات)</label>
+                <input type="url" id="admin-set-bosta-worker" dir="ltr" placeholder="https://razan-bosta.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">رابط الـ Worker اللي بينشئ شحنات بوسطة — بيتجاب من Cloudflare بعد نشر ملف bosta-worker.js. من غيره زرار "إنشاء شحنة بوسطة" مش هيشتغل.</p>
+              </div>
             </div>
             <button type="submit" class="px-6 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer">
               حفظ الإعدادات وتطبيقها فوراً
@@ -1649,6 +1654,7 @@
       facebookUrl: "https://www.facebook.com/share/1FUvX4vgSQ/",
       instagramUrl: "https://www.instagram.com/razan.store.eg/",
       tiktokUrl: "https://www.tiktok.com/@razan.store.eg",
+      bostaWorkerUrl: "",
       depositPercent: 25,
       notifyEmail: "aymanelshorbagi@gmail.com",
       emailjsPublicKey: "",
@@ -4164,6 +4170,7 @@
       document.getElementById("admin-set-facebook").value = appState.settings.facebookUrl || "";
       document.getElementById("admin-set-instagram").value = appState.settings.instagramUrl || "";
       document.getElementById("admin-set-tiktok").value = appState.settings.tiktokUrl || "";
+      document.getElementById("admin-set-bosta-worker").value = appState.settings.bostaWorkerUrl || "";
       document.getElementById("admin-prod-count").textContent = appState.products.length;
       document.getElementById("admin-order-count").textContent = appState.orders.length;
 
@@ -4211,6 +4218,7 @@
       appState.settings.facebookUrl = g("admin-set-facebook");
       appState.settings.instagramUrl = g("admin-set-instagram");
       appState.settings.tiktokUrl = g("admin-set-tiktok");
+      appState.settings.bostaWorkerUrl = g("admin-set-bosta-worker");
       appState.settings.notifyEmail = g("admin-set-notify-email") || "aymanelshorbagi@gmail.com";
       appState.settings.emailjsPublicKey = g("admin-set-emailjs-key");
       appState.settings.emailjsServiceId = g("admin-set-emailjs-service");
@@ -4711,6 +4719,25 @@
       showToast("تم حذف الطلب وإرجاع الكمية للمخزون");
     };
 
+    // Bosta shipping (v10): one shipment per order, created through the
+    // Cloudflare Worker (bosta-worker.js) — the Bosta API key lives in the
+    // Worker, never in this file. The button shows only for confirmed/shipped
+    // orders that don't have a tracking number yet; after creation the chip
+    // shows the tracking number instead.
+    function bostaShipmentHtml(o) {
+      if (o && o.bostaTrackingNumber) {
+        return `<div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-extrabold">🚚 بوسطة: ${escapeHtml(o.bostaTrackingNumber)}</span>
+        </div>`;
+      }
+      if (o && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
+        return `<div class="pt-1">
+          <button type="button" id="bosta-btn-${escapeHtml(o.id)}" onclick="createBostaShipment('${escapeJsStr(o.id)}')" class="px-3 py-1.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold hover:bg-sky-700 transition-colors cursor-pointer">🚚 إنشاء شحنة بوسطة</button>
+        </div>`;
+      }
+      return "";
+    }
+
     function renderAdminOrdersList() {
       const container = document.getElementById("admin-orders-list");
       if (!container) return;
@@ -4757,6 +4784,7 @@
               </select>
             </label>
           </div>
+          ${bostaShipmentHtml(o)}
         </div>
       `).join("");
     }
@@ -4801,6 +4829,59 @@
           : `تم حفظ الحالة، لكن التتبع الحي لم يُحفظ — انشر قواعد Firestore الجديدة (firestore.rules) ثم غيّر الحالة مرة أخرى`,
           trackingOk ? undefined : "error");
       });
+    };
+
+    // Bosta Worker URL from settings (Admin -> Settings). The URL itself is
+    // not secret — the Bosta API key lives in the Worker, and the Worker only
+    // accepts calls from a signed-in admin (Firebase ID token).
+    function getBostaWorkerUrl() {
+      return (appState.settings.bostaWorkerUrl || "").trim().replace(/\/+$/, "");
+    }
+
+    window.createBostaShipment = async function (orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      const workerUrl = getBostaWorkerUrl();
+      if (!workerUrl) { showToast("ضيفي رابط الـ Worker بتاع بوسطة في الإعدادات الأول (تبويب الإعدادات → رابط Worker بوسطة)", "error"); return; }
+      const btn = document.getElementById("bosta-btn-" + orderId);
+      if (btn) { btn.disabled = true; btn.textContent = "جاري إنشاء الشحنة..."; }
+      try {
+        const fb = await getFirebaseAuth();
+        const user = fb && fb.auth ? fb.auth.currentUser : null;
+        if (!user) { showToast("سجّلي دخول الأدمن الأول (جوجل) وبعدين أنشئي الشحنة", "error"); return; }
+        const idToken = await user.getIdToken();
+        const res = await fetch(workerUrl + "/create-delivery", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken, order })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || data.ok !== true) {
+          showToast(data && data.error ? data.error : "بوسطة رفضت إنشاء الشحنة — جرّبي تاني", "error");
+          return;
+        }
+        order.bostaTrackingNumber = data.trackingNumber;
+        order.bostaDeliveryId = data.deliveryId || "";
+        order.updatedAt = Date.now();
+        // Handing the parcel to Bosta means it is shipped.
+        const becameShipped = orderStatusOf(order) === "confirmed";
+        if (becameShipped) order.status = "shipped";
+        persistData();
+        renderAdminOrdersList();
+        const saved = await saveOrderToFirestore(order);
+        if (saved !== 'ok') {
+          showToast("الشحنة اتعملت في بوسطة بس الطلب متحفظش في قاعدة البيانات — حدّثي الصفحة وحاولي تاني", "error");
+          return;
+        }
+        if (becameShipped) await saveTrackingDoc(order);
+        showToast(becameShipped
+          ? `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber} (الحالة بقت "تم الشحن")`
+          : `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber}`);
+      } catch (e) {
+        showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني", "error");
+      } finally {
+        renderAdminOrdersList();
+      }
     };
 
     window.trackOrder = async function () {
