@@ -4863,7 +4863,9 @@
         const fb = await getFirebaseAuth();
         const user = fb && fb.auth ? fb.auth.currentUser : null;
         if (!user) { showToast("سجّلي دخول الأدمن الأول (جوجل) وبعدين أنشئي الشحنة", "error"); return; }
-        const idToken = await user.getIdToken();
+        // Force-refresh: the cached token can go stale (old session) and
+        // Google then rejects it at the Worker. A fresh token fixes that.
+        const idToken = await user.getIdToken(true);
         const res = await fetch(workerUrl + "/create-delivery", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -4892,7 +4894,11 @@
           ? `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber} (الحالة بقت "تم الشحن")`
           : `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber}`);
       } catch (e) {
-        showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني", "error");
+        if (e && String(e.code || "").indexOf("auth/") === 0) {
+          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة", "error");
+        } else {
+          showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني", "error");
+        }
       } finally {
         renderAdminOrdersList();
       }
