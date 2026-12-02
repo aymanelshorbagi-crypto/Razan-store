@@ -3902,7 +3902,8 @@
             depositPercent: data.depositPercent ?? appState.settings.depositPercent,
             facebookUrl: data.facebookUrl ?? appState.settings.facebookUrl,
             instagramUrl: data.instagramUrl ?? appState.settings.instagramUrl,
-            tiktokUrl: data.tiktokUrl ?? appState.settings.tiktokUrl
+            tiktokUrl: data.tiktokUrl ?? appState.settings.tiktokUrl,
+            bostaWorkerUrl: data.bostaWorkerUrl ?? appState.settings.bostaWorkerUrl
           };
           try {
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
