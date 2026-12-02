@@ -174,6 +174,13 @@
       #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
       #invoice-print-area { position: absolute; inset: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 24px; }
     }
+  
+    /* سلايد "خالص" في لوحة الإدارة */
+    .paid-switch { position: relative; display: inline-block; flex: none; width: 44px; height: 24px; border-radius: 999px; background: #d1d5db; transition: background .2s; }
+    .paid-switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+    input:checked + .paid-switch { background: #10b981; }
+    input:checked + .paid-switch::after { transform: translateX(-20px); }
+    input:focus-visible + .paid-switch { outline: 2px solid #B76E79; outline-offset: 2px; }
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -3344,8 +3351,10 @@
             ${order.discount > 0 ? `<div>خصم كود ${escapeHtml(order.promoCode || "")}: <strong>-${order.discount} ج.م</strong></div>` : ""}
             <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${order.shipping} ج.م</strong></div>
             <div>الإجمالي الكلي: <strong>${order.grandTotal} ج.م</strong></div>
-            <div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
-            <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>
+            ${isPaidInFull(order)
+              ? `<div>المدفوع بالكامل (${escapeHtml(order.depositMethod)}): <strong>${order.grandTotal} ج.م — خالص ✅</strong></div>`
+              : `<div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>`}
+            <div>المتبقي عند الاستلام: <strong>${orderRemaining(order)} ج.م</strong></div>
             <div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>
           </div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
@@ -4790,8 +4799,14 @@
           <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${i.qty}`).join(" • ")}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-extrabold">
             <span class="text-plum">الإجمالي: ${o.grandTotal} ج.م</span>
-            <span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>
-            <span class="text-plum">المتبقي عند الاستلام: ${o.remainingOnDelivery} ج.م</span>
+            ${isPaidInFull(o)
+              ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800">✅ خالص — مدفوع بالكامل (${escapeHtml(o.depositMethod)})</span>`
+              : `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>`}
+            <span class="text-plum">المتبقي عند الاستلام: ${orderRemaining(o)} ج.م</span>
+            <label class="inline-flex items-center gap-2 text-[11px] font-bold text-plum-muted cursor-pointer select-none">خالص
+              <input type="checkbox" class="sr-only" ${isPaidInFull(o) ? "checked" : ""} onchange="togglePaidInFull('${escapeJsStr(o.id)}', this.checked)" />
+              <span class="paid-switch" aria-hidden="true"></span>
+            </label>
             <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-muted">تحديث الحالة:
               <select onchange="setOrderStatus('${escapeJsStr(o.id)}', this.value)" class="rounded-lg border border-blush-border bg-white px-2 py-1 text-[11px] font-bold text-plum cursor-pointer">
                 ${Object.entries(ORDER_STATUSES).map(([v, s]) => `<option value="${v}" ${orderStatusOf(o) === v ? "selected" : ""}>${s.label}</option>`).join("")}
@@ -4818,6 +4833,27 @@
     };
     function orderStatusOf(o) { return (o && ORDER_STATUSES[o.status]) ? o.status : "pending"; }
     function normalizeOrderStatus(o) { if (o && !ORDER_STATUSES[o.status]) o.status = "pending"; }
+
+    // "خالص": the customer paid the WHOLE order up front (not just the deposit).
+    // Nothing is collected on delivery, and Bosta gets COD = 0.
+    function isPaidInFull(o) { return !!(o && o.paidInFull === true); }
+    function orderRemaining(o) { return isPaidInFull(o) ? 0 : (Number(o && o.remainingOnDelivery) || 0); }
+
+    window.togglePaidInFull = function (id, on) {
+      const order = appState.orders.find(o => o.id === id);
+      if (!order) return;
+      order.paidInFull = !!on;
+      order.updatedAt = Date.now();
+      persistData();
+      renderAdminOrdersList();
+      saveOrderToFirestore(order).then(res => {
+        if (res !== 'ok') {
+          showToast("لم يُحفظ التعديل في قاعدة البيانات — جرّبي تاني", "error");
+          return;
+        }
+        showToast(order.paidInFull ? "تم تعليم الطلب كـ \"خالص\" — المتبقي عند الاستلام 0" : "اتلغى \"خالص\" — رجع المتبقي عند الاستلام");
+      });
+    };
     function orderStatusChip(status) {
       const s = ORDER_STATUSES[status] || ORDER_STATUSES.pending;
       return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${s.chip}">${s.label}</span>`;
@@ -4941,7 +4977,7 @@
       }
       const st = ORDER_STATUSES[status];
       const totalsLine = order
-        ? `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — المتبقي عند الاستلام: ${order.remainingOnDelivery} ج.م</p>`
+        ? `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — ${isPaidInFull(order) ? "خالص ✅ (مفيش مبلغ عند الاستلام)" : `المتبقي عند الاستلام: ${orderRemaining(order)} ج.م`}</p>`
         : `<p class="text-plum-muted">لو محتاجة تفاصيل الطلب كلمينا واتساب.</p>`;
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
