@@ -4865,7 +4865,15 @@
         if (!user) { showToast("سجّلي دخول الأدمن الأول (جوجل) وبعدين أنشئي الشحنة", "error"); return; }
         // Force-refresh: the cached token can go stale (old session) and
         // Google then rejects it at the Worker. A fresh token fixes that.
-        const idToken = await user.getIdToken(true);
+        let idToken;
+        try {
+          idToken = await user.getIdToken(true);
+        } catch (refreshErr) {
+          // If the forced refresh fails (network / token service blocked),
+          // fall back to the cached token instead of giving up.
+          console.warn("getIdToken(true) failed:", refreshErr && refreshErr.code, refreshErr);
+          idToken = await user.getIdToken(false);
+        }
         const res = await fetch(workerUrl + "/create-delivery", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -4894,8 +4902,12 @@
           ? `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber} (الحالة بقت "تم الشحن")`
           : `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber}`);
       } catch (e) {
-        if (e && String(e.code || "").indexOf("auth/") === 0) {
-          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة", "error");
+        console.error("Bosta create-delivery error:", e);
+        const code = String((e && e.code) || "");
+        if (code === "auth/network-request-failed") {
+          showToast("مشكلة في النت أثناء التحقق من الدخول — جرّبي تاني (" + code + ")", "error");
+        } else if (code.indexOf("auth/") === 0) {
+          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة [" + code.slice(0, 90) + "]", "error");
         } else {
           showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني", "error");
         }
