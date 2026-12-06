@@ -176,7 +176,24 @@
        modal panels only (not on tiny elements) to keep iPhone
        Safari smooth. All selectors below beat the single-class
        Tailwind utilities on specificity, so they win even though
-       the Tailwind Play CDN injects its styles at runtime. */
+       the Tailwind Play CDN injects its styles at runtime.
+       v16: one opacity % (Admin → Settings, "شفافية الزجاج", 20–95,
+       default 68) drives every glass surface below through these vars.
+       The defaults here ARE the v15 alphas, so a store that never sets
+       the slider looks identical to v15. applyGlassOpacity() in JS
+       recomputes the vars from the saved %; offsets keep each surface's
+       v15 alpha at the default. */
+    :root {
+      --glass-a: .68; --glass-a-soft: .60; --glass-a-mid: .65;
+      --glass-a-header: .72; --glass-a-modal: .78; --glass-a-drawer: .82;
+    }
+    html.dark {
+      --glass-a-d: .66; --glass-a-d-soft: .60; --glass-a-d-mid: .62;
+      --glass-a-d-nav: .58; --glass-a-d-header: .78; --glass-a-d-modal: .78;
+      --glass-a-d-drawer: .85;
+    }
+    /* Glass opacity slider (Admin → Settings): rose-gold thumb. */
+    #admin-set-glass { accent-color: #B76E79; }
     body {
       background-color: #FFF8FA;
       background-image:
@@ -190,7 +207,7 @@
     #offers-showcase-grid > div,
     .bg-white.rounded-2xl,
     .bg-white.rounded-3xl {
-      background-color: rgba(255,255,255,.68);
+      background-color: rgba(255,255,255,var(--glass-a));
       -webkit-backdrop-filter: blur(18px) saturate(1.5);
       backdrop-filter: blur(18px) saturate(1.5);
       border-color: rgba(255,255,255,.65);
@@ -198,7 +215,7 @@
     }
     /* Glass "how to order" section */
     section.bg-blush-soft\/75 {
-      background-color: rgba(253,240,244,.60);
+      background-color: rgba(253,240,244,var(--glass-a-soft));
       -webkit-backdrop-filter: blur(16px) saturate(1.4);
       backdrop-filter: blur(16px) saturate(1.4);
       border-color: rgba(255,255,255,.60);
@@ -206,44 +223,44 @@
     }
     /* Glass sticky header, announcement bar, desktop nav pill, footer */
     header.sticky {
-      background-color: rgba(255,248,250,.72);
+      background-color: rgba(255,248,250,var(--glass-a-header));
       -webkit-backdrop-filter: blur(20px) saturate(1.6);
       backdrop-filter: blur(20px) saturate(1.6);
       border-bottom-color: rgba(255,255,255,.65);
       box-shadow: 0 4px 24px rgba(183,110,121,.08);
     }
     body > div.bg-blush-soft\/90 {
-      background-color: rgba(253,240,244,.65);
+      background-color: rgba(253,240,244,var(--glass-a-mid));
       -webkit-backdrop-filter: blur(12px) saturate(1.4);
       backdrop-filter: blur(12px) saturate(1.4);
       border-bottom-color: rgba(255,255,255,.55);
     }
     nav.bg-blush-soft\/80 {
-      background-color: rgba(253,240,244,.60);
+      background-color: rgba(253,240,244,var(--glass-a-soft));
       -webkit-backdrop-filter: blur(14px) saturate(1.4);
       backdrop-filter: blur(14px) saturate(1.4);
       border-color: rgba(255,255,255,.60);
     }
     footer.bg-white {
-      background-color: rgba(255,255,255,.72);
+      background-color: rgba(255,255,255,var(--glass-a-header));
       -webkit-backdrop-filter: blur(16px) saturate(1.4);
       backdrop-filter: blur(16px) saturate(1.4);
       border-top-color: rgba(255,255,255,.60);
     }
     /* Glass cart drawer + its header + totals rows */
     #cart-drawer {
-      background-color: rgba(255,248,250,.82);
+      background-color: rgba(255,248,250,var(--glass-a-drawer));
       -webkit-backdrop-filter: blur(22px) saturate(1.6);
       backdrop-filter: blur(22px) saturate(1.6);
       border-right-color: rgba(255,255,255,.60);
     }
     #cart-drawer > div:first-child {
-      background-color: rgba(255,255,255,.60);
+      background-color: rgba(255,255,255,var(--glass-a-soft));
       -webkit-backdrop-filter: blur(18px) saturate(1.5);
       backdrop-filter: blur(18px) saturate(1.5);
     }
     #cart-drawer .bg-white\/95 {
-      background-color: rgba(255,255,255,.60);
+      background-color: rgba(255,255,255,var(--glass-a-soft));
       -webkit-backdrop-filter: blur(12px) saturate(1.4);
       backdrop-filter: blur(12px) saturate(1.4);
     }
@@ -252,7 +269,7 @@
     #order-success-modal > div,
     #google-auth-modal > div,
     #edit-product-modal > div {
-      background-color: rgba(255,255,255,.78);
+      background-color: rgba(255,255,255,var(--glass-a-modal));
       -webkit-backdrop-filter: blur(22px) saturate(1.6);
       backdrop-filter: blur(22px) saturate(1.6);
       border-color: rgba(255,255,255,.70);
@@ -288,47 +305,47 @@
     html.dark #offers-showcase-grid > div,
     html.dark .bg-white.rounded-2xl,
     html.dark .bg-white.rounded-3xl {
-      background-color: rgba(43,27,31,.66) !important;
+      background-color: rgba(43,27,31,var(--glass-a-d)) !important;
       border-color: rgba(255,255,255,.09) !important;
       box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
     }
     html.dark section.bg-blush-soft\/75 {
-      background-color: rgba(51,34,42,.60) !important;
+      background-color: rgba(51,34,42,var(--glass-a-d-soft)) !important;
       border-color: rgba(255,255,255,.08) !important;
       box-shadow: 0 10px 28px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.07);
     }
     html.dark header.sticky {
-      background-color: rgba(29,18,22,.78) !important;
+      background-color: rgba(29,18,22,var(--glass-a-d-header)) !important;
       border-bottom-color: rgba(255,255,255,.08) !important;
       box-shadow: 0 4px 24px rgba(0,0,0,.35);
     }
     html.dark body > div.bg-blush-soft\/90 {
-      background-color: rgba(51,34,42,.62) !important;
+      background-color: rgba(51,34,42,var(--glass-a-d-mid)) !important;
       border-bottom-color: rgba(255,255,255,.07) !important;
     }
     html.dark nav.bg-blush-soft\/80 {
-      background-color: rgba(51,34,42,.58) !important;
+      background-color: rgba(51,34,42,var(--glass-a-d-nav)) !important;
       border-color: rgba(255,255,255,.08) !important;
     }
     html.dark footer.bg-white {
-      background-color: rgba(29,18,22,.78) !important;
+      background-color: rgba(29,18,22,var(--glass-a-d-header)) !important;
       border-top-color: rgba(255,255,255,.08) !important;
     }
     html.dark #cart-drawer {
-      background-color: rgba(29,18,22,.85) !important;
+      background-color: rgba(29,18,22,var(--glass-a-d-drawer)) !important;
       border-right-color: rgba(255,255,255,.08) !important;
     }
     html.dark #cart-drawer > div:first-child {
-      background-color: rgba(43,27,31,.60) !important;
+      background-color: rgba(43,27,31,var(--glass-a-d-soft)) !important;
     }
     html.dark #cart-drawer .bg-white\/95 {
-      background-color: rgba(43,27,31,.60) !important;
+      background-color: rgba(43,27,31,var(--glass-a-d-soft)) !important;
     }
     html.dark #quick-view-modal > div,
     html.dark #order-success-modal > div,
     html.dark #google-auth-modal > div,
     html.dark #edit-product-modal > div {
-      background-color: rgba(43,27,31,.78) !important;
+      background-color: rgba(43,27,31,var(--glass-a-d-modal)) !important;
       border-color: rgba(255,255,255,.10) !important;
       box-shadow: 0 24px 60px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.09);
     }
@@ -1291,6 +1308,11 @@
                 <input type="url" id="admin-set-bosta-worker" dir="ltr" placeholder="https://razan-bosta.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">رابط الـ Worker اللي بينشئ شحنات بوسطة — بيتجاب من Cloudflare بعد نشر ملف bosta-worker.js. من غيره زرار "إنشاء شحنة بوسطة" مش هيشتغل.</p>
               </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-plum mb-1">شفافية الزجاج <span id="admin-set-glass-value" class="text-rosegold">68%</span></label>
+                <input type="range" id="admin-set-glass" min="20" max="95" step="1" value="68" oninput="previewGlassOpacity(this.value)" class="w-full cursor-pointer" />
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">كل ما الرقم يزيد الزجاج يبقى أتقل وأوضح، وكل ما يقل يبقى شفاف أكتر. التغيير بيبان فوراً على المتجر، وبيتحفظ لما تدوسي "حفظ الإعدادات".</p>
+              </div>
             </div>
             <button type="submit" class="px-6 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer">
               حفظ الإعدادات وتطبيقها فوراً
@@ -1843,6 +1865,7 @@
       tiktokUrl: "https://www.tiktok.com/@razan.store.eg",
       bostaWorkerUrl: "",
       depositPercent: 25,
+      glassOpacity: 68,
       notifyEmail: "aymanelshorbagi@gmail.com",
       emailjsPublicKey: "",
       emailjsServiceId: "service_b2il5hq",
@@ -1987,7 +2010,45 @@
     // =========================================================================
     // 4. DYNAMIC SETTINGS SYNC ACROSS UI
     // =========================================================================
+    // Glass transparency (v16): one opacity % (20–95) drives every glass
+    // surface via CSS vars. Default 68 = the exact v15 look. Offsets keep
+    // each surface's v15 alpha at the default (light: cards .68, soft .60,
+    // announcement .65, header/footer .72, modals .78, drawer .82;
+    // dark: cards .66, soft .60, announcement .62, nav .58,
+    // header/footer/modal .78, drawer .85).
+    function getGlassOpacity() {
+      const v = Number(appState.settings.glassOpacity);
+      return isNaN(v) ? 68 : Math.min(95, Math.max(20, v));
+    }
+    function applyGlassOpacity(pct) {
+      const o = (pct == null ? getGlassOpacity() : Math.min(95, Math.max(20, Number(pct) || 68))) / 100;
+      const cl = x => Math.min(0.97, Math.max(0.15, Math.round(x * 100) / 100));
+      const r = document.documentElement.style;
+      r.setProperty("--glass-a", cl(o));
+      r.setProperty("--glass-a-soft", cl(o - 0.08));
+      r.setProperty("--glass-a-mid", cl(o - 0.03));
+      r.setProperty("--glass-a-header", cl(o + 0.04));
+      r.setProperty("--glass-a-modal", cl(o + 0.10));
+      r.setProperty("--glass-a-drawer", cl(o + 0.14));
+      r.setProperty("--glass-a-d", cl(o - 0.02));
+      r.setProperty("--glass-a-d-soft", cl(o - 0.08));
+      r.setProperty("--glass-a-d-mid", cl(o - 0.06));
+      r.setProperty("--glass-a-d-nav", cl(o - 0.10));
+      r.setProperty("--glass-a-d-header", cl(o + 0.10));
+      r.setProperty("--glass-a-d-modal", cl(o + 0.10));
+      r.setProperty("--glass-a-d-drawer", cl(o + 0.17));
+    }
+    // Live preview while dragging the slider (Admin → Settings). Saves
+    // nothing — the value is saved with the rest of the settings on submit.
+    window.previewGlassOpacity = function (val) {
+      const v = Math.min(95, Math.max(20, Number(val) || 68));
+      const label = document.getElementById("admin-set-glass-value");
+      if (label) label.textContent = v + "%";
+      applyGlassOpacity(v);
+    };
+
     function syncSettingsToUI() {
+      applyGlassOpacity();
       const { whatsapp, vodafone, instapay } = appState.settings;
       const depPct = getDepositPercent();
 
@@ -4091,7 +4152,8 @@
             facebookUrl: data.facebookUrl ?? appState.settings.facebookUrl,
             instagramUrl: data.instagramUrl ?? appState.settings.instagramUrl,
             tiktokUrl: data.tiktokUrl ?? appState.settings.tiktokUrl,
-            bostaWorkerUrl: data.bostaWorkerUrl ?? appState.settings.bostaWorkerUrl
+            bostaWorkerUrl: data.bostaWorkerUrl ?? appState.settings.bostaWorkerUrl,
+            glassOpacity: data.glassOpacity ?? appState.settings.glassOpacity
           };
           try {
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
@@ -4360,6 +4422,8 @@
       document.getElementById("admin-set-instagram").value = appState.settings.instagramUrl || "";
       document.getElementById("admin-set-tiktok").value = appState.settings.tiktokUrl || "";
       document.getElementById("admin-set-bosta-worker").value = appState.settings.bostaWorkerUrl || "";
+      document.getElementById("admin-set-glass").value = getGlassOpacity();
+      document.getElementById("admin-set-glass-value").textContent = getGlassOpacity() + "%";
       document.getElementById("admin-prod-count").textContent = appState.products.length;
       document.getElementById("admin-order-count").textContent = appState.orders.length;
 
@@ -4418,6 +4482,8 @@
       appState.settings.instagramUrl = g("admin-set-instagram");
       appState.settings.tiktokUrl = g("admin-set-tiktok");
       appState.settings.bostaWorkerUrl = g("admin-set-bosta-worker");
+      const _glassEl = document.getElementById("admin-set-glass");
+      appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
       appState.settings.notifyEmail = g("admin-set-notify-email") || "aymanelshorbagi@gmail.com";
       appState.settings.emailjsPublicKey = g("admin-set-emailjs-key");
       appState.settings.emailjsServiceId = g("admin-set-emailjs-service");
