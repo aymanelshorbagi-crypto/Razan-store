@@ -34,7 +34,7 @@
     (function () { try { var s = localStorage.getItem('razan_theme'); var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; if (dark) document.documentElement.classList.add('dark'); } catch (e) {} })();
   </script>
 
-  <!-- Google Fonts: Cairo & Amiri -->
+  <!-- Google Fonts: Cairo (body) & El Messiri (headings, via the font-amiri class) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -174,13 +174,6 @@
       #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
       #invoice-print-area { position: absolute; inset: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 24px; }
     }
-  
-    /* سلايد "خالص" في لوحة الإدارة */
-    .paid-switch { position: relative; display: inline-block; flex: none; width: 44px; height: 24px; border-radius: 999px; background: #d1d5db; transition: background .2s; }
-    .paid-switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
-    input:checked + .paid-switch { background: #10b981; }
-    input:checked + .paid-switch::after { transform: translateX(-20px); }
-    input:focus-visible + .paid-switch { outline: 2px solid #B76E79; outline-offset: 2px; }
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -1172,6 +1165,26 @@
 
       <!-- TAB 2: MANAGE PRODUCTS & ADD NEW -->
       <div id="admin-panel-products" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+          <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ إضافة جماعية (كذا منتج مرة واحدة)</h3>
+          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">اكتبي أو الصقي منتج في كل سطر، والأجزاء بينها <strong>|</strong> بالشكل ده:<br />
+            <span dir="rtl" class="font-bold text-plum">الاسم | السعر | القسم | المخزون | السعر قبل الخصم | المقاسات</span><br />
+            المطلوب بس <strong>الاسم والسعر</strong>، والباقي اختياري (لو سبتيه فاضي: القسم الافتراضي تحت، والمخزون 10). الصور بتضيفيها بعد كده من زر القلم على كل منتج.</p>
+          <textarea id="bulk-prod-text" rows="7" dir="rtl" placeholder="بيجامة ستان روز | 550&#10;بيجامة قطن سادة | 480 | بيجامات | 20&#10;طقم إكسسوارات ذهبي | 250 | إكسسوارات | 15 | 320&#10;تيشيرت أوفر سايز | 390 | ملابس | 12 | 450 | S, M, L" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rosegold/40 font-semibold leading-7"></textarea>
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <label class="text-xs font-bold text-plum">القسم الافتراضي:</label>
+            <select id="bulk-prod-cat" class="rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs font-bold text-plum">
+              <option value="بيجامات">بيجامات</option>
+              <option value="إكسسوارات">إكسسوارات</option>
+              <option value="ملابس">ملابس</option>
+              <option value="مكياج">مكياج</option>
+              <option value="العروض">العروض</option>
+            </select>
+            <button type="button" id="bulk-prod-btn" onclick="handleBulkAddProducts()" class="ms-auto px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-60">إضافة الكل للمتجر</button>
+          </div>
+          <div id="bulk-prod-result" class="mt-3 text-[11px] leading-relaxed"></div>
+        </div>
+
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-4">+ إضافة منتج جديد</h3>
           <form onsubmit="handleAdminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -2171,6 +2184,8 @@
         "الكل": "جميع منتجات رزان",
         "بيجامات": "قسم البيجامات الحريمي",
         "إكسسوارات": "قسم الإكسسوارات المطلية",
+        "ملابس": "قسم الملابس",
+        "مكياج": "قسم المكياج",
         "العروض": "الأكثر طلباً وعروض التوفير"
       };
       if (heading) heading.textContent = headingMap[appState.selectedCategory] || "منتجات رزان";
@@ -2982,7 +2997,7 @@
           progEl.textContent = "🎉 مبروك! طلبك مؤهل للشحن المجاني";
         } else {
           progEl.classList.remove("hidden");
-          progEl.textContent = `أضيفي ${FREE_SHIPPING_THRESHOLD - subtotal} ج.م للوصول للشحن المجاني (الطلبات من 1200 ج.م فأكثر)`;
+          progEl.textContent = `أضيفي ${FREE_SHIPPING_THRESHOLD - subtotal} ج.م للوصول للشحن المجاني (الطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر)`;
         }
       }
     };
@@ -3013,7 +3028,6 @@
       itemsContainer.innerHTML = appState.cart.map(item => {
         const fallbackSvg = createRoseGoldIllustrationUrl(item.category, item.name);
         const safeImg = sanitizeImageUrl(primaryImage(item), fallbackSvg);
-        const _imgs = getProductImages(item);
         const safeKeyJs = escapeJsStr(item.key);
         return `
           <div class="bg-white rounded-2xl p-3 border border-blush-border flex items-center gap-3 shadow-2xs">
@@ -3351,10 +3365,8 @@
             ${order.discount > 0 ? `<div>خصم كود ${escapeHtml(order.promoCode || "")}: <strong>-${order.discount} ج.م</strong></div>` : ""}
             <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${order.shipping} ج.م</strong></div>
             <div>الإجمالي الكلي: <strong>${order.grandTotal} ج.م</strong></div>
-            ${isPaidInFull(order)
-              ? `<div>المدفوع بالكامل (${escapeHtml(order.depositMethod)}): <strong>${order.grandTotal} ج.م — خالص ✅</strong></div>`
-              : `<div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>`}
-            <div>المتبقي عند الاستلام: <strong>${orderRemaining(order)} ج.م</strong></div>
+            <div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
+            <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>
             <div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>
           </div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
@@ -4065,7 +4077,7 @@
     function isEmailAuthorized(email) {
       if (!email) return false;
       const normalized = email.trim().toLowerCase();
-      if (!ALLOWED_ADMIN_EMAILS.length) return true;
+      if (!ALLOWED_ADMIN_EMAILS.length) return false; // قائمة فاضية = ممنوع الكل (مش مسموح الكل)
       return ALLOWED_ADMIN_EMAILS.map(e => e.trim().toLowerCase()).includes(normalized);
     }
 
@@ -4539,6 +4551,134 @@
       if (savedToCloud !== true) showToast("المنتج اتحفظ على جهازك بس، ومتحفظش في السحابة — اتأكدي من النت، ولو استمرت المشكلة عدّلي المنتج واحفظيه تاني", "error");
     };
 
+    // ---- إضافة جماعية: سطر لكل منتج، الأجزاء بـ | أو Tab (لصق من إكسيل/نوتس) ----
+    const BULK_CATEGORIES = ["بيجامات", "إكسسوارات", "ملابس", "مكياج", "العروض"];
+    const BULK_MAX_LINES = 50;
+    function bulkNormAr(str) { return String(str || "").replace(/[أإآ]/g, "ا").trim(); }
+    function bulkDefaultSizes(cat) {
+      return (cat === "إكسسوارات" || cat === "مكياج") ? ["مقاس موحد"] : ["S", "M", "L", "XL"];
+    }
+    // Pure parser: returns { items, problems }. A bad line never blocks the good ones.
+    function parseBulkProducts(text, defaultCat, existingKeys) {
+      const items = [], problems = [];
+      const seen = new Set(existingKeys || []);
+      String(text || "").split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line || line.startsWith("#")) return;
+        const parts = line.split(/\t|\|/).map(x => x.trim());
+        const name = parts[0];
+        const price = parseArabicNumber(parts[1]);
+        const bad = why => problems.push({ line, why });
+        if (!name) return bad("من غير اسم");
+        if (!(price > 0)) return bad("السعر ناقص أو مش مظبوط");
+        let category = defaultCat;
+        if (parts[2]) {
+          const c = BULK_CATEGORIES.find(x => bulkNormAr(x) === bulkNormAr(parts[2]));
+          if (!c) return bad(`القسم "${parts[2]}" مش موجود (المتاح: ${BULK_CATEGORIES.join("، ")})`);
+          category = c;
+        }
+        let stock = 10;
+        if (parts[3]) {
+          stock = parseArabicNumber(parts[3]);
+          if (isNaN(stock) || stock < 0) return bad("المخزون مش رقم صحيح");
+        }
+        let oldPrice = null;
+        if (parts[4]) {
+          const op = parseArabicNumber(parts[4]);
+          if (isNaN(op) || op < 0) return bad("السعر قبل الخصم مش رقم صحيح");
+          oldPrice = op > price ? op : null;
+        }
+        let sizes = bulkDefaultSizes(category);
+        if (parts[5]) {
+          const sz = parts[5].split(/[,،\/]/).map(v => v.trim()).filter(Boolean);
+          if (sz.length) sizes = sz;
+        }
+        const key = name + "|" + category;
+        if (seen.has(key)) return bad("موجود قبل كده بنفس الاسم والقسم");
+        seen.add(key);
+        items.push({ name, price, category, stock: Math.floor(stock), oldPrice, sizes });
+      });
+      return { items, problems };
+    }
+
+    window.handleBulkAddProducts = async function () {
+      const ta = document.getElementById("bulk-prod-text");
+      const btn = document.getElementById("bulk-prod-btn");
+      const out = document.getElementById("bulk-prod-result");
+      if (!ta || !out) return;
+      const defaultCat = document.getElementById("bulk-prod-cat").value;
+      const existing = appState.products.map(p => String(p.name || "").trim() + "|" + p.category);
+      const { items, problems } = parseBulkProducts(ta.value, defaultCat, existing);
+
+      const showProblems = () => {
+        out.innerHTML = problems.length
+          ? `<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-800"><div class="font-extrabold mb-1">${problems.length} سطر لم يُضف (فضلوا في الخانة فوق عشان تصلّحيهم):</div>${problems.map(x => `<div>• <span dir="auto" class="font-bold">${escapeHtml(x.line)}</span> — ${escapeHtml(x.why)}</div>`).join("")}</div>`
+          : "";
+      };
+      if (!items.length) {
+        showProblems();
+        if (!problems.length) showToast("اكتبي منتج واحد على الأقل (الاسم | السعر)", "error");
+        else showToast("مفيش سطر صالح للإضافة — راجعي الأسطر الموضحة", "error");
+        return;
+      }
+      if (items.length > BULK_MAX_LINES) {
+        showToast(`الحد الأقصى ${BULK_MAX_LINES} منتج في المرة — قسّميهم على دفعتين`, "error");
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      const stamp = Date.now();
+      const newProds = items.map((it, i) => {
+        const fallback = createRoseGoldIllustrationUrl(it.category, it.name);
+        return {
+          id: `rz-${stamp}-${i}`,
+          name: it.name,
+          category: it.category,
+          fabric: "تصميم راقٍ من تشكيلة رزان",
+          price: it.price,
+          oldPrice: it.oldPrice,
+          stock: it.stock,
+          badge: it.category === "العروض" ? "عرض خاص" : "جديد",
+          isBestSeller: false,
+          isOffer: it.category === "العروض",
+          colors: [],
+          sizes: it.sizes,
+          sizeNote: "",
+          variants: it.sizes,
+          image: fallback,
+          images: [fallback],
+          description: "قطعة مختارة بعناية من تشكيلة رزان."
+        };
+      });
+
+      appState.products.unshift(...newProds);
+      newProds.forEach(p => {
+        appState.selectedVariants[p.id] = p.sizes[0];
+        _pendingProductIds.add(p.id);
+      });
+      savePendingProductIds();
+      appState.productsPage = 1;
+      appState.selectedCategory = "الكل";
+      appState.searchQuery = "";
+      const _si = document.getElementById("catalog-search-input");
+      if (_si) _si.value = "";
+      persistData();
+
+      ta.value = problems.map(x => x.line).join("\n");
+      showProblems();
+      document.getElementById("admin-prod-count").textContent = appState.products.length;
+      renderAdminProductsList();
+      renderOffersShowcase();
+      renderCategoryTabs();
+      renderProductsGrid();
+      showToast(`تمت إضافة ${newProds.length} منتج${problems.length ? ` — و${problems.length} سطر محتاج تصليح` : ""}`);
+
+      const results = await Promise.all(newProds.map(p => saveProductWithTimeout(p)));
+      const failed = results.filter(r => r !== true).length;
+      if (failed) showToast(`${failed} منتج اتحفظ على جهازك بس ومتحفظش في السحابة — اتأكدي من النت وعدّلي المنتج واحفظيه تاني`, "error");
+      if (btn) btn.disabled = false;
+    };
+
     function renderAdminProductsList() {
       const container = document.getElementById("admin-products-list");
       if (!container) return;
@@ -4582,7 +4722,13 @@
     window.updateAdminProduct = function (id, field, val) {
       const prod = appState.products.find(p => p.id === id);
       if (!prod) return;
-      prod[field] = Math.max(0, Number(val) || 0);
+      const num = Math.max(0, Number(val) || 0);
+      if (field === "price" && num <= 0) {
+        showToast("السعر لازم يكون أكبر من صفر", "error");
+        renderAdminProductsList(); // رجّع القيمة القديمة في الخانة
+        return;
+      }
+      prod[field] = num;
       persistData();
       syncProductToFirestore(prod);
       renderOffersShowcase();
@@ -4799,14 +4945,8 @@
           <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${i.qty}`).join(" • ")}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-extrabold">
             <span class="text-plum">الإجمالي: ${o.grandTotal} ج.م</span>
-            ${isPaidInFull(o)
-              ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800">✅ خالص — مدفوع بالكامل (${escapeHtml(o.depositMethod)})</span>`
-              : `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>`}
-            <span class="text-plum">المتبقي عند الاستلام: ${orderRemaining(o)} ج.م</span>
-            <label class="inline-flex items-center gap-2 text-[11px] font-bold text-plum-muted cursor-pointer select-none">خالص
-              <input type="checkbox" class="sr-only" ${isPaidInFull(o) ? "checked" : ""} onchange="togglePaidInFull('${escapeJsStr(o.id)}', this.checked)" />
-              <span class="paid-switch" aria-hidden="true"></span>
-            </label>
+            <span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>
+            <span class="text-plum">المتبقي عند الاستلام: ${o.remainingOnDelivery} ج.م</span>
             <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-muted">تحديث الحالة:
               <select onchange="setOrderStatus('${escapeJsStr(o.id)}', this.value)" class="rounded-lg border border-blush-border bg-white px-2 py-1 text-[11px] font-bold text-plum cursor-pointer">
                 ${Object.entries(ORDER_STATUSES).map(([v, s]) => `<option value="${v}" ${orderStatusOf(o) === v ? "selected" : ""}>${s.label}</option>`).join("")}
@@ -4833,27 +4973,6 @@
     };
     function orderStatusOf(o) { return (o && ORDER_STATUSES[o.status]) ? o.status : "pending"; }
     function normalizeOrderStatus(o) { if (o && !ORDER_STATUSES[o.status]) o.status = "pending"; }
-
-    // "خالص": the customer paid the WHOLE order up front (not just the deposit).
-    // Nothing is collected on delivery, and Bosta gets COD = 0.
-    function isPaidInFull(o) { return !!(o && o.paidInFull === true); }
-    function orderRemaining(o) { return isPaidInFull(o) ? 0 : (Number(o && o.remainingOnDelivery) || 0); }
-
-    window.togglePaidInFull = function (id, on) {
-      const order = appState.orders.find(o => o.id === id);
-      if (!order) return;
-      order.paidInFull = !!on;
-      order.updatedAt = Date.now();
-      persistData();
-      renderAdminOrdersList();
-      saveOrderToFirestore(order).then(res => {
-        if (res !== 'ok') {
-          showToast("لم يُحفظ التعديل في قاعدة البيانات — جرّبي تاني", "error");
-          return;
-        }
-        showToast(order.paidInFull ? "تم تعليم الطلب كـ \"خالص\" — المتبقي عند الاستلام 0" : "اتلغى \"خالص\" — رجع المتبقي عند الاستلام");
-      });
-    };
     function orderStatusChip(status) {
       const s = ORDER_STATUSES[status] || ORDER_STATUSES.pending;
       return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${s.chip}">${s.label}</span>`;
@@ -4977,7 +5096,7 @@
       }
       const st = ORDER_STATUSES[status];
       const totalsLine = order
-        ? `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — ${isPaidInFull(order) ? "خالص ✅ (مفيش مبلغ عند الاستلام)" : `المتبقي عند الاستلام: ${orderRemaining(order)} ج.م`}</p>`
+        ? `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — المتبقي عند الاستلام: ${order.remainingOnDelivery} ج.م</p>`
         : `<p class="text-plum-muted">لو محتاجة تفاصيل الطلب كلمينا واتساب.</p>`;
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
