@@ -1229,7 +1229,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v17</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1958,12 +1958,12 @@
         if (savedCart) {
           const parsedCart = JSON.parse(savedCart);
           if (Array.isArray(parsedCart)) {
-            appState.cart = parsedCart.filter(item => {
+            // Do not throw away cart lines just because the full catalog has
+            // not arrived yet. The cart is reconciled again after the cached
+            // catalog and then after the live Firestore catalog arrive.
+            appState.cart = parsedCart.filter(item => item && item.qty > 0).map(item => {
               const prod = appState.products.find(p => p.id === item.productId);
-              return prod && prod.stock > 0 && item.qty > 0;
-            }).map(item => {
-              const prod = appState.products.find(p => p.id === item.productId);
-              return { ...item, qty: Math.min(item.qty, prod.stock) };
+              return prod && prod.stock > 0 ? { ...item, qty: Math.min(item.qty, prod.stock) } : item;
             });
           }
         }
@@ -1994,10 +1994,119 @@
       }
     }
 
+    // Product catalog cache (v17): product photos are data URLs inside the
+    // Firestore documents, so the full catalog can be several megabytes.
+    // localStorage silently rejects a catalog that large, which left some
+    // phones stuck with an old three-product copy on every visit. IndexedDB
+    // has room for the real catalog; Firestore still refreshes it in the
+    // background on every open.
+    const PRODUCTS_CACHE_DB_NAME = "razan-store-cache-v1";
+    let _productsCacheDbPromise = null;
+    let _productsCacheReady = false;
+
+    function openProductsCacheDb() {
+      if (!window.indexedDB) return Promise.resolve(null);
+      if (!_productsCacheDbPromise) {
+        _productsCacheDbPromise = new Promise(resolve => {
+          try {
+            const request = indexedDB.open(PRODUCTS_CACHE_DB_NAME, 1);
+            request.onupgradeneeded = () => {
+              if (!request.result.objectStoreNames.contains("cache")) {
+                request.result.createObjectStore("cache");
+              }
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => resolve(null);
+            request.onblocked = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+      return _productsCacheDbPromise;
+    }
+
+    async function saveProductsCache(products) {
+      // Never replace a good full catalog with the small legacy list that may
+      // be in memory during the first moments of startup.
+      if (!_productsCacheReady && !_productsCloudReady) return false;
+      const list = Array.isArray(products) ? [...products] : [...appState.products];
+      const db = await openProductsCacheDb();
+      if (!db) return false;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction("cache", "readwrite");
+          tx.objectStore("cache").put({ savedAt: Date.now(), products: list }, "products");
+          tx.oncomplete = () => {
+            try { localStorage.removeItem(STORAGE_KEYS.PRODUCTS); } catch (_) {}
+            resolve(true);
+          };
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function readProductsCache() {
+      const db = await openProductsCacheDb();
+      if (!db) return [];
+      return new Promise(resolve => {
+        try {
+          const request = db.transaction("cache", "readonly").objectStore("cache").get("products");
+          request.onsuccess = () => resolve(Array.isArray(request.result?.products) ? request.result.products : []);
+          request.onerror = () => resolve([]);
+        } catch (_) {
+          resolve([]);
+        }
+      });
+    }
+
+    function prepareProductsForRender() {
+      appState.products.forEach(p => normalizeProductImages(p));
+      appState.products.forEach(p => {
+        normalizeProductOptions(p);
+        if (!appState.selectedVariants[p.id]) {
+          appState.selectedVariants[p.id] = getProductSizes(p)[0];
+        }
+        if (!appState.selectedColors[p.id] && getProductColors(p).length) {
+          appState.selectedColors[p.id] = getProductColors(p)[0];
+        }
+      });
+    }
+
+    function reconcileCartWithProducts(pruneUnknown) {
+      appState.cart = (appState.cart || []).filter(item => {
+        if (!item || !(item.qty > 0)) return false;
+        const prod = appState.products.find(p => p.id === item.productId);
+        if (!prod) return !pruneUnknown;
+        return !pruneUnknown || prod.stock > 0;
+      }).map(item => {
+        const prod = appState.products.find(p => p.id === item.productId);
+        return prod && prod.stock > 0 ? { ...item, qty: Math.min(item.qty, prod.stock) } : item;
+      });
+    }
+
+    async function loadProductsCache() {
+      const cached = await readProductsCache();
+      if (_productsCloudReady || !cached.length) return false;
+      const cachedIds = new Set(cached.map(p => p.id));
+      const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cachedIds.has(p.id));
+      appState.products = [...pendingLocal, ...cached];
+      _productsCacheReady = true;
+      prepareProductsForRender();
+      reconcileCartWithProducts(false);
+      renderOffersShowcase();
+      renderCategoryTabs();
+      renderProductsGrid();
+      updateCartBadge();
+      return true;
+    }
+
     function persistData() {
       try {
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(appState.products));
         localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
         localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(appState.cart));
         localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(appState.promos));
@@ -2005,6 +2114,7 @@
       } catch (e) {
         console.warn("Storage save skipped:", e.message);
       }
+      saveProductsCache();
     }
 
     // =========================================================================
@@ -3905,12 +4015,13 @@
 
     async function getFirestoreDb() {
       if (_firestoreInstance) return _firestoreInstance;
-      const fb = await getFirebaseAuth();
-      if (!fb) return null;
       if (!_firestoreModulePromise) {
         _firestoreModulePromise = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       }
-      const fs = await _firestoreModulePromise;
+      // Download Firestore at the same time as App/Auth instead of waiting
+      // for them first; the catalog listener can start sooner.
+      const [fb, fs] = await Promise.all([getFirebaseAuth(), _firestoreModulePromise]);
+      if (!fb) return null;
       const db = fs.getFirestore(fb.app);
       _firestoreInstance = { db, ...fs };
       return _firestoreInstance;
@@ -4126,6 +4237,177 @@
       }
     }
 
+    // Products are loaded in small Firestore chunks first (v17). The old
+    // single realtime snapshot had to deliver every product and every
+    // data-URL photo before the page could show anything current; on the
+    // live store that snapshot sometimes arrived late and sometimes did
+    // not arrive at all. A cached catalog stays on screen while the chunks
+    // refresh it, and the realtime listener starts only afterwards.
+    let _productsFirestoreCtx = null;
+    let _productsLoadInFlight = null;
+    let _productsListenerStarted = false;
+
+    function applyCloudProducts(cloudProducts, complete) {
+      const orderMap = new Map(DEFAULT_PRODUCTS.map((p, idx) => [p.id, idx]));
+      cloudProducts.sort((a, b) => {
+        const ia = orderMap.has(a.id) ? orderMap.get(a.id) : -1;
+        const ib = orderMap.has(b.id) ? orderMap.get(b.id) : -1;
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia === -1 && ib !== -1) return -1;
+        if (ia !== -1 && ib === -1) return 1;
+        return String(b.id).localeCompare(String(a.id));
+      });
+      const cloudIds = new Set(cloudProducts.map(p => p.id));
+      if (complete) {
+        _pendingProductIds.forEach(id => { if (cloudIds.has(id)) _pendingProductIds.delete(id); });
+        savePendingProductIds();
+      }
+      const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cloudIds.has(p.id));
+      appState.products = [...pendingLocal, ...cloudProducts];
+      if (complete && !_productsCloudReady) {
+        _productsCloudReady = true;
+        if (_productsFallbackTimer) { clearTimeout(_productsFallbackTimer); _productsFallbackTimer = null; }
+      }
+      prepareProductsForRender();
+      reconcileCartWithProducts(complete);
+      if (complete) {
+        persistCart();
+        saveProductsCache();
+        document.getElementById("products-load-error")?.remove();
+      }
+      updateCartBadge();
+      renderOffersShowcase();
+      renderCategoryTabs();
+      renderProductsGrid();
+      if (!complete) {
+        const countLbl = document.getElementById("catalog-count");
+        if (countLbl) countLbl.textContent = `وصل ${cloudProducts.length} منتج · جاري تحميل الباقي...`;
+      }
+      if (complete) {
+        syncMissingDefaultProducts();
+        const prodCountEl = document.getElementById("admin-prod-count");
+        if (prodCountEl) prodCountEl.textContent = appState.products.length;
+        if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
+          renderAdminProductsList();
+        }
+      }
+    }
+
+    function showProductsLoadError(error) {
+      const grid = document.getElementById("products-grid");
+      if (!grid) return;
+      let el = document.getElementById("products-load-error");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "products-load-error";
+        el.className = "mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-center";
+        grid.parentNode.insertBefore(el, grid);
+      }
+      const code = String(error?.code || "");
+      const message = code.includes("resource-exhausted")
+        ? "Firebase وصل لحد القراءة اليومي، فالمنتجات الحالية مش هتتحدث لحد ما الحد يتجدد."
+        : code.includes("permission-denied")
+          ? "Firestore رفض قراءة المنتجات. راجعي قواعد الأمان المنشورة."
+          : "تعذّر تحديث المنتجات من Firestore دلوقتي.";
+      el.innerHTML = `<p class="text-xs font-bold text-rose-700">${message}</p>
+        <button type="button" onclick="retryProductsLoad()" class="mt-2 px-4 py-2 rounded-full bg-white border border-rose-200 text-xs font-extrabold text-rose-700 cursor-pointer">حاولي تاني</button>`;
+    }
+
+    async function getProductChunk(fsCtx, productsQuery) {
+      let lastError = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          let timer = null;
+          try {
+            return await Promise.race([
+              fsCtx.getDocs(productsQuery),
+              new Promise((_, reject) => {
+                timer = setTimeout(
+                  () => reject(Object.assign(new Error("products-timeout"), { code: "deadline-exceeded" })),
+                  15000
+                );
+              })
+            ]);
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
+        } catch (e) {
+          lastError = e;
+          const code = String(e?.code || "");
+          if (code.includes("permission-denied") || code.includes("resource-exhausted")) break;
+          if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 800 * attempt));
+        }
+      }
+      throw lastError;
+    }
+
+    async function loadProductsFromFirestore(fsCtx) {
+      if (_productsLoadInFlight) return _productsLoadInFlight;
+      _productsLoadInFlight = (async () => {
+        const { db, collection, query, orderBy, documentId, limit, startAfter } = fsCtx;
+        const cloudProducts = [];
+        const seen = new Set();
+        let lastDoc = null;
+        while (true) {
+          const constraints = [orderBy(documentId())];
+          if (lastDoc) constraints.push(startAfter(lastDoc));
+          constraints.push(limit(3));
+          const snapshot = await getProductChunk(fsCtx, query(collection(db, "razan_products"), ...constraints));
+          if (snapshot.empty) break;
+          snapshot.forEach(d => {
+            const p = d.data();
+            if (p && p.name && typeof p.price === "number" && !seen.has(d.id)) {
+              seen.add(d.id);
+              cloudProducts.push({ ...p, id: p.id || d.id });
+            }
+          });
+          lastDoc = snapshot.docs[snapshot.docs.length - 1];
+          if (!_productsCacheReady && cloudProducts.length) {
+            applyCloudProducts([...cloudProducts], false);
+          }
+          if (snapshot.size < 3) break;
+        }
+        if (!cloudProducts.length) throw Object.assign(new Error("products-empty"), { code: "not-found" });
+        applyCloudProducts(cloudProducts, true);
+        return cloudProducts;
+      })();
+      try {
+        return await _productsLoadInFlight;
+      } finally {
+        _productsLoadInFlight = null;
+      }
+    }
+
+    window.retryProductsLoad = async function () {
+      document.getElementById("products-load-error")?.remove();
+      try {
+        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+        if (!fsCtx) throw new Error("Firestore unavailable");
+        _productsFirestoreCtx = fsCtx;
+        await loadProductsFromFirestore(fsCtx);
+      } catch (e) {
+        console.warn("Products load error:", e?.code || e?.message || e);
+        showProductsLoadError(e);
+      }
+    };
+
+    function startProductsRealtimeListener(fsCtx) {
+      if (_productsListenerStarted) return;
+      _productsListenerStarted = true;
+      const { db, collection, onSnapshot } = fsCtx;
+      onSnapshot(collection(db, "razan_products"), snapshot => {
+        if (snapshot.empty) return;
+        const cloudProducts = [];
+        snapshot.forEach(d => {
+          const p = d.data();
+          if (p && p.name && typeof p.price === "number") {
+            cloudProducts.push({ ...p, id: p.id || d.id });
+          }
+        });
+        if (cloudProducts.length) applyCloudProducts(cloudProducts, true);
+      }, err => console.warn("Products snapshot error:", err.message));
+    }
+
     async function initFirestoreRealtimeSync() {
       if (_firestoreListenersStarted) return;
       const fsCtx = await getFirestoreDb();
@@ -4162,74 +4444,14 @@
         }
       }, (err) => console.warn("Settings snapshot error:", err.message));
 
-      // 2. Products listener (seeds default products once if collection is empty)
-      let seededOnce = false;
-      onSnapshot(collection(db, "razan_products"), async (snapshot) => {
-        if (snapshot.empty && !seededOnce) {
-          seededOnce = true;
-          try {
-            await seedDefaultProductsToFirestore(fsCtx);
-          } catch (e) {
-            console.warn("Seed skipped:", e.message);
-          }
-          return;
-        }
-        if (!snapshot.empty) {
-          const cloudProducts = [];
-          snapshot.forEach((d) => {
-            const p = d.data();
-            if (p && p.name && typeof p.price === "number") {
-              cloudProducts.push({ ...p, id: p.id || d.id });
-            }
-          });
-          if (cloudProducts.length > 0) {
-            const orderMap = new Map(DEFAULT_PRODUCTS.map((p, idx) => [p.id, idx]));
-            cloudProducts.sort((a, b) => {
-              const ia = orderMap.has(a.id) ? orderMap.get(a.id) : -1;
-              const ib = orderMap.has(b.id) ? orderMap.get(b.id) : -1;
-              if (ia !== -1 && ib !== -1) return ia - ib;
-              if (ia === -1 && ib !== -1) return -1;
-              if (ia !== -1 && ib === -1) return 1;
-              return String(b.id).localeCompare(String(a.id));
-            });
-            // Merge, don't wipe: keep locally-added products whose cloud save
-            // is still pending (see _pendingProductIds). The old wholesale
-            // replace deleted a just-added product whenever its cloud save
-            // failed or was still in flight when a snapshot arrived.
-            const cloudIds = new Set(cloudProducts.map(p => p.id));
-            _pendingProductIds.forEach(id => { if (cloudIds.has(id)) _pendingProductIds.delete(id); });
-            savePendingProductIds();
-            const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cloudIds.has(p.id));
-            appState.products = [...pendingLocal, ...cloudProducts];
-            if (!_productsCloudReady) {
-              _productsCloudReady = true;
-              if (_productsFallbackTimer) { clearTimeout(_productsFallbackTimer); _productsFallbackTimer = null; }
-            }
-            appState.products.forEach(p => normalizeProductImages(p));
-            appState.products.forEach((p) => {
-              normalizeProductOptions(p);
-              if (!appState.selectedVariants[p.id]) {
-                appState.selectedVariants[p.id] = getProductSizes(p)[0];
-              }
-              if (!appState.selectedColors[p.id] && getProductColors(p).length) {
-                appState.selectedColors[p.id] = getProductColors(p)[0];
-              }
-            });
-            try {
-              localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(appState.products));
-            } catch (_) {}
-            renderOffersShowcase();
-            renderCategoryTabs();
-            renderProductsGrid();
-            syncMissingDefaultProducts();
-            const prodCountEl = document.getElementById("admin-prod-count");
-            if (prodCountEl) prodCountEl.textContent = appState.products.length;
-            if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
-              renderAdminProductsList();
-            }
-          }
-        }
-      }, (err) => console.warn("Products snapshot error:", err.message));
+      // 2. Products: small chunks first, realtime updates afterwards.
+      _productsFirestoreCtx = fsCtx;
+      loadProductsFromFirestore(fsCtx)
+        .catch(e => {
+          console.warn("Products load error:", e?.code || e?.message || e);
+          showProductsLoadError(e);
+        })
+        .finally(() => startProductsRealtimeListener(fsCtx));
 
       // 4. Promos listener (public read: codes are meant to be shared, so any
       // visitor can validate one at checkout; only the admin can write).
@@ -5375,18 +5597,20 @@
       renderReviews();
       applyThemeIcon();
       syncSettingsToUI();
-      // Don't paint the stale baked-in list first: show loading placeholders
-      // until the live products arrive from Firestore (see the products
-      // listener). If Firestore doesn't answer within 3s (offline / slow),
-      // fall back to the locally saved list so the page never stays stuck.
+      // Show the full IndexedDB catalog as soon as it is read, while
+      // Firestore refreshes it in the background. The old three-second
+      // localStorage fallback was what flashed an outdated three-product
+      // list. Keep it only as a last resort if there is no IndexedDB cache
+      // and Firestore has not answered after ten seconds.
       renderProductsLoading();
+      loadProductsCache();
       _productsFallbackTimer = setTimeout(() => {
-        if (!_productsCloudReady) {
+        if (!_productsCloudReady && !_productsCacheReady) {
           renderOffersShowcase();
           renderCategoryTabs();
           renderProductsGrid();
         }
-      }, 3000);
+      }, 10000);
       updateCartBadge();
       initFirestoreRealtimeSync();
       if (new URLSearchParams(window.location.search).get("admin") === "1") {
