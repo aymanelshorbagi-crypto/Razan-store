@@ -1229,7 +1229,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v17</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v18</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1351,6 +1351,13 @@
 
       <!-- TAB 2: MANAGE PRODUCTS & ADD NEW -->
       <div id="admin-panel-products" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+          <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ الصور السريعة للمتجر</h3>
+          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">بيعمل صورة مصغرة خفيفة لكل منتج حالي من غير ما يغيّر الصور الأصلية. اضغطي الزر مرة واحدة بعد رفع v18، وسيبي الصفحة لحد ما يخلص.</p>
+          <button type="button" id="fast-images-btn" onclick="prepareFastProductImages()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">تجهيز الصور السريعة</button>
+          <div id="fast-images-status" class="mt-3 text-[11px] leading-relaxed text-plum-muted"></div>
+        </div>
+
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ إضافة جماعية (كذا منتج مرة واحدة)</h3>
           <p class="text-[11px] text-plum-muted leading-relaxed mb-3">اكتبي أو الصقي منتج في كل سطر، والأجزاء بينها <strong>|</strong> بالشكل ده:<br />
@@ -1648,10 +1655,21 @@
 
     // Multi-image support: a product has images[] (primary = images[0]).
     // Older products / cloud docs may only have a single `image` field.
+    function isFullProduct(prod) {
+      return !!prod && prod._fullLoaded !== false;
+    }
     function getProductImages(prod) {
-      if (prod && Array.isArray(prod.images) && prod.images.length) return prod.images;
-      if (prod && prod.image) return [prod.image];
+      if (!prod) return [];
+      if (prod._fullLoaded === false) return prod.thumbnail ? [prod.thumbnail] : [];
+      if (Array.isArray(prod.images) && prod.images.length) return prod.images;
+      if (prod.image) return [prod.image];
       return [];
+    }
+    function productImageCount(prod) {
+      if (!prod) return 0;
+      if (isFullProduct(prod)) return getProductImages(prod).length;
+      const count = Number(prod.imageCount);
+      return Math.max(Number.isFinite(count) ? count : 0, prod.thumbnail ? 1 : 0);
     }
     function primaryImage(prod) {
       const imgs = getProductImages(prod);
@@ -1659,10 +1677,42 @@
     }
     function normalizeProductImages(prod) {
       if (!prod) return;
+      if (prod._fullLoaded === false) {
+        // A light catalog record must never pretend its thumbnail is the
+        // product's full image list. Keeping image/images absent is also a
+        // visible guard against accidentally saving it over the real doc.
+        delete prod.image;
+        delete prod.images;
+        return;
+      }
+      if (prod._fullLoaded == null && (prod.image || (Array.isArray(prod.images) && prod.images.length))) {
+        prod._fullLoaded = true;
+      }
       if (!Array.isArray(prod.images) || !prod.images.length) {
         prod.images = prod.image ? [prod.image] : [];
       }
       if (!prod.image && prod.images.length) prod.image = prod.images[0];
+      if (prod._fullLoaded === true) prod.imageCount = prod.images.length;
+    }
+    function mergeProductRecord(existing, incoming) {
+      if (!existing) return incoming;
+      if (!incoming) return existing;
+      const existingHasFullImages = isFullProduct(existing) &&
+        !!((Array.isArray(existing.images) && existing.images.length) || existing.image);
+      if (incoming._fullLoaded === false && existingHasFullImages) {
+        const merged = {
+          ...existing,
+          ...incoming,
+          image: existing.image,
+          images: existing.images,
+          _fullLoaded: true
+        };
+        if (incoming.imageCount == null) merged.imageCount = existing.imageCount;
+        if (!incoming.thumbnail && existing.thumbnail) merged.thumbnail = existing.thumbnail;
+        return merged;
+      }
+      if (isFullProduct(incoming)) return { ...existing, ...incoming, _fullLoaded: true };
+      return { ...existing, ...incoming };
     }
 
     // Colors & sizes (added 2026-11-29): a product has colors[] (Arabic names),
@@ -2003,6 +2053,7 @@
     const PRODUCTS_CACHE_DB_NAME = "razan-store-cache-v1";
     let _productsCacheDbPromise = null;
     let _productsCacheReady = false;
+    let _productsCacheSettled = false;
 
     function openProductsCacheDb() {
       if (!window.indexedDB) return Promise.resolve(null);
@@ -2029,6 +2080,7 @@
     async function saveProductsCache(products) {
       // Never replace a good full catalog with the small legacy list that may
       // be in memory during the first moments of startup.
+      if (!_productsCacheSettled) return false;
       if (!_productsCacheReady && !_productsCloudReady) return false;
       const list = Array.isArray(products) ? [...products] : [...appState.products];
       const db = await openProductsCacheDb();
@@ -2089,19 +2141,45 @@
     }
 
     async function loadProductsCache() {
-      const cached = await readProductsCache();
-      if (_productsCloudReady || !cached.length) return false;
-      const cachedIds = new Set(cached.map(p => p.id));
-      const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cachedIds.has(p.id));
-      appState.products = [...pendingLocal, ...cached];
-      _productsCacheReady = true;
-      prepareProductsForRender();
-      reconcileCartWithProducts(false);
-      renderOffersShowcase();
-      renderCategoryTabs();
-      renderProductsGrid();
-      updateCartBadge();
-      return true;
+      try {
+        const cached = await readProductsCache();
+        if (!cached.length) return false;
+        if (_productsCloudReady) {
+          // The light catalog won the race. Its list and metadata stay
+          // authoritative; the cache may only restore full photos and any
+          // pending local product that the cloud does not know yet.
+          const cachedById = new Map(cached.map(p => [p.id, p]));
+          appState.products = appState.products.map(p => {
+            const old = cachedById.get(p.id);
+            return old ? mergeProductRecord(old, p) : p;
+          });
+          const currentIds = new Set(appState.products.map(p => p.id));
+          const pendingCached = cached.filter(p => _pendingProductIds.has(p.id) && !currentIds.has(p.id));
+          appState.products = [...pendingCached, ...appState.products];
+        } else {
+          const localById = new Map(appState.products.map(p => [p.id, p]));
+          const mergedCached = cached.map(p => {
+            const local = localById.get(p.id);
+            return local && _pendingProductIds.has(p.id) ? local : p;
+          });
+          const cachedIds = new Set(cached.map(p => p.id));
+          const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cachedIds.has(p.id));
+          appState.products = [...pendingLocal, ...mergedCached];
+        }
+        _productsCacheReady = true;
+        prepareProductsForRender();
+        reconcileCartWithProducts(false);
+        renderOffersShowcase();
+        renderCategoryTabs();
+        renderProductsGrid();
+        updateCartBadge();
+        return true;
+      } finally {
+        _productsCacheSettled = true;
+        // If the cloud arrived first, its first cache save was deliberately
+        // held back so it could not overwrite full photos. Save the merge now.
+        if (_productsCloudReady || _productsCacheReady) saveProductsCache();
+      }
     }
 
     function persistData() {
@@ -2323,7 +2401,7 @@
         const selectedSize = getSelectedSize(item);
         const fallbackSvg = createRoseGoldIllustrationUrl(item.category, item.name);
         const safeImg = sanitizeImageUrl(displayImage(item), fallbackSvg);
-        const _imgs = getProductImages(item);
+        const _imageCount = productImageCount(item);
         const isOut = item.stock <= 0;
         const safeIdJs = escapeJsStr(item.id);
         const safeIdHtml = escapeHtml(item.id);
@@ -2339,7 +2417,7 @@
                   class="w-full h-full object-cover"
                 />
                 ${item.badge ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold rose-gold-gradient text-white shadow-2xs">${escapeHtml(item.badge)}</span>` : ""}
-                ${_imgs.length > 1 ? `<span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/70 text-white">${_imgs.length} صور</span>` : ""}
+                ${_imageCount > 1 ? `<span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/70 text-white">${_imageCount} صور</span>` : ""}
               </div>
 
               <div class="flex-1 min-w-0 flex flex-col justify-between">
@@ -2542,7 +2620,7 @@
         const selectedVar = getSelectedSize(product);
         const fallbackSvg = createRoseGoldIllustrationUrl(product.category, product.name);
         const safeImg = sanitizeImageUrl(displayImage(product), fallbackSvg);
-        const _imgs = getProductImages(product);
+        const _imageCount = productImageCount(product);
         const isOut = product.stock <= 0;
         const isLow = product.stock > 0 && product.stock <= 5;
         const safeIdJs = escapeJsStr(product.id);
@@ -2586,7 +2664,7 @@
                   ${escapeHtml(product.category)}
                 </span>
                 ${stockWarningHtml}
-                ${_imgs.length > 1 ? `<span class="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/70 text-white">${_imgs.length} صور</span>` : ""}
+                ${_imageCount > 1 ? `<span class="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/70 text-white">${_imageCount} صور</span>` : ""}
                 <img
                   src="${escapeHtml(safeImg)}"
                   alt="${escapeHtml(product.name)}"
@@ -2709,6 +2787,14 @@
       appState.selectedColors[productId] = color;
       renderOffersShowcase();
       renderProductsGrid();
+      const product = appState.products.find(p => p.id === productId);
+      if (product && !isFullProduct(product)) {
+        ensureFullProduct(productId).then(full => {
+          if (!full) return;
+          renderOffersShowcase();
+          renderProductsGrid();
+        }).catch(e => console.warn("Full product color photo error:", e?.code || e?.message || e));
+      }
     };
 
     // Quick-view color pick: select the color, then re-open the modal so the
@@ -2856,6 +2942,14 @@
       // leaving the store: one history entry per modal opening.
       if (!_quickViewHistoryPushed) {
         try { history.pushState({ qv: true }, ""); _quickViewHistoryPushed = true; } catch (_) {}
+      }
+      if (!isFullProduct(product)) {
+        ensureFullProduct(product.id).then(full => {
+          const currentModal = document.getElementById("quick-view-modal");
+          if (full && _quickViewProductId === product.id && currentModal && !currentModal.classList.contains("hidden")) {
+            openQuickViewModal(product.id);
+          }
+        }).catch(e => console.warn("Full quick-view product error:", e?.code || e?.message || e));
       }
     };
 
@@ -4030,15 +4124,33 @@
     async function seedDefaultProductsToFirestore(fsCtx) {
       const { db, doc, setDoc } = fsCtx;
       for (const p of DEFAULT_PRODUCTS) {
-        await setDoc(doc(db, "razan_products", p.id), p, { merge: true });
+        if (isFullProduct(p)) await setDoc(doc(db, "razan_products", p.id), productForFirestore(p), { merge: true });
       }
     }
 
+    function productForFirestore(product) {
+      const clean = { ...product };
+      delete clean._fullLoaded;
+      delete clean._docId;
+      return clean;
+    }
+
     async function syncProductToFirestore(product) {
+      // Hard data-safety guard (v18): a light catalog record has no
+      // image/images. A whole-document setDoc from it would erase the real
+      // photos in Firestore, so it is refused here no matter which caller
+      // asked. Light records may only use field-only updates below.
+      if (!product?.id || product._fullLoaded === false) {
+        console.warn("Refused to save a lightweight product as a full Firestore document.");
+        return false;
+      }
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !product?.id) return false;
-        await fsCtx.setDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id), product);
+        if (!fsCtx) return false;
+        await fsCtx.setDoc(
+          fsCtx.doc(fsCtx.db, "razan_products", product._docId || product.id),
+          productForFirestore(product)
+        );
         _pendingProductIds.delete(product.id);
         savePendingProductIds();
         return true;
@@ -4048,6 +4160,86 @@
         savePendingProductIds();
         return false;
       }
+    }
+
+    async function updateProductFieldsToFirestore(product, fields) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || !product?.id || !fields || !Object.keys(fields).length) return false;
+        await fsCtx.updateDoc(fsCtx.doc(fsCtx.db, "razan_products", product._docId || product.id), fields);
+        return true;
+      } catch (e) {
+        console.warn("Firestore product field update error:", e.message);
+        return false;
+      }
+    }
+
+    async function restoreProductStockToFirestore(product, qty) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        const n = Math.max(0, Math.floor(qty || 0));
+        if (!fsCtx || !product?.id || !n) return false;
+        await fsCtx.updateDoc(
+          fsCtx.doc(fsCtx.db, "razan_products", product._docId || product.id),
+          { stock: fsCtx.increment(n) }
+        );
+        return true;
+      } catch (e) {
+        console.warn("Firestore stock restore error:", e.message);
+        return false;
+      }
+    }
+
+    function makeProductThumbnail(src) {
+      const source = String(src || "");
+      if (!source) return Promise.resolve("");
+      // The built-in fallback is already a small SVG data URL.
+      if (source.startsWith("data:image/svg")) return Promise.resolve(source);
+      return new Promise(resolve => {
+        const img = new Image();
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(value || "");
+        };
+        const timer = setTimeout(() => finish(""), 8000);
+        img.onload = () => {
+          try {
+            const naturalW = img.naturalWidth || img.width;
+            const naturalH = img.naturalHeight || img.height;
+            if (!naturalW || !naturalH) { finish(""); return; }
+            const scale = Math.min(1, 320 / Math.max(naturalW, naturalH));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(naturalW * scale));
+            canvas.height = Math.max(1, Math.round(naturalH * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            finish(canvas.toDataURL("image/jpeg", 0.72));
+          } catch (_) {
+            // A cross-origin https photo without CORS taints the canvas.
+            // Report failure honestly instead of storing a broken thumbnail.
+            finish("");
+          }
+        };
+        img.onerror = () => finish("");
+        if (/^https?:\/\//.test(source)) img.crossOrigin = "anonymous";
+        img.src = source;
+      });
+    }
+
+    async function prepareProductFastFields(product) {
+      if (!isFullProduct(product)) return false;
+      const images = getProductImages(product);
+      product.imageCount = images.length;
+      delete product.thumbnail;
+      if (!images.length) return false;
+      const thumbnail = await makeProductThumbnail(images[0]);
+      if (thumbnail) product.thumbnail = thumbnail;
+      return !!thumbnail;
     }
     // Same 8s timeout as checkout (see saveOrderWithTimeout): a Firestore
     // write can hang indefinitely on a weak connection, which used to freeze
@@ -4072,9 +4264,8 @@
     // of at most 10, because the rule rejects a bigger single decrement;
     // (2) the live stock is read first and the deduction is capped at
     // what's actually there, so a stale local copy can't push the stock
-    // below zero and reject the whole write. Admin paths (edit / add /
-    // delete-restore) keep using syncProductToFirestore, because isAdmin()
-    // lets the admin write the whole product.
+    // below zero and reject the whole write. Admin add/edit writes a full
+    // product only after its photos are loaded; stock restore is field-only.
     async function syncProductStockToFirestore(product, qty) {
       try {
         const fsCtx = await getFirestoreDb();
@@ -4082,7 +4273,7 @@
         const wanted = Math.max(1, Math.floor(qty || 0));
         let liveStock = null;
         try {
-          const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id));
+          const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_products", product._docId || product.id));
           if (snap.exists()) liveStock = snap.data().stock;
         } catch (_) {}
         const n = liveStock == null ? wanted : Math.min(wanted, Math.max(0, Math.floor(liveStock || 0)));
@@ -4090,7 +4281,7 @@
         let remaining = n;
         while (remaining > 0) {
           const chunk = Math.min(remaining, 10);
-          await fsCtx.updateDoc(fsCtx.doc(fsCtx.db, "razan_products", product.id), { stock: fsCtx.increment(-chunk) });
+          await fsCtx.updateDoc(fsCtx.doc(fsCtx.db, "razan_products", product._docId || product.id), { stock: fsCtx.increment(-chunk) });
           remaining -= chunk;
         }
         return true;
@@ -4237,19 +4428,49 @@
       }
     }
 
-    // Products are loaded in small Firestore chunks first (v17). The old
-    // single realtime snapshot had to deliver every product and every
-    // data-URL photo before the page could show anything current; on the
-    // live store that snapshot sometimes arrived late and sometimes did
-    // not arrive at all. A cached catalog stays on screen while the chunks
-    // refresh it, and the realtime listener starts only afterwards.
+    // Fast catalog (v18): the first paint uses a Firestore REST list with a
+    // field mask, so the browser receives product data and one small
+    // thumbnail per product, never the full image/images data URLs. Full
+    // photos are fetched for one opened product, or in SDK chunks only as a
+    // migration/fallback path when thumbnails are missing or REST fails.
     let _productsFirestoreCtx = null;
     let _productsLoadInFlight = null;
-    let _productsListenerStarted = false;
+    let _lightCatalogInFlight = null;
+    let _lastLightCatalogAt = 0;
+    const _fullProductRequests = new Map();
+    const LIGHT_PRODUCT_FIELDS = [
+      "id", "name", "category", "fabric", "price", "oldPrice", "stock",
+      "badge", "isBestSeller", "isOffer", "colors", "sizes", "sizeNote",
+      "variants", "description", "thumbnail", "imageCount"
+    ];
 
     function applyCloudProducts(cloudProducts, complete) {
+      const existingById = new Map(appState.products.map(p => [p.id, p]));
+      let nextProducts;
+      if (complete) {
+        const cloudIds = new Set(cloudProducts.map(p => p.id));
+        const mergedCloud = cloudProducts.map(incoming => {
+          const existing = existingById.get(incoming.id);
+          // An unconfirmed local product/edit wins until its own save is
+          // confirmed; a catalog refresh must not silently revert it.
+          if (existing && _pendingProductIds.has(incoming.id)) return existing;
+          return mergeProductRecord(existing, incoming);
+        });
+        const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cloudIds.has(p.id));
+        nextProducts = [...pendingLocal, ...mergedCloud];
+      } else {
+        // A partial full-photo chunk merges into the catalog already on
+        // screen. It never replaces 18 light products with the first 3.
+        nextProducts = [...appState.products];
+        cloudProducts.forEach(incoming => {
+          const idx = nextProducts.findIndex(p => p.id === incoming.id);
+          if (idx >= 0 && _pendingProductIds.has(incoming.id)) return;
+          if (idx >= 0) nextProducts[idx] = mergeProductRecord(nextProducts[idx], incoming);
+          else nextProducts.push(incoming);
+        });
+      }
       const orderMap = new Map(DEFAULT_PRODUCTS.map((p, idx) => [p.id, idx]));
-      cloudProducts.sort((a, b) => {
+      nextProducts.sort((a, b) => {
         const ia = orderMap.has(a.id) ? orderMap.get(a.id) : -1;
         const ib = orderMap.has(b.id) ? orderMap.get(b.id) : -1;
         if (ia !== -1 && ib !== -1) return ia - ib;
@@ -4257,13 +4478,7 @@
         if (ia !== -1 && ib === -1) return 1;
         return String(b.id).localeCompare(String(a.id));
       });
-      const cloudIds = new Set(cloudProducts.map(p => p.id));
-      if (complete) {
-        _pendingProductIds.forEach(id => { if (cloudIds.has(id)) _pendingProductIds.delete(id); });
-        savePendingProductIds();
-      }
-      const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cloudIds.has(p.id));
-      appState.products = [...pendingLocal, ...cloudProducts];
+      appState.products = nextProducts;
       if (complete && !_productsCloudReady) {
         _productsCloudReady = true;
         if (_productsFallbackTimer) { clearTimeout(_productsFallbackTimer); _productsFallbackTimer = null; }
@@ -4279,9 +4494,9 @@
       renderOffersShowcase();
       renderCategoryTabs();
       renderProductsGrid();
-      if (!complete) {
+      if (!complete && !_productsCloudReady) {
         const countLbl = document.getElementById("catalog-count");
-        if (countLbl) countLbl.textContent = `وصل ${cloudProducts.length} منتج · جاري تحميل الباقي...`;
+        if (countLbl) countLbl.textContent = `وصل ${appState.products.length} منتج · جاري تحميل الباقي...`;
       }
       if (complete) {
         syncMissingDefaultProducts();
@@ -4303,7 +4518,7 @@
         el.className = "mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-center";
         grid.parentNode.insertBefore(el, grid);
       }
-      const code = String(error?.code || "");
+      const code = String(error?.code || "").toLowerCase().replace(/_/g, "-");
       const message = code.includes("resource-exhausted")
         ? "Firebase وصل لحد القراءة اليومي، فالمنتجات الحالية مش هتتحدث لحد ما الحد يتجدد."
         : code.includes("permission-denied")
@@ -4311,6 +4526,129 @@
           : "تعذّر تحديث المنتجات من Firestore دلوقتي.";
       el.innerHTML = `<p class="text-xs font-bold text-rose-700">${message}</p>
         <button type="button" onclick="retryProductsLoad()" class="mt-2 px-4 py-2 rounded-full bg-white border border-rose-200 text-xs font-extrabold text-rose-700 cursor-pointer">حاولي تاني</button>`;
+    }
+
+    function firestoreRestBaseUrl() {
+      return "https://firestore.googleapis.com/v1/projects/" +
+        encodeURIComponent(FIREBASE_AUTH_CONFIG.projectId) +
+        "/databases/(default)/documents";
+    }
+
+    function addFirestoreRestKey(params) {
+      if (FIREBASE_AUTH_CONFIG.apiKey) params.set("key", FIREBASE_AUTH_CONFIG.apiKey);
+    }
+
+    function buildLightCatalogUrl(pageToken) {
+      const params = new URLSearchParams();
+      params.set("pageSize", "50");
+      LIGHT_PRODUCT_FIELDS.forEach(field => params.append("mask.fieldPaths", field));
+      if (pageToken) params.set("pageToken", pageToken);
+      addFirestoreRestKey(params);
+      return firestoreRestBaseUrl() + "/razan_products?" + params.toString();
+    }
+
+    function buildProductDocumentUrl(docId, fields) {
+      const params = new URLSearchParams();
+      (fields || []).forEach(field => params.append("mask.fieldPaths", field));
+      addFirestoreRestKey(params);
+      const query = params.toString();
+      return firestoreRestBaseUrl() + "/razan_products/" + encodeURIComponent(docId) + (query ? "?" + query : "");
+    }
+
+    async function fetchFirestoreRestJson(url, timeoutMs) {
+      let lastError = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 8000) : null;
+        try {
+          const response = await fetch(url, {
+            headers: { Accept: "application/json" },
+            signal: controller ? controller.signal : undefined
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.ok) return data;
+          const status = String(data?.error?.status || ("http-" + response.status));
+          const error = Object.assign(
+            new Error(data?.error?.message || ("Firestore REST " + response.status)),
+            { code: status.toLowerCase().replace(/_/g, "-"), httpStatus: response.status }
+          );
+          throw error;
+        } catch (e) {
+          lastError = e && e.name === "AbortError"
+            ? Object.assign(new Error("firestore-rest-timeout"), { code: "deadline-exceeded" })
+            : (e && e.code ? e : Object.assign(new Error(e?.message || "Firestore REST unavailable"), { code: "unavailable" }));
+          const code = String(lastError.code || "");
+          const noRetry = ["permission-denied", "resource-exhausted", "invalid-argument", "not-found", "unauthenticated"]
+            .some(x => code.includes(x));
+          if (noRetry || attempt >= 3 || (code.includes("internal") && attempt >= 2)) break;
+          await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      throw lastError;
+    }
+
+    function parseFirestoreRestValue(value) {
+      if (!value || typeof value !== "object") return null;
+      if ("stringValue" in value) return value.stringValue;
+      if ("integerValue" in value) return Number(value.integerValue);
+      if ("doubleValue" in value) return Number(value.doubleValue);
+      if ("booleanValue" in value) return !!value.booleanValue;
+      if ("nullValue" in value) return null;
+      if ("timestampValue" in value) return value.timestampValue;
+      if ("bytesValue" in value) return value.bytesValue;
+      if ("referenceValue" in value) return value.referenceValue;
+      if ("geoPointValue" in value) return value.geoPointValue || {};
+      if ("arrayValue" in value) return (value.arrayValue?.values || []).map(parseFirestoreRestValue);
+      if ("mapValue" in value) {
+        const out = {};
+        Object.entries(value.mapValue?.fields || {}).forEach(([key, item]) => {
+          out[key] = parseFirestoreRestValue(item);
+        });
+        return out;
+      }
+      return null;
+    }
+
+    function parseFirestoreRestDocument(doc, options) {
+      const product = {};
+      Object.entries(doc?.fields || {}).forEach(([key, value]) => {
+        product[key] = parseFirestoreRestValue(value);
+      });
+      const rawDocId = String(doc?.name || "").split("/").pop() || "";
+      let docId = rawDocId;
+      try { docId = decodeURIComponent(rawDocId); } catch (_) {}
+      product.id = product.id || docId;
+      product._docId = docId || product.id;
+      if (options && options.light) {
+        delete product.image;
+        delete product.images;
+        product._fullLoaded = false;
+      } else {
+        product._fullLoaded = true;
+      }
+      return product;
+    }
+
+    async function fetchLightProductCatalog() {
+      const products = [];
+      const seenTokens = new Set();
+      let pageToken = "";
+      for (let page = 0; page < 100; page++) {
+        const data = await fetchFirestoreRestJson(buildLightCatalogUrl(pageToken), 8000);
+        (data.documents || []).forEach(doc => {
+          const product = parseFirestoreRestDocument(doc, { light: true });
+          if (product.id && product.name && typeof product.price === "number") products.push(product);
+        });
+        pageToken = data.nextPageToken || "";
+        if (!pageToken) break;
+        if (seenTokens.has(pageToken)) {
+          throw Object.assign(new Error("Firestore pagination token repeated"), { code: "internal" });
+        }
+        seenTokens.add(pageToken);
+      }
+      return products;
     }
 
     async function getProductChunk(fsCtx, productsQuery) {
@@ -4354,17 +4692,18 @@
           constraints.push(limit(3));
           const snapshot = await getProductChunk(fsCtx, query(collection(db, "razan_products"), ...constraints));
           if (snapshot.empty) break;
+          const chunk = [];
           snapshot.forEach(d => {
             const p = d.data();
             if (p && p.name && typeof p.price === "number" && !seen.has(d.id)) {
               seen.add(d.id);
-              cloudProducts.push({ ...p, id: p.id || d.id });
+              const full = { ...p, id: p.id || d.id, _docId: d.id, _fullLoaded: true };
+              cloudProducts.push(full);
+              chunk.push(full);
             }
           });
           lastDoc = snapshot.docs[snapshot.docs.length - 1];
-          if (!_productsCacheReady && cloudProducts.length) {
-            applyCloudProducts([...cloudProducts], false);
-          }
+          if (chunk.length) applyCloudProducts(chunk, false);
           if (snapshot.size < 3) break;
         }
         if (!cloudProducts.length) throw Object.assign(new Error("products-empty"), { code: "not-found" });
@@ -4378,35 +4717,164 @@
       }
     }
 
+    async function loadFullProductsInBackground() {
+      try {
+        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+        if (!fsCtx) return false;
+        _productsFirestoreCtx = fsCtx;
+        await loadProductsFromFirestore(fsCtx);
+        return true;
+      } catch (e) {
+        console.warn("Full product photos background load error:", e?.code || e?.message || e);
+        return false;
+      }
+    }
+
+    async function loadLightProductCatalog(options) {
+      if (_lightCatalogInFlight) return _lightCatalogInFlight;
+      const allowFallback = !options || options.allowFallback !== false;
+      _lightCatalogInFlight = (async () => {
+        try {
+          const products = await fetchLightProductCatalog();
+          if (!products.length) throw Object.assign(new Error("products-empty"), { code: "not-found" });
+          applyCloudProducts(products, true);
+          _lastLightCatalogAt = Date.now();
+          const needsFullPhotos = appState.products.some(p =>
+            p._fullLoaded === false && p.imageCount !== 0 && (!p.thumbnail || p.imageCount == null)
+          );
+          if (needsFullPhotos) loadFullProductsInBackground();
+          return products;
+        } catch (e) {
+          // REST itself is not retried for quota/permission. One SDK chunk
+          // fallback still protects the store if only the REST route or its
+          // key restriction is broken; the SDK chunk reader also stops at
+          // once on quota/permission instead of retrying.
+          if (!allowFallback) throw e;
+          const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+          if (!fsCtx) throw e;
+          _productsFirestoreCtx = fsCtx;
+          const full = await loadProductsFromFirestore(fsCtx);
+          _lastLightCatalogAt = Date.now();
+          return full;
+        }
+      })();
+      try {
+        return await _lightCatalogInFlight;
+      } finally {
+        _lightCatalogInFlight = null;
+      }
+    }
+
+    async function ensureFullProduct(productId) {
+      const current = appState.products.find(p => p.id === productId);
+      if (!current) return null;
+      if (isFullProduct(current)) return current;
+      if (_fullProductRequests.has(productId)) return _fullProductRequests.get(productId);
+      const request = (async () => {
+        const data = await fetchFirestoreRestJson(
+          buildProductDocumentUrl(current._docId || current.id),
+          15000
+        );
+        const full = parseFirestoreRestDocument(data);
+        if (!full.id) throw Object.assign(new Error("product-empty"), { code: "not-found" });
+        const idx = appState.products.findIndex(p => p.id === productId);
+        if (idx < 0) return full;
+        const merged = mergeProductRecord(appState.products[idx], full);
+        appState.products[idx] = merged;
+        prepareProductsForRender();
+        saveProductsCache();
+        return merged;
+      })();
+      _fullProductRequests.set(productId, request);
+      try {
+        return await request;
+      } finally {
+        _fullProductRequests.delete(productId);
+      }
+    }
+
+    function refreshLightCatalogIfStale() {
+      if (document.visibilityState !== "visible") return;
+      if (!_lastLightCatalogAt || Date.now() - _lastLightCatalogAt < 5 * 60 * 1000) return;
+      loadLightProductCatalog({ allowFallback: false }).catch(e => {
+        console.warn("Light catalog refresh error:", e?.code || e?.message || e);
+      });
+    }
+
     window.retryProductsLoad = async function () {
       document.getElementById("products-load-error")?.remove();
       try {
-        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
-        if (!fsCtx) throw new Error("Firestore unavailable");
-        _productsFirestoreCtx = fsCtx;
-        await loadProductsFromFirestore(fsCtx);
+        await loadLightProductCatalog();
       } catch (e) {
         console.warn("Products load error:", e?.code || e?.message || e);
         showProductsLoadError(e);
       }
     };
 
-    function startProductsRealtimeListener(fsCtx) {
-      if (_productsListenerStarted) return;
-      _productsListenerStarted = true;
-      const { db, collection, onSnapshot } = fsCtx;
-      onSnapshot(collection(db, "razan_products"), snapshot => {
-        if (snapshot.empty) return;
-        const cloudProducts = [];
-        snapshot.forEach(d => {
-          const p = d.data();
-          if (p && p.name && typeof p.price === "number") {
-            cloudProducts.push({ ...p, id: p.id || d.id });
+    window.prepareFastProductImages = async function () {
+      const btn = document.getElementById("fast-images-btn");
+      const status = document.getElementById("fast-images-status");
+      const setStatus = html => { if (status) status.innerHTML = html; };
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
+      try {
+        const fb = await getFirebaseAuth();
+        if (!fb || !fb.auth.currentUser || !isEmailAuthorized(fb.auth.currentUser.email)) {
+          throw new Error("سجّلي دخول الإدارة الأول، وبعدين اضغطي الزر تاني.");
+        }
+        setStatus("جاري تحميل المنتجات الكاملة على دفعات...");
+        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+        if (!fsCtx) throw new Error("تعذّر الاتصال بـ Firestore.");
+        _productsFirestoreCtx = fsCtx;
+        const cloudProducts = await loadProductsFromFirestore(fsCtx);
+        let succeeded = 0;
+        const failed = [];
+        for (let i = 0; i < cloudProducts.length; i++) {
+          const cloudProduct = cloudProducts[i];
+          const product = appState.products.find(p => p.id === cloudProduct.id) || cloudProduct;
+          const oldThumbnail = product.thumbnail;
+          setStatus(`جاري تجهيز ${i + 1} من ${cloudProducts.length}: <strong>${escapeHtml(product.name || product.id)}</strong>`);
+          try {
+            if (!isFullProduct(product)) throw new Error("المنتج الكامل لم يصل");
+            const made = await prepareProductFastFields(product);
+            if (!made) throw new Error("تعذّر عمل صورة مصغرة من الصورة الرئيسية");
+            const updated = await updateProductFieldsToFirestore(product, {
+              thumbnail: product.thumbnail,
+              imageCount: product.imageCount
+            });
+            if (!updated) throw new Error("Firestore رفض تحديث الصورة المصغرة");
+            const readBack = await fetchFirestoreRestJson(
+              buildProductDocumentUrl(product._docId || product.id, ["thumbnail", "imageCount"]),
+              8000
+            );
+            const check = parseFirestoreRestDocument(readBack, { light: true });
+            if (!check.thumbnail || Number(check.imageCount) !== Number(product.imageCount)) {
+              throw new Error("لم تتأكد الصورة المصغرة بعد الحفظ");
+            }
+            succeeded++;
+          } catch (e) {
+            if (oldThumbnail && !product.thumbnail) product.thumbnail = oldThumbnail;
+            failed.push(`${product.name || product.id} — ${e?.message || "فشل غير معروف"}`);
           }
-        });
-        if (cloudProducts.length) applyCloudProducts(cloudProducts, true);
-      }, err => console.warn("Products snapshot error:", err.message));
-    }
+        }
+        saveProductsCache();
+        renderAdminProductsList();
+        renderOffersShowcase();
+        renderProductsGrid();
+        setStatus(
+          `<strong>خلص التجهيز:</strong> نجح ${succeeded} من ${cloudProducts.length}.` +
+          (failed.length
+            ? `<br><span class="text-rose-700 font-bold">فشل ${failed.length}:</span><br>${failed.map(x => "• " + escapeHtml(x)).join("<br>")}`
+            : "<br>كل المنتجات بقت لها صورة سريعة مؤكدة.")
+        );
+        showToast(failed.length ? `اتجهز ${succeeded} منتج، وفشل ${failed.length}` : "كل الصور السريعة اتجهزت", failed.length ? "error" : undefined);
+      } catch (e) {
+        setStatus(`<span class="text-rose-700 font-bold">${escapeHtml(e?.message || "تعذّر تجهيز الصور السريعة.")}</span>`);
+        showToast(e?.message || "تعذّر تجهيز الصور السريعة", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
 
     async function initFirestoreRealtimeSync() {
       if (_firestoreListenersStarted) return;
@@ -4444,14 +4912,10 @@
         }
       }, (err) => console.warn("Settings snapshot error:", err.message));
 
-      // 2. Products: small chunks first, realtime updates afterwards.
+      // 2. Products started as a light REST catalog at DOMContentLoaded,
+      // before this SDK was ready. There is deliberately no whole-collection
+      // realtime products listener in the normal v18 path.
       _productsFirestoreCtx = fsCtx;
-      loadProductsFromFirestore(fsCtx)
-        .catch(e => {
-          console.warn("Products load error:", e?.code || e?.message || e);
-          showProductsLoadError(e);
-        })
-        .finally(() => startProductsRealtimeListener(fsCtx));
 
       // 4. Promos listener (public read: codes are meant to be shared, so any
       // visitor can validate one at checkout; only the admin can write).
@@ -4962,8 +5426,11 @@
         variants: sizes.length ? sizes : ["مقاس موحد"],
         image: _pickedImgs[0],
         images: _pickedImgs,
+        imageCount: _pickedImgs.length,
+        _fullLoaded: true,
         description: fabric || "قطعة مختارة بعناية من تشكيلة رزان."
       };
+      const _fastImageReady = await prepareProductFastFields(newProd);
 
       appState.products.unshift(newProd);
       appState.selectedVariants[newProd.id] = newProd.sizes[0];
@@ -5001,6 +5468,7 @@
       // string 'timeout' is truthy, so the check must be !== true.
       const savedToCloud = await saveProductWithTimeout(newProd);
       if (savedToCloud !== true) showToast("المنتج اتحفظ على جهازك بس، ومتحفظش في السحابة — اتأكدي من النت، ولو استمرت المشكلة عدّلي المنتج واحفظيه تاني", "error");
+      else if (!_fastImageReady) showToast("المنتج اتحفظ، بس الصورة المصغرة ما اتعملتش من الصورة الرئيسية", "error");
     };
 
     // ---- إضافة جماعية: سطر لكل منتج، الأجزاء بـ | أو Tab (لصق من إكسيل/نوتس) ----
@@ -5099,6 +5567,9 @@
           variants: it.sizes,
           image: fallback,
           images: [fallback],
+          thumbnail: fallback,
+          imageCount: 1,
+          _fullLoaded: true,
           description: "قطعة مختارة بعناية من تشكيلة رزان."
         };
       });
@@ -5171,7 +5642,7 @@
       }).join("");
     }
 
-    window.updateAdminProduct = function (id, field, val) {
+    window.updateAdminProduct = async function (id, field, val) {
       const prod = appState.products.find(p => p.id === id);
       if (!prod) return;
       const num = Math.max(0, Number(val) || 0);
@@ -5182,13 +5653,16 @@
       }
       prod[field] = num;
       persistData();
-      syncProductToFirestore(prod);
+      const saved = (_pendingProductIds.has(prod.id) && isFullProduct(prod))
+        ? await syncProductToFirestore(prod)
+        : await updateProductFieldsToFirestore(prod, { [field]: num });
       renderOffersShowcase();
       renderProductsGrid();
-      showToast("تم تحديث بيانات المنتج");
+      showToast(saved ? "تم تحديث بيانات المنتج" : "اتحدث على جهازك بس، وFirestore ما أكدش الحفظ", saved ? undefined : "error");
     };
 
     window.deleteAdminProduct = function (id) {
+      const _docId = appState.products.find(p => p.id === id)?._docId || id;
       const syncedIds = loadSyncedDefaultIds();
       syncedIds.add(id);
       saveSyncedDefaultIds(syncedIds);
@@ -5197,7 +5671,7 @@
       appState.products = appState.products.filter(p => p.id !== id);
       appState.cart = appState.cart.filter(c => c.productId !== id);
       persistData();
-      deleteProductFromFirestore(id);
+      deleteProductFromFirestore(_docId);
       updateCartBadge();
       document.getElementById("admin-prod-count").textContent = appState.products.length;
       renderAdminProductsList();
@@ -5209,9 +5683,23 @@
 
     let _editingProductId = null;
 
-    window.openEditProductModal = function (id) {
-      const prod = appState.products.find(p => p.id === id);
+    window.openEditProductModal = async function (id) {
+      let prod = appState.products.find(p => p.id === id);
       if (!prod) return;
+      if (!isFullProduct(prod)) {
+        showToast("جاري تحميل صور المنتج الكاملة...");
+        try {
+          prod = await ensureFullProduct(id);
+        } catch (e) {
+          console.warn("Full edit product error:", e?.code || e?.message || e);
+          showToast("تعذّر تحميل صور المنتج الكاملة، فالتعديل اتوقف عشان الصور ما تتمسحش", "error");
+          return;
+        }
+        if (!prod || !isFullProduct(prod)) {
+          showToast("تعذّر تحميل صور المنتج الكاملة، فالتعديل اتوقف عشان الصور ما تتمسحش", "error");
+          return;
+        }
+      }
       _editingProductId = id;
       // Values are assigned as properties (not innerHTML), so quotes / < > in a
       // product name can never break the form or inject HTML.
@@ -5246,10 +5734,14 @@
       restoreModalFocus();
     };
 
-    window.saveEditProduct = function (event) {
+    window.saveEditProduct = async function (event) {
       event.preventDefault();
       const prod = appState.products.find(p => p.id === _editingProductId);
       if (!prod) { closeEditProductModal(); return; }
+      if (!isFullProduct(prod)) {
+        showToast("صور المنتج الكاملة مش محملة، فالحفظ اتوقف عشان الصور ما تتمسحش", "error");
+        return;
+      }
 
       const name = document.getElementById("edit-prod-name").value.trim();
       const category = document.getElementById("edit-prod-cat").value;
@@ -5299,6 +5791,8 @@
         prod.fabric = desc;
       }
 
+      const _fastImageReady = await prepareProductFastFields(prod);
+
       // Keep items already in a customer's cart consistent with the new name/image
       appState.cart.forEach(c => {
         if (c.productId === prod.id) { c.name = prod.name; c.image = prod.image; }
@@ -5314,7 +5808,7 @@
       renderProductsGrid();
       resetProductImagePicker("edit");
       closeEditProductModal();
-      showToast(`تم تعديل "${name}" بنجاح`);
+      showToast(_fastImageReady ? `تم تعديل "${name}" بنجاح` : `تم تعديل "${name}"، بس الصورة المصغرة ما اتعملتش`, _fastImageReady ? undefined : "error");
     };
 
     window.deleteAdminOrder = function (id) {
@@ -5324,7 +5818,7 @@
           const prod = appState.products.find(p => p.id === item.productId);
           if (prod) {
             prod.stock = (prod.stock || 0) + (item.qty || 0);
-            syncProductToFirestore(prod);
+            restoreProductStockToFirestore(prod, item.qty);
           }
         });
       }
@@ -5597,13 +6091,17 @@
       renderReviews();
       applyThemeIcon();
       syncSettingsToUI();
-      // Show the full IndexedDB catalog as soon as it is read, while
-      // Firestore refreshes it in the background. The old three-second
-      // localStorage fallback was what flashed an outdated three-product
-      // list. Keep it only as a last resort if there is no IndexedDB cache
-      // and Firestore has not answered after ten seconds.
+      // Start the light REST catalog and IndexedDB together, before the
+      // Firebase SDK. Whichever arrives first paints; the merge rules keep
+      // current metadata, full cached photos and pending local products.
+      // The old localStorage list is only a last resort after ten seconds.
       renderProductsLoading();
       loadProductsCache();
+      loadLightProductCatalog().catch(e => {
+        console.warn("Light products load error:", e?.code || e?.message || e);
+        showProductsLoadError(e);
+      });
+      document.addEventListener("visibilitychange", refreshLightCatalogIfStale);
       _productsFallbackTimer = setTimeout(() => {
         if (!_productsCloudReady && !_productsCacheReady) {
           renderOffersShowcase();
