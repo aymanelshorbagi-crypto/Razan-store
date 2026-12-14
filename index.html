@@ -1229,7 +1229,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v18</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v19</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1353,7 +1353,7 @@
       <div id="admin-panel-products" class="hidden space-y-6">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ الصور السريعة للمتجر</h3>
-          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">بيعمل صورة مصغرة خفيفة لكل منتج حالي من غير ما يغيّر الصور الأصلية. اضغطي الزر مرة واحدة بعد رفع v18، وسيبي الصفحة لحد ما يخلص.</p>
+          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">بيعمل صورة مصغرة خفيفة لكل منتج حالي من غير ما يغيّر الصور الأصلية. اضغطي الزر مرة واحدة لو لسه ما اتعملش، وسيبي الصفحة لحد ما يخلص.</p>
           <button type="button" id="fast-images-btn" onclick="prepareFastProductImages()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">تجهيز الصور السريعة</button>
           <div id="fast-images-status" class="mt-3 text-[11px] leading-relaxed text-plum-muted"></div>
         </div>
@@ -3794,8 +3794,11 @@
             ${order.discount > 0 ? `<div>خصم كود ${escapeHtml(order.promoCode || "")}: <strong>-${order.discount} ج.م</strong></div>` : ""}
             <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${order.shipping} ج.م</strong></div>
             <div>الإجمالي الكلي: <strong>${order.grandTotal} ج.م</strong></div>
-            <div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
-            <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>
+            ${isOrderPaidInFull(order)
+              ? `<div>✅ خالص — مدفوع بالكامل: <strong>${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م</strong></div>
+            <div>المتبقي: <strong>0 ج.م</strong></div>`
+              : `<div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
+            <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>`}
             <div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>
           </div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
@@ -5834,6 +5837,118 @@
       showToast("تم حذف الطلب وإرجاع الكمية للمخزون");
     };
 
+
+    // Paid in full (v19): an admin-only order payment mark. "خالص" always
+    // means the whole grandTotal (products - discount + shipping), never
+    // the products alone. depositRequired is kept untouched so undo and
+    // the order history still know the original deposit.
+    const _paidInFullSaving = new Set();
+    function isOrderPaidInFull(o) { return !!o && o.paidInFull === true; }
+    function orderPaidInFullChip(o) {
+      return isOrderPaidInFull(o)
+        ? `<span class="px-2.5 py-0.5 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-extrabold">✅ خالص</span>`
+        : "";
+    }
+    function orderPaymentHtml(o) {
+      const saving = _paidInFullSaving.has(o.id);
+      if (isOrderPaidInFull(o)) {
+        return `<span class="text-emerald-700">مدفوع بالكامل: ${Number(o.amountPaid ?? o.grandTotal) || 0} ج.م</span>
+            <span class="text-plum">المتبقي: 0 ج.م</span>
+            <button type="button" ${saving ? "disabled" : ""} onclick="undoOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-white border border-blush-border text-plum-muted text-[11px] font-extrabold cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "إلغاء خالص"}</button>`;
+      }
+      const button = orderStatusOf(o) === "cancelled" ? "" :
+        `<button type="button" ${saving ? "disabled" : ""} onclick="markOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[44px] px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "✅ خالص"}</button>`;
+      return `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>
+            <span class="text-plum">المتبقي عند الاستلام: ${o.remainingOnDelivery} ج.م</span>
+            ${button}`;
+    }
+    function restoreOrderSnapshot(snapshot) {
+      const idx = appState.orders.findIndex(o => o.id === snapshot.id);
+      if (idx >= 0) appState.orders[idx] = snapshot;
+      persistData();
+      renderAdminOrdersList();
+    }
+    async function savePaidInFullChange(order, snapshot, statusChanged, successText) {
+      persistData();
+      renderAdminOrdersList();
+      const res = await saveOrderWithTimeout(order);
+      if (res !== "ok") {
+        restoreOrderSnapshot(snapshot);
+        showToast("لم يُحفظ تغيير الدفع في قاعدة البيانات، فرجع الطلب زي ما كان. اتأكدي من النت ودخول الأدمن وحاولي تاني", "error");
+        return false;
+      }
+      if (statusChanged) {
+        const trackingOk = await saveTrackingDoc(order);
+        if (!trackingOk) {
+          showToast(successText + "، بس التتبع الحي لم يُحفظ — غيّري الحالة مرة تانية بعد ما النت يرجع", "error");
+          return true;
+        }
+      }
+      showToast(successText);
+      return true;
+    }
+    window.markOrderPaidInFull = async function (id) {
+      const order = appState.orders.find(o => o.id === id);
+      if (!order || _paidInFullSaving.has(id) || isOrderPaidInFull(order)) return;
+      if (orderStatusOf(order) === "cancelled") {
+        showToast("الطلب الملغي ما يتعلمش خالص", "error");
+        return;
+      }
+      const total = Number(order.grandTotal) || 0;
+      if (!(total > 0)) { showToast("إجمالي الطلب مش مظبوط", "error"); return; }
+      const bostaWarning = order.bostaTrackingNumber
+        ? "\nتنبيه: شحنة بوسطة للطلب ده اتعملت بالفعل، والتعليم هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة."
+        : "";
+      if (!window.confirm(`تأكيد: الطلب ${order.id} اتدفع بالكامل؟\nإجمالي الطلب: ${total} ج.م\nالمتبقي هيبقى: 0 ج.م${bostaWarning}`)) return;
+      const snapshot = { ...order };
+      const previousStatus = orderStatusOf(order);
+      _paidInFullSaving.add(id);
+      try {
+        order.paidInFullPreviousRemaining = Number.isFinite(Number(order.remainingOnDelivery)) && order.remainingOnDelivery != null ? Number(order.remainingOnDelivery) : Math.max(0, total - (Number(order.depositRequired) || 0));
+        order.paidInFullPreviousStatus = previousStatus;
+        order.paidInFull = true;
+        order.amountPaid = total;
+        order.remainingOnDelivery = 0;
+        order.paidInFullAt = Date.now();
+        if (previousStatus === "pending") order.status = "confirmed";
+        order.updatedAt = Date.now();
+        await savePaidInFullChange(order, snapshot, previousStatus === "pending",
+          `الطلب ${order.id} بقى ✅ خالص — المتبقي 0 ج.م`);
+      } finally {
+        _paidInFullSaving.delete(id);
+        renderAdminOrdersList();
+      }
+    };
+    window.undoOrderPaidInFull = async function (id) {
+      const order = appState.orders.find(o => o.id === id);
+      if (!order || _paidInFullSaving.has(id) || !isOrderPaidInFull(order)) return;
+      const total = Number(order.grandTotal) || 0;
+      const savedRemaining = Number(order.paidInFullPreviousRemaining);
+      const remaining = order.paidInFullPreviousRemaining != null && Number.isFinite(savedRemaining) && savedRemaining >= 0
+        ? savedRemaining
+        : Math.max(0, total - (Number(order.depositRequired) || 0));
+      if (!window.confirm(`تأكيد إلغاء خالص للطلب ${order.id}؟\nالمتبقي هيرجع: ${remaining} ج.م`)) return;
+      const snapshot = { ...order };
+      const currentStatus = orderStatusOf(order);
+      const restorePending = order.paidInFullPreviousStatus === "pending" && currentStatus === "confirmed";
+      _paidInFullSaving.add(id);
+      try {
+        delete order.paidInFull;
+        delete order.amountPaid;
+        delete order.paidInFullAt;
+        delete order.paidInFullPreviousRemaining;
+        delete order.paidInFullPreviousStatus;
+        order.remainingOnDelivery = remaining;
+        if (restorePending) order.status = "pending";
+        order.updatedAt = Date.now();
+        await savePaidInFullChange(order, snapshot, restorePending,
+          `اتلغى خالص من الطلب ${order.id} — المتبقي ${remaining} ج.م`);
+      } finally {
+        _paidInFullSaving.delete(id);
+        renderAdminOrdersList();
+      }
+    };
+
     // Bosta shipping (v10): one shipment per order, created through the
     // Cloudflare Worker (bosta-worker.js) — the Bosta API key lives in the
     // Worker, never in this file. The button shows only for confirmed/shipped
@@ -5844,6 +5959,9 @@
         return `<div class="flex flex-wrap items-center gap-2 pt-1">
           <span class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-extrabold">🚚 بوسطة: ${escapeHtml(o.bostaTrackingNumber)}</span>
         </div>`;
+      }
+      if (o && isOrderPaidInFull(o) && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
+        return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🚚 إنشاء شحنة بوسطة مقفول للطلب الخالص، عشان المندوب ما يحصّلش مبلغ اتدفع بالفعل. اشحنيه يدويًا بمبلغ تحصيل 0.</div>`;
       }
       if (o && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
         return `<div class="pt-1">
@@ -5877,6 +5995,7 @@
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-blush-tint text-rosegold font-extrabold">${escapeHtml(o.id)}</span>
               ${orderStatusChip(orderStatusOf(o))}
+              ${orderPaidInFullChip(o)}
               <span class="font-extrabold text-plum">${escapeHtml(o.customerName)}</span>
               <span dir="ltr" class="text-plum-muted">(${escapeHtml(o.phone)})</span>
             </div>
@@ -5891,8 +6010,7 @@
           <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${i.qty}`).join(" • ")}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-extrabold">
             <span class="text-plum">الإجمالي: ${o.grandTotal} ج.م</span>
-            <span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>
-            <span class="text-plum">المتبقي عند الاستلام: ${o.remainingOnDelivery} ج.م</span>
+            ${orderPaymentHtml(o)}
             <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-muted">تحديث الحالة:
               <select onchange="setOrderStatus('${escapeJsStr(o.id)}', this.value)" class="rounded-lg border border-blush-border bg-white px-2 py-1 text-[11px] font-bold text-plum cursor-pointer">
                 ${Object.entries(ORDER_STATUSES).map(([v, s]) => `<option value="${v}" ${orderStatusOf(o) === v ? "selected" : ""}>${s.label}</option>`).join("")}
@@ -5956,6 +6074,10 @@
     window.createBostaShipment = async function (orderId) {
       const order = appState.orders.find(o => o.id === orderId);
       if (!order) return;
+      if (isOrderPaidInFull(order)) {
+        showToast("الطلب خالص ومدفوع بالكامل — إنشاء شحنة بوسطة من هنا مقفول عشان المندوب ما يحصّلش الفلوس تاني. اشحنيه يدويًا بمبلغ تحصيل 0", "error");
+        return;
+      }
       const workerUrl = getBostaWorkerUrl();
       if (!workerUrl) { showToast("ضيفي رابط الـ Worker بتاع بوسطة في الإعدادات الأول (تبويب الإعدادات → رابط Worker بوسطة)", "error"); return; }
       const btn = document.getElementById("bosta-btn-" + orderId);
@@ -6042,7 +6164,9 @@
       }
       const st = ORDER_STATUSES[status];
       const totalsLine = order
-        ? `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — المتبقي عند الاستلام: ${order.remainingOnDelivery} ج.م</p>`
+        ? (isOrderPaidInFull(order)
+          ? `<p class="font-extrabold text-emerald-700">✅ خالص — مدفوع بالكامل: ${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م — المتبقي: 0 ج.م</p>`
+          : `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — المتبقي عند الاستلام: ${order.remainingOnDelivery} ج.م</p>`)
         : `<p class="text-plum-muted">لو محتاجة تفاصيل الطلب كلمينا واتساب.</p>`;
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
