@@ -1262,7 +1262,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v21</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v23</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1401,7 +1401,7 @@
       <div id="admin-panel-products" class="hidden space-y-6">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">مسودات منتجات فيسبوك</h3>
-          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">أي بوست جديد على صفحة فيسبوك بيتحول هنا لمسودة مخفية عن العملاء أول ما الأدمن يفتح، والسعر بيفضل فاضي لحد ما تكمليه. كاش فيسبوك ممكن يأخر ظهور البوست لحد 15 دقيقة.</p>
+          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">أي بوست جديد على صفحة فيسبوك بيتحول هنا لمسودة مخفية عن العملاء أول ما الأدمن يفتح، والسعر بيفضل فاضي لحد ما تكمليه. كاش فيسبوك ممكن يأخر ظهور البوست لحد دقيقتين.</p>
           <button type="button" onclick="syncFacebookDraftsNow()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">مزامنة بوستات فيسبوك الآن</button>
           <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-3"></p>
         </div>
@@ -3526,7 +3526,7 @@
     let _facebookPostsAttemptUrl = "";
     let _facebookPostsAttemptAt = 0;
     let _facebookPostsTimer = null;
-    const FACEBOOK_POSTS_CACHE_MS = 15 * 60 * 1000;
+    const FACEBOOK_POSTS_CACHE_MS = 2 * 60 * 1000;
 
     function facebookFeedWorkerBase() {
       const raw = String(appState.settings.facebookFeedWorkerUrl || "").trim().replace(/\/+$/, "");
@@ -3700,7 +3700,7 @@
     let _facebookDraftSyncLastSuccessAt = 0;
     let _facebookDraftSyncStatus = "";
     const _facebookDraftLocalGuardUntil = new Map();
-    const FACEBOOK_DRAFT_SYNC_STALE_MS = 5 * 60 * 1000;
+    const FACEBOOK_DRAFT_SYNC_STALE_MS = 2 * 60 * 1000;
 
     function setFacebookAutoDraftStatus(text, isError = false) {
       _facebookDraftSyncStatus = String(text || "");
@@ -3790,7 +3790,11 @@
           image.onerror = reject;
           image.src = objectUrl;
         });
-        const budget = Math.min(typeof MAX_PRODUCT_IMAGES_CHARS === "number" ? MAX_PRODUCT_IMAGES_CHARS : 900000, 800000);
+        // v22: cap at 400k chars — the data URL is stored twice
+        // (image + images[0]) plus a thumbnail in one Firestore doc
+        // (1MiB limit), so 800k could make creation fail permanently.
+        // Smaller combos below, then the https fallback, take over.
+        const budget = Math.min(typeof MAX_PRODUCT_IMAGES_CHARS === "number" ? MAX_PRODUCT_IMAGES_CHARS : 900000, 400000);
         for (const [maxDim, quality] of [[900, 0.82], [760, 0.74], [620, 0.66], [500, 0.58]]) {
           const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height, 1));
           const canvas = document.createElement("canvas");
@@ -3821,7 +3825,9 @@
       const converted = await convertFacebookPostImageToDataUrl(imageUrl);
       if (converted) {
         const thumbnail = await makeProductThumbnail(converted);
-        return { image: converted, thumbnail: thumbnail || converted };
+        // v22: thumbnail fallback is the https post image, never the
+        // full converted data URL (that would duplicate it a 3rd time).
+        return { image: converted, thumbnail: thumbnail || imageUrl };
       }
       // Facebook CDN URLs can refuse browser fetch/CORS conversion. Keeping
       // the https URL as both image and thumbnail still gives the light
@@ -3918,7 +3924,55 @@
         facebookImportedPostIds: mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds, ids)
       });
       persistData();
-      return syncSettingsToFirestore();
+      // v22: merge-only write of facebookImportedPostIds (+ updatedAt,
+      // same pattern as the draft-create transaction). The old path
+      // spread the whole local settings object, so a stale admin tab
+      // could revert the other admin's settings. Full-settings writes
+      // stay in the saveAdminSettings path (syncSettingsToFirestore).
+      // Return semantics unchanged: true only when Firestore confirms.
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx) return false;
+        const settingsRef = fsCtx.doc(fsCtx.db, "razan_store", "settings");
+        let mergedIds;
+        if (typeof fsCtx.runTransaction === "function") {
+          mergedIds = await fsCtx.runTransaction(fsCtx.db, async transaction => {
+            const snap = await transaction.get(settingsRef);
+            const cloud = snap.exists() ? (snap.data() || {}) : {};
+            const nextIds = mergeFacebookImportedPostIds(
+              cloud.facebookImportedPostIds,
+              appState.settings.facebookImportedPostIds,
+              ids
+            );
+            transaction.set(settingsRef, {
+              facebookImportedPostIds: nextIds,
+              updatedAt: Date.now()
+            }, { merge: true });
+            return nextIds;
+          });
+        } else {
+          const snap = await fsCtx.getDoc(settingsRef);
+          const cloud = snap.exists() ? (snap.data() || {}) : {};
+          mergedIds = mergeFacebookImportedPostIds(
+            cloud.facebookImportedPostIds,
+            appState.settings.facebookImportedPostIds,
+            ids
+          );
+          await fsCtx.setDoc(settingsRef, {
+            facebookImportedPostIds: mergedIds,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+        appState.settings = normalizeFacebookAutoDraftSettings({
+          ...appState.settings,
+          facebookImportedPostIds: mergedIds
+        });
+        try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
+        return true;
+      } catch (e) {
+        console.warn("Firestore imported-post ids sync error:", e?.code || e?.message || e);
+        return false;
+      }
     }
 
     async function rememberFacebookPostTombstone(product) {
@@ -4036,14 +4090,14 @@
 
           let settingsSaved = true;
           if (rememberIds.length) settingsSaved = await rememberFacebookImportedPostIds(rememberIds);
-          _facebookDraftSyncLastSuccessAt = Date.now();
+          if (failed === 0 && settingsSaved) _facebookDraftSyncLastSuccessAt = Date.now();
           persistData();
           renderAfterFacebookDraftSync();
 
           const parts = [];
           if (created) parts.push(`اتعملت ${created} مسودة جديدة`);
           if (existing) parts.push(`${existing} بوست كان موجود قبل كده`);
-          if (!created && !existing) parts.push("مفيش بوستات جديدة محتاجة مسودة");
+          if (!created && !existing) parts.push("مفيش بوستات جديدة محتاجة مسودة — لو البوست لسه منشور حالًا، ممكن يتأخر ظهوره لحد دقيقتين بسبب الكاش");
           if (skippedOld) parts.push(`اتجاهلنا ${skippedOld} بوست قديم قبل التفعيل`);
           if (failed) parts.push(`${failed} مسودة لسه ما اتحفظتش في Firestore وهتتحاول تاني`);
           if (!settingsSaved) parts.push("حفظ قائمة البوستات المستوردة في الإعدادات ما اتأكدش، بس منع التكرار بالمنتج نفسه شغال");
