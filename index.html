@@ -349,6 +349,26 @@
       border-color: rgba(255,255,255,.10) !important;
       box-shadow: 0 24px 60px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.09);
     }
+    /* ================= FACEBOOK POSTS v20 ================= */
+    .fb-feed-grid { display:flex; gap:12px; overflow-x:auto; padding:2px 2px 10px; scroll-snap-type:x mandatory; scrollbar-width:none; }
+    .fb-feed-grid::-webkit-scrollbar { display:none; }
+    .fb-post-card { flex:0 0 min(82vw, 340px); scroll-snap-align:start; overflow:hidden; border-radius:24px; border:1px solid rgba(183,110,121,.22); background:rgba(255,255,255,var(--glass-a)); -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); box-shadow:0 10px 30px rgba(183,110,121,.10), inset 0 1px 0 rgba(255,255,255,.75); }
+    .fb-post-media { display:block; aspect-ratio:4/3; background:linear-gradient(135deg,#f8e5ea,#fff8fa 55%,#efd2d8); overflow:hidden; }
+    .fb-post-media img { width:100%; height:100%; object-fit:cover; display:block; }
+    .fb-post-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#b76e79; font-family:'Amiri',serif; font-size:64px; font-weight:700; }
+    .fb-post-body { padding:16px; }
+    .fb-post-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#9e5662; font-size:11px; font-weight:800; margin-bottom:8px; }
+    .fb-post-text { color:#2b1b1f; font-size:13px; line-height:1.85; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; min-height:96px; }
+    .fb-post-link { display:inline-flex; align-items:center; gap:6px; margin-top:12px; color:#9e5662; font-size:12px; font-weight:800; text-decoration:underline; text-underline-offset:4px; }
+    html.dark .fb-post-card { background:rgba(43,27,31,var(--glass-a-d)); border-color:rgba(255,255,255,.09); box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }
+    html.dark .fb-post-media { background:linear-gradient(135deg,#33222a,#2b1b1f 55%,#3a2530); }
+    html.dark .fb-post-meta, html.dark .fb-post-link { color:#d49b9e; }
+    html.dark .fb-post-text { color:#f7e8ec; }
+    @media (min-width:640px) {
+      .fb-feed-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; padding-bottom:2px; }
+      .fb-post-card { flex:none; }
+    }
+    @media (min-width:1024px) { .fb-feed-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     /* ================= INVOICE PRINT ================= */
     @media print {
       body * { visibility: hidden !important; }
@@ -599,6 +619,19 @@
           <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">تقييمات حقيقية من عميلات استلموا طلباتهم</p>
         </div>
         <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <section id="facebook-posts-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="آخر بوستات رزان على فيسبوك">
+      <div class="border-t border-blush-border pt-7">
+        <div class="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">جديدنا على فيسبوك</h2>
+            <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">آخر بوستات صفحة رزان، بتتحدث تلقائيًا</p>
+          </div>
+          <a id="facebook-feed-page-link" href="https://www.facebook.com/share/1FUvX4vgSQ/" target="_blank" rel="noopener" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4 shrink-0">افتحي الصفحة ←</a>
+        </div>
+        <div id="facebook-posts-list" class="fb-feed-grid"></div>
       </div>
     </section>
   </div> <!-- end #storefront-view: the shipping view and the footer must be
@@ -1229,7 +1262,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v19</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v20</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1307,6 +1340,13 @@
                 <label class="block text-xs font-bold text-plum mb-1">رابط Worker بوسطة (لإنشاء الشحنات)</label>
                 <input type="url" id="admin-set-bosta-worker" dir="ltr" placeholder="https://razan-bosta.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">رابط الـ Worker اللي بينشئ شحنات بوسطة — بيتجاب من Cloudflare بعد نشر ملف bosta-worker.js. من غيره زرار "إنشاء شحنة بوسطة" مش هيشتغل.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum mb-1">رابط Worker بوستات فيسبوك</label>
+                <input type="url" id="admin-set-facebook-feed-worker" dir="ltr" placeholder="https://razan-facebook-feed.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات صفحة فيسبوك ويعرضها في قسم «جديدنا على فيسبوك». التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
+                <button type="button" onclick="testFacebookFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات فيسبوك</button>
+                <p id="facebook-feed-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-plum mb-1">شفافية الزجاج <span id="admin-set-glass-value" class="text-rosegold">68%</span></label>
@@ -1902,7 +1942,8 @@
       APPLIED_PROMO: "razan_applied_promo_v1",
       REVIEWS: "razan_store_reviews_v1",
       SYNCED_DEFAULTS: "razan_synced_defaults_v1",
-      PENDING_PRODUCTS: "razan_pending_products_v1"
+      PENDING_PRODUCTS: "razan_pending_products_v1",
+      FACEBOOK_POSTS: "razan_facebook_posts_v1"
     };
 
     const DEFAULT_SETTINGS = {
@@ -1914,6 +1955,7 @@
       instagramUrl: "https://www.instagram.com/razan.store.eg/",
       tiktokUrl: "https://www.tiktok.com/@razan.store.eg",
       bostaWorkerUrl: "",
+      facebookFeedWorkerUrl: "https://razan-facebook-feed.aymanelshorbagi.workers.dev",
       depositPercent: 25,
       glassOpacity: 68,
       notifyEmail: "aymanelshorbagi@gmail.com",
@@ -1938,7 +1980,8 @@
       adminTab: "settings",
       promos: [],
       appliedPromoCode: "",
-      reviews: []
+      reviews: [],
+      facebookPosts: []
     };
 
     // Pagination: 12 products per page on the storefront grid.
@@ -2285,6 +2328,9 @@
         ["footer-social-facebook", appState.settings.facebookUrl],
       ];
       socialLinks.forEach(([id, url]) => { const el = document.getElementById(id); if (el && url) el.href = url; });
+      const fbFeedPageLink = document.getElementById("facebook-feed-page-link");
+      if (fbFeedPageLink && appState.settings.facebookUrl) fbFeedPageLink.href = appState.settings.facebookUrl;
+      scheduleFacebookPostsLoad();
 
       const footerNote = document.getElementById("footer-deposit-note");
       if (footerNote) {
@@ -3300,6 +3346,166 @@
           <div class="text-[11px] font-bold text-plum-muted mt-3">${escapeHtml(r.name)}${r.product ? " • " + escapeHtml(r.product) : ""}</div>
         </div>`).join("");
     }
+
+
+    // =========================================================================
+    // FACEBOOK POSTS v20
+    // The browser talks only to the RAZAN Facebook Worker. The Meta Page
+    // token stays in Cloudflare secrets and never reaches this file.
+    // =========================================================================
+    let _facebookPostsRequest = null;
+    let _facebookPostsAttemptUrl = "";
+    let _facebookPostsAttemptAt = 0;
+    let _facebookPostsTimer = null;
+    const FACEBOOK_POSTS_CACHE_MS = 15 * 60 * 1000;
+
+    function facebookFeedWorkerBase() {
+      const raw = String(appState.settings.facebookFeedWorkerUrl || "").trim().replace(/\/+$/, "");
+      try {
+        const url = new URL(raw);
+        const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+        if (url.protocol !== "https:" && !(local && url.protocol === "http:")) return "";
+        return url.origin + url.pathname.replace(/\/+$/, "");
+      } catch (_) { return ""; }
+    }
+
+    function safeFacebookPostUrl(value, facebookOnly = false) {
+      try {
+        const url = new URL(String(value || ""));
+        if (url.protocol !== "https:") return "";
+        if (facebookOnly && !(url.hostname === "facebook.com" || url.hostname.endsWith(".facebook.com"))) return "";
+        return url.href;
+      } catch (_) { return ""; }
+    }
+
+    function normalizeFacebookPostsForStore(rows) {
+      if (!Array.isArray(rows)) return [];
+      const seen = new Set();
+      const posts = [];
+      for (const row of rows) {
+        if (!row || typeof row !== "object") continue;
+        const id = String(row.id || "");
+        const permalink = safeFacebookPostUrl(row.permalink, true);
+        const image = safeFacebookPostUrl(row.image);
+        const message = String(row.message || "").trim().slice(0, 1200);
+        if (!id || !permalink || seen.has(id) || (!message && !image)) continue;
+        seen.add(id);
+        posts.push({
+          id,
+          message,
+          createdTime: String(row.createdTime || ""),
+          permalink,
+          image,
+          mediaType: String(row.mediaType || "")
+        });
+        if (posts.length >= 6) break;
+      }
+      return posts;
+    }
+
+    function facebookPostDateLabel(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "من صفحة رزان";
+      try {
+        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric" }).format(date);
+      } catch (_) { return date.toLocaleDateString("ar-EG"); }
+    }
+
+    function renderFacebookPosts() {
+      const section = document.getElementById("facebook-posts-section");
+      const list = document.getElementById("facebook-posts-list");
+      if (!section || !list) return;
+      const posts = normalizeFacebookPostsForStore(appState.facebookPosts);
+      appState.facebookPosts = posts;
+      section.classList.toggle("hidden", posts.length === 0);
+      if (!posts.length) { list.innerHTML = ""; return; }
+      list.innerHTML = posts.map(post => `
+        <article class="fb-post-card">
+          <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على فيسبوك">
+            ${post.image
+              ? `<img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على فيسبوك" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />`
+              : `<span class="fb-post-placeholder" aria-hidden="true">ر</span>`}
+          </a>
+          <div class="fb-post-body">
+            <div class="fb-post-meta"><span>فيسبوك</span><time datetime="${escapeHtml(post.createdTime)}">${escapeHtml(facebookPostDateLabel(post.createdTime))}</time></div>
+            <p class="fb-post-text">${escapeHtml(post.message || "شوفي البوست كامل على صفحة رزان")}</p>
+            <a class="fb-post-link" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener">شوفي البوست على فيسبوك ←</a>
+          </div>
+        </article>`).join("");
+    }
+
+    function loadCachedFacebookPosts() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.FACEBOOK_POSTS) || "null");
+        if (cached && Array.isArray(cached.posts)) {
+          appState.facebookPosts = normalizeFacebookPostsForStore(cached.posts);
+          renderFacebookPosts();
+          return Number(cached.savedAt) || 0;
+        }
+      } catch (_) {}
+      return 0;
+    }
+
+    async function loadFacebookPosts(options = {}) {
+      const base = facebookFeedWorkerBase();
+      if (!base) return { ok: false, error: "missing_worker_url", posts: [] };
+      const now = Date.now();
+      if (!options.force && _facebookPostsAttemptUrl === base && now - _facebookPostsAttemptAt < FACEBOOK_POSTS_CACHE_MS) {
+        return { ok: appState.facebookPosts.length > 0, cached: true, posts: appState.facebookPosts };
+      }
+      if (_facebookPostsRequest) return _facebookPostsRequest;
+      _facebookPostsAttemptUrl = base;
+      _facebookPostsAttemptAt = now;
+      _facebookPostsRequest = (async () => {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+        try {
+          const response = await fetch(`${base}/posts?limit=6`, {
+            headers: { Accept: "application/json" },
+            signal: controller ? controller.signal : undefined
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok || !data?.ok) {
+            return { ok: false, error: data?.error || `http_${response.status}`, posts: appState.facebookPosts };
+          }
+          const posts = normalizeFacebookPostsForStore(data.posts);
+          appState.facebookPosts = posts;
+          renderFacebookPosts();
+          try {
+            localStorage.setItem(STORAGE_KEYS.FACEBOOK_POSTS, JSON.stringify({ savedAt: Date.now(), posts }));
+          } catch (_) {}
+          return { ok: true, posts };
+        } catch (e) {
+          return { ok: false, error: e?.name === "AbortError" ? "timeout" : "network_error", posts: appState.facebookPosts };
+        } finally {
+          if (timer) clearTimeout(timer);
+          _facebookPostsRequest = null;
+        }
+      })();
+      return _facebookPostsRequest;
+    }
+
+    function scheduleFacebookPostsLoad() {
+      if (_facebookPostsTimer) return;
+      _facebookPostsTimer = setTimeout(() => {
+        _facebookPostsTimer = null;
+        loadFacebookPosts().catch(() => {});
+      }, 900);
+    }
+
+    window.testFacebookFeed = async function () {
+      const input = document.getElementById("admin-set-facebook-feed-worker");
+      const status = document.getElementById("facebook-feed-admin-status");
+      if (input) appState.settings.facebookFeedWorkerUrl = input.value.trim();
+      if (status) status.textContent = "جاري اختبار الاتصال بفيسبوك...";
+      const result = await loadFacebookPosts({ force: true });
+      if (status) {
+        status.textContent = result.ok
+          ? `تمام: وصل ${result.posts.length} بوست، وقسم «جديدنا على فيسبوك» هيظهر في المتجر.`
+          : `لسه مش شغال (${result.error || "unknown"}). راجعي نشر الـ Worker والأسرار في Cloudflare.`;
+      }
+      showToast(result.ok ? "بوستات فيسبوك وصلت" : "اختبار بوستات فيسبوك لم ينجح بعد", result.ok ? undefined : "error");
+    };
 
     async function syncReviewToFirestore(review) {
       try {
@@ -4906,6 +5112,7 @@
             instagramUrl: data.instagramUrl ?? appState.settings.instagramUrl,
             tiktokUrl: data.tiktokUrl ?? appState.settings.tiktokUrl,
             bostaWorkerUrl: data.bostaWorkerUrl ?? appState.settings.bostaWorkerUrl,
+            facebookFeedWorkerUrl: data.facebookFeedWorkerUrl ?? appState.settings.facebookFeedWorkerUrl,
             glassOpacity: data.glassOpacity ?? appState.settings.glassOpacity
           };
           try {
@@ -5111,6 +5318,7 @@
       document.getElementById("admin-set-instagram").value = appState.settings.instagramUrl || "";
       document.getElementById("admin-set-tiktok").value = appState.settings.tiktokUrl || "";
       document.getElementById("admin-set-bosta-worker").value = appState.settings.bostaWorkerUrl || "";
+      document.getElementById("admin-set-facebook-feed-worker").value = appState.settings.facebookFeedWorkerUrl || "";
       document.getElementById("admin-set-glass").value = getGlassOpacity();
       document.getElementById("admin-set-glass-value").textContent = getGlassOpacity() + "%";
       document.getElementById("admin-prod-count").textContent = appState.products.length;
@@ -5171,6 +5379,7 @@
       appState.settings.instagramUrl = g("admin-set-instagram");
       appState.settings.tiktokUrl = g("admin-set-tiktok");
       appState.settings.bostaWorkerUrl = g("admin-set-bosta-worker");
+      appState.settings.facebookFeedWorkerUrl = g("admin-set-facebook-feed-worker");
       const _glassEl = document.getElementById("admin-set-glass");
       appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
       appState.settings.notifyEmail = g("admin-set-notify-email") || "aymanelshorbagi@gmail.com";
@@ -6213,6 +6422,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       loadPersistedData();
       renderReviews();
+      loadCachedFacebookPosts();
       applyThemeIcon();
       syncSettingsToUI();
       // Start the light REST catalog and IndexedDB together, before the
@@ -6234,6 +6444,7 @@
         }
       }, 10000);
       updateCartBadge();
+      scheduleFacebookPostsLoad();
       initFirestoreRealtimeSync();
       if (new URLSearchParams(window.location.search).get("admin") === "1") {
         openAdminModal();
