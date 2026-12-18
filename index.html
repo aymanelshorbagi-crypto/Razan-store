@@ -1262,7 +1262,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v23</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v24</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1769,6 +1769,38 @@
       }
       if (isFullProduct(incoming)) return { ...existing, ...incoming, _fullLoaded: true };
       return { ...existing, ...incoming };
+    }
+
+    // Newest product first (v24). The old order sorted by product id text
+    // descending, which put every manual "rz-..." product before every
+    // Facebook "fb-..." product, so a newly published Facebook draft landed
+    // at the very end of the store. Sort by the real publish/create time
+    // instead: publishedAt (set when a draft is published and when a manual
+    // product is added), then the timestamp inside manual "rz-<ms>" ids,
+    // then the Facebook post/import time. Ties keep the old id order.
+    function productSortTime(p) {
+      if (!p || typeof p !== "object") return 0;
+      const candidates = [
+        Number(p.publishedAt) || 0,
+        Number(p.createdAtTs) || 0,
+        Number(p.createdAt) || 0,
+      ];
+      const idMatch = String(p.id || "").match(/^rz-(\d{10,})$/);
+      if (idMatch) candidates.push(Number(idMatch[1]) || 0);
+      if (!candidates.some(v => v > 0)) {
+        candidates.push(Number(p.importedAt) || 0);
+        candidates.push(Date.parse(p.facebookCreatedTime || "") || 0);
+      }
+      return Math.max(...candidates);
+    }
+    function sortProductsNewestFirst(list) {
+      if (!Array.isArray(list)) return list;
+      list.sort((a, b) => {
+        const byTime = productSortTime(b) - productSortTime(a);
+        if (byTime) return byTime;
+        return String(b?.id || "").localeCompare(String(a?.id || ""));
+      });
+      return list;
     }
 
     // Colors & sizes (added 2026-11-29): a product has colors[] (Arabic names),
@@ -4192,6 +4224,7 @@
         if (current) showToast("المنتج ما اتنشرش لأن Firestore ما أكدش الحفظ — جربي تاني", "error");
         return;
       }
+      sortProductsNewestFirst(appState.products);
       persistData();
       renderAfterFacebookDraftSync();
       if (appState.adminTab === "products") renderAdminProductsList();
@@ -5418,15 +5451,7 @@
           else nextProducts.push(incoming);
         });
       }
-      const orderMap = new Map(DEFAULT_PRODUCTS.map((p, idx) => [p.id, idx]));
-      nextProducts.sort((a, b) => {
-        const ia = orderMap.has(a.id) ? orderMap.get(a.id) : -1;
-        const ib = orderMap.has(b.id) ? orderMap.get(b.id) : -1;
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia === -1 && ib !== -1) return -1;
-        if (ia !== -1 && ib === -1) return 1;
-        return String(b.id).localeCompare(String(a.id));
-      });
+      sortProductsNewestFirst(nextProducts);
       appState.products = nextProducts;
       if (complete && !_productsCloudReady) {
         _productsCloudReady = true;
@@ -6400,6 +6425,7 @@
       const newProd = {
         id: "rz-" + Date.now(),
         status: "published",
+        publishedAt: Date.now(),
         name,
         category,
         fabric: fabric || "تصميم راقٍ من تشكيلة رزان",
