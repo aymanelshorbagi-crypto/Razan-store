@@ -1262,7 +1262,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v20</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v21</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1347,6 +1347,14 @@
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات صفحة فيسبوك ويعرضها في قسم «جديدنا على فيسبوك». التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
                 <button type="button" onclick="testFacebookFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات فيسبوك</button>
                 <p id="facebook-feed-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
+                <label class="flex items-start gap-2 mt-3 text-xs font-bold text-plum cursor-pointer">
+                  <input type="checkbox" id="admin-set-facebook-auto-drafts" checked class="mt-0.5 accent-[#B76E79]" />
+                  <span>تحويل بوستات فيسبوك الجديدة تلقائيًا لمسودات منتجات عند فتح الأدمن
+                    <span class="block text-[11px] font-semibold text-plum-muted leading-relaxed mt-0.5">المسودة بتتخفى عن العملاء والسعر بيفضل فاضي لحد ما تكمليه وتنشريها بنفسك. البوستات القديمة قبل تفعيل الخاصية مش هتدخل.</span>
+                  </span>
+                </label>
+                <button type="button" onclick="syncFacebookDraftsNow()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">مزامنة بوستات فيسبوك الآن</button>
+                <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-plum mb-1">شفافية الزجاج <span id="admin-set-glass-value" class="text-rosegold">68%</span></label>
@@ -1391,6 +1399,13 @@
 
       <!-- TAB 2: MANAGE PRODUCTS & ADD NEW -->
       <div id="admin-panel-products" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+          <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">مسودات منتجات فيسبوك</h3>
+          <p class="text-[11px] text-plum-muted leading-relaxed mb-3">أي بوست جديد على صفحة فيسبوك بيتحول هنا لمسودة مخفية عن العملاء أول ما الأدمن يفتح، والسعر بيفضل فاضي لحد ما تكمليه. كاش فيسبوك ممكن يأخر ظهور البوست لحد 15 دقيقة.</p>
+          <button type="button" onclick="syncFacebookDraftsNow()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">مزامنة بوستات فيسبوك الآن</button>
+          <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-3"></p>
+        </div>
+
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ الصور السريعة للمتجر</h3>
           <p class="text-[11px] text-plum-muted leading-relaxed mb-3">بيعمل صورة مصغرة خفيفة لكل منتج حالي من غير ما يغيّر الصور الأصلية. اضغطي الزر مرة واحدة لو لسه ما اتعملش، وسيبي الصفحة لحد ما يخلص.</p>
@@ -1595,6 +1610,7 @@
         <div>
           <label class="block text-xs font-bold text-plum mb-1">القسم *</label>
           <select id="edit-prod-cat" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
+            <option value="غير مصنف">غير مصنف (مسودة فيسبوك)</option>
             <option value="بيجامات">بيجامات</option>
             <option value="إكسسوارات">إكسسوارات</option>
             <option value="ملابس">ملابس</option>
@@ -1607,8 +1623,8 @@
           <input type="text" id="edit-prod-badge" placeholder="مثال: الأكثر طلباً" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">السعر (ج.م) *</label>
-          <input type="number" id="edit-prod-price" required min="1" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <label class="block text-xs font-bold text-plum mb-1">السعر (ج.م) — فاضي للمسودة</label>
+          <input type="number" id="edit-prod-price" min="0" placeholder="اكتبي السعر قبل النشر" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
           <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
@@ -1648,8 +1664,8 @@
           </div>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-plum mb-1">وصف الخامة</label>
-          <input type="text" id="edit-prod-desc" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <label class="block text-xs font-bold text-plum mb-1">وصف الخامة / وصف البوست</label>
+          <textarea id="edit-prod-desc" rows="3" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold"></textarea>
         </div>
         <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-1">
           <button type="button" onclick="closeEditProductModal()" class="px-5 py-2.5 rounded-full bg-white hover:bg-blush-soft text-plum-muted text-xs font-bold border border-blush-border cursor-pointer">إلغاء</button>
@@ -1956,6 +1972,9 @@
       tiktokUrl: "https://www.tiktok.com/@razan.store.eg",
       bostaWorkerUrl: "",
       facebookFeedWorkerUrl: "https://razan-facebook-feed.aymanelshorbagi.workers.dev",
+      facebookAutoDraftEnabled: true,
+      facebookAutoDraftSince: "2026-12-18T02:03:50.000Z",
+      facebookImportedPostIds: [],
       depositPercent: 25,
       glassOpacity: 68,
       notifyEmail: "aymanelshorbagi@gmail.com",
@@ -1964,8 +1983,140 @@
       emailjsTemplateId: ""
     };
 
+
+    // FACEBOOK AUTO DRAFT PURE HELPERS START
+    // v21: new Page posts become hidden draft products when an admin opens
+    // the panel. The baseline is the moment ayman chose the feature, so a
+    // post published after that choice imports even if v21 is uploaded
+    // later, while older posts already represented in the store do not.
+    const FACEBOOK_AUTO_DRAFT_BASELINE = "2026-12-18T02:03:50.000Z";
+    const FACEBOOK_DRAFT_CATEGORIES = ["بيجامات", "إكسسوارات", "ملابس", "مكياج", "العروض"];
+    const FACEBOOK_IMPORTED_POST_IDS_CAP = 500;
+
+    function mergeFacebookImportedPostIds(...lists) {
+      const seen = new Set();
+      const merged = [];
+      lists.forEach(list => {
+        (Array.isArray(list) ? list : []).forEach(value => {
+          const id = String(value || "").trim();
+          if (!id || seen.has(id)) return;
+          seen.add(id);
+          merged.push(id);
+        });
+      });
+      return merged.slice(-FACEBOOK_IMPORTED_POST_IDS_CAP);
+    }
+
+    function normalizeFacebookAutoDraftSettings(settings) {
+      const next = { ...(settings || {}) };
+      next.facebookAutoDraftEnabled = next.facebookAutoDraftEnabled !== false;
+      const baselineMs = Date.parse(FACEBOOK_AUTO_DRAFT_BASELINE);
+      const sinceMs = Date.parse(String(next.facebookAutoDraftSince || ""));
+      next.facebookAutoDraftSince = Number.isFinite(sinceMs) && sinceMs > baselineMs
+        ? new Date(sinceMs).toISOString()
+        : FACEBOOK_AUTO_DRAFT_BASELINE;
+      next.facebookImportedPostIds = mergeFacebookImportedPostIds(next.facebookImportedPostIds);
+      return next;
+    }
+
+    function facebookDraftProductId(postId) {
+      const raw = String(postId || "").trim();
+      const sanitized = raw.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120);
+      if (sanitized) return "fb-" + sanitized;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) hash = ((hash << 5) - hash + raw.charCodeAt(i)) | 0;
+      return "fb-post-" + Math.abs(hash);
+    }
+
+    function cleanFacebookDraftName(message) {
+      const lines = String(message || "").split(/\r?\n/);
+      for (const rawLine of lines) {
+        let line = String(rawLine || "")
+          .replace(/https?:\/\/\S+/gi, " ")
+          .replace(/www\.\S+/gi, " ")
+          .replace(/#[^\s#]+/g, " ")
+          .replace(/@[^\s@]+/g, " ")
+          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+          .replace(/^[\s\-–—•·*✦✨🌸📌🛍️💎🔥✅👉👇]+/u, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        line = line.replace(/^[\s:：|،,.!?؟-]+|[\s:：|،,.!?؟-]+$/g, "").trim();
+        if (line.length < 3 || !/[\p{L}]/u.test(line)) continue;
+        if (line.length > 80) {
+          line = line.slice(0, 80).replace(/\s+\S*$/, "").trim() || line.slice(0, 80).trim();
+        }
+        return line;
+      }
+      return "منتج جديد من فيسبوك";
+    }
+
+    function isFacebookPostAfterBaseline(post, settings) {
+      const normalized = normalizeFacebookAutoDraftSettings(settings || {});
+      const createdMs = Date.parse(String(post?.createdTime || ""));
+      const sinceMs = Date.parse(normalized.facebookAutoDraftSince);
+      return Number.isFinite(createdMs) && createdMs > sinceMs;
+    }
+
+    function isDraftProduct(product) {
+      return !!product && product.status === "draft";
+    }
+
+    function isPublishedProduct(product) {
+      return !!product && product.status !== "draft";
+    }
+
+    function isVisibleCatalogProduct(product) {
+      return isPublishedProduct(product) && Number(product.price) > 0;
+    }
+
+    function isPurchasableProduct(product) {
+      return isVisibleCatalogProduct(product) && Number(product.stock) > 0;
+    }
+
+    function facebookDraftPublishMissing(product) {
+      const missing = [];
+      if (!(Number(product?.price) > 0)) missing.push("السعر");
+      if (!(Number(product?.stock) > 0)) missing.push("المخزون");
+      if (!FACEBOOK_DRAFT_CATEGORIES.includes(String(product?.category || ""))) missing.push("القسم");
+      return missing;
+    }
+
+    function buildFacebookDraftProduct(post, image, thumbnail, importedAt) {
+      const message = String(post?.message || "").trim().slice(0, 1200);
+      const safeImage = String(image || "");
+      return {
+        id: facebookDraftProductId(post?.id),
+        status: "draft",
+        source: "facebook",
+        facebookPostId: String(post?.id || ""),
+        facebookPermalink: String(post?.permalink || ""),
+        facebookCreatedTime: String(post?.createdTime || ""),
+        importedAt: Number(importedAt) || Date.now(),
+        name: cleanFacebookDraftName(message),
+        category: "غير مصنف",
+        fabric: message,
+        description: message,
+        price: 0,
+        oldPrice: null,
+        stock: 0,
+        badge: null,
+        isBestSeller: false,
+        isOffer: false,
+        colors: [],
+        sizes: ["مقاس موحد"],
+        sizeNote: "",
+        variants: ["مقاس موحد"],
+        image: safeImage,
+        images: safeImage ? [safeImage] : [],
+        thumbnail: String(thumbnail || safeImage || ""),
+        imageCount: safeImage ? 1 : 0,
+        _fullLoaded: true
+      };
+    }
+    // FACEBOOK AUTO DRAFT PURE HELPERS END
+
     const appState = {
-      settings: { ...DEFAULT_SETTINGS },
+      settings: normalizeFacebookAutoDraftSettings({ ...DEFAULT_SETTINGS }),
       products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
       orders: [],
       cart: [],
@@ -2019,6 +2170,7 @@
         if (savedSettings) {
           appState.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
         }
+        appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
         if (appState.settings.depositPercent == null) {
           appState.settings.depositPercent = 25;
           delete appState.settings.deposit;
@@ -2173,9 +2325,10 @@
 
     function reconcileCartWithProducts(pruneUnknown) {
       appState.cart = (appState.cart || []).filter(item => {
-        if (!item || !(item.qty > 0)) return false;
+        if (!item || !(item.qty > 0) || !(Number(item.price) > 0)) return false;
         const prod = appState.products.find(p => p.id === item.productId);
         if (!prod) return !pruneUnknown;
+        if (!isVisibleCatalogProduct(prod)) return false;
         return !pruneUnknown || prod.stock > 0;
       }).map(item => {
         const prod = appState.products.find(p => p.id === item.productId);
@@ -2223,6 +2376,14 @@
         // held back so it could not overwrite full photos. Save the merge now.
         if (_productsCloudReady || _productsCacheReady) saveProductsCache();
       }
+    }
+
+    function updateAdminProductCount() {
+      const el = document.getElementById("admin-prod-count");
+      if (!el) return;
+      const drafts = appState.products.filter(isDraftProduct).length;
+      const published = appState.products.length - drafts;
+      el.textContent = drafts ? `${published} منشور · ${drafts} مسودة` : String(published);
     }
 
     function persistData() {
@@ -2438,7 +2599,7 @@
       const section = document.getElementById("offers-section");
       if (!container) return;
 
-      const showcaseItems = appState.products.filter(p => p.isOffer).slice(0, 3);
+      const showcaseItems = appState.products.filter(p => isVisibleCatalogProduct(p) && p.isOffer).slice(0, 3);
       if (section) {
         section.classList.toggle("hidden", showcaseItems.length === 0);
       }
@@ -2528,11 +2689,12 @@
 
       container.innerHTML = FILTER_TABS.map(tab => {
         const isActive = appState.selectedCategory === tab;
-        const count = tab === "الكل"
-          ? appState.products.length
+        const visibleProducts = appState.products.filter(isVisibleCatalogProduct);
+      const count = tab === "الكل"
+          ? visibleProducts.length
           : tab === "العروض"
-          ? appState.products.filter(p => p.isOffer || p.oldPrice).length
-          : appState.products.filter(p => p.category === tab).length;
+          ? visibleProducts.filter(p => p.isOffer || p.oldPrice).length
+          : visibleProducts.filter(p => p.category === tab).length;
 
         return `
           <button
@@ -2552,7 +2714,7 @@
     }
 
     function getFilteredCatalogProducts() {
-      let list = [...appState.products];
+      let list = appState.products.filter(isVisibleCatalogProduct);
 
       if (appState.selectedCategory === "العروض") {
         list = list.filter(p => p.isOffer || p.oldPrice);
@@ -2610,7 +2772,7 @@
           tag.id = "product-jsonld";
           document.head.appendChild(tag);
         }
-        const items = (appState.products || []).filter(p => p && p.price > 0).slice(0, 20).map(p => {
+        const items = (appState.products || []).filter(isVisibleCatalogProduct).slice(0, 20).map(p => {
           const img = getProductImages(p).find(u => typeof u === "string" && /^https?:\/\//.test(u));
           const offer = { "@type": "Offer", price: p.price, priceCurrency: "EGP",
             availability: (p.stock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" };
@@ -2857,7 +3019,7 @@
 
     window.openQuickViewModal = function (productId) {
       const product = appState.products.find(p => p.id === productId);
-      if (!product) return;
+      if (!product || !isVisibleCatalogProduct(product)) return;
       normalizeProductOptions(product);
 
       const modal = document.getElementById("quick-view-modal");
@@ -3036,7 +3198,7 @@
 
     window.addToCart = function (productId) {
       const product = appState.products.find(p => p.id === productId);
-      if (!product || product.stock <= 0) return false;
+      if (!isPurchasableProduct(product)) return false;
 
       const variant = displayVariant(product);
       const key = `${product.id}__${getSelectedSize(product)}__${getSelectedColor(product)}`;
@@ -3079,6 +3241,13 @@
 
       const item = appState.cart[idx];
       const product = appState.products.find(p => p.id === item.productId);
+      if (product && !isVisibleCatalogProduct(product)) {
+        appState.cart.splice(idx, 1);
+        persistCart();
+        updateCartBadge();
+        renderCartDrawer();
+        return;
+      }
       const maxStock = product ? product.stock : 0;
 
       if (delta > 0) {
@@ -3378,7 +3547,7 @@
       } catch (_) { return ""; }
     }
 
-    function normalizeFacebookPostsForStore(rows) {
+    function normalizeFacebookPostsForStore(rows, limit = 6) {
       if (!Array.isArray(rows)) return [];
       const seen = new Set();
       const posts = [];
@@ -3398,7 +3567,7 @@
           image,
           mediaType: String(row.mediaType || "")
         });
-        if (posts.length >= 6) break;
+        if (posts.length >= Math.max(1, Math.min(12, Number(limit) || 6))) break;
       }
       return posts;
     }
@@ -3446,6 +3615,29 @@
       return 0;
     }
 
+    async function fetchFacebookPostsFromWorker(limit = 6) {
+      const base = facebookFeedWorkerBase();
+      if (!base) return { ok: false, error: "missing_worker_url", posts: [] };
+      const safeLimit = Math.max(1, Math.min(12, Math.floor(Number(limit) || 6)));
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+      try {
+        const response = await fetch(`${base}/posts?limit=${safeLimit}`, {
+          headers: { Accept: "application/json" },
+          signal: controller ? controller.signal : undefined
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.ok) {
+          return { ok: false, error: data?.error || `http_${response.status}`, posts: [] };
+        }
+        return { ok: true, posts: normalizeFacebookPostsForStore(data.posts, safeLimit) };
+      } catch (e) {
+        return { ok: false, error: e?.name === "AbortError" ? "timeout" : "network_error", posts: [] };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function loadFacebookPosts(options = {}) {
       const base = facebookFeedWorkerBase();
       if (!base) return { ok: false, error: "missing_worker_url", posts: [] };
@@ -3457,28 +3649,16 @@
       _facebookPostsAttemptUrl = base;
       _facebookPostsAttemptAt = now;
       _facebookPostsRequest = (async () => {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
         try {
-          const response = await fetch(`${base}/posts?limit=6`, {
-            headers: { Accept: "application/json" },
-            signal: controller ? controller.signal : undefined
-          });
-          const data = await response.json().catch(() => null);
-          if (!response.ok || !data?.ok) {
-            return { ok: false, error: data?.error || `http_${response.status}`, posts: appState.facebookPosts };
-          }
-          const posts = normalizeFacebookPostsForStore(data.posts);
-          appState.facebookPosts = posts;
+          const result = await fetchFacebookPostsFromWorker(6);
+          if (!result.ok) return { ...result, posts: appState.facebookPosts };
+          appState.facebookPosts = result.posts;
           renderFacebookPosts();
           try {
-            localStorage.setItem(STORAGE_KEYS.FACEBOOK_POSTS, JSON.stringify({ savedAt: Date.now(), posts }));
+            localStorage.setItem(STORAGE_KEYS.FACEBOOK_POSTS, JSON.stringify({ savedAt: Date.now(), posts: result.posts }));
           } catch (_) {}
-          return { ok: true, posts };
-        } catch (e) {
-          return { ok: false, error: e?.name === "AbortError" ? "timeout" : "network_error", posts: appState.facebookPosts };
+          return result;
         } finally {
-          if (timer) clearTimeout(timer);
           _facebookPostsRequest = null;
         }
       })();
@@ -3505,6 +3685,463 @@
           : `لسه مش شغال (${result.error || "unknown"}). راجعي نشر الـ Worker والأسرار في Cloudflare.`;
       }
       showToast(result.ok ? "بوستات فيسبوك وصلت" : "اختبار بوستات فيسبوك لم ينجح بعد", result.ok ? undefined : "error");
+    };
+
+
+    // =========================================================================
+    // FACEBOOK AUTO DRAFTS v21
+    // Admin-open sync only: no cron and no extra credential. A deterministic
+    // document id plus a Firestore create-only transaction means two admins
+    // opening together cannot duplicate a post or overwrite a product that
+    // the other admin has already completed.
+    // =========================================================================
+    let _facebookDraftSyncPromise = null;
+    let _facebookDraftSyncLastAttemptAt = 0;
+    let _facebookDraftSyncLastSuccessAt = 0;
+    let _facebookDraftSyncStatus = "";
+    const _facebookDraftLocalGuardUntil = new Map();
+    const FACEBOOK_DRAFT_SYNC_STALE_MS = 5 * 60 * 1000;
+
+    function setFacebookAutoDraftStatus(text, isError = false) {
+      _facebookDraftSyncStatus = String(text || "");
+      document.querySelectorAll("[data-facebook-auto-draft-status]").forEach(el => {
+        el.textContent = _facebookDraftSyncStatus;
+        el.className = "text-[11px] font-bold mt-2 " + (isError ? "text-rose-700" : "text-plum-muted");
+      });
+    }
+
+    function facebookDraftSyncErrorText(error) {
+      const code = String(error?.code || error?.message || error || "").toLowerCase();
+      if (code.includes("missing_worker_url")) return "رابط Worker بوستات فيسبوك مش مظبوط في الإعدادات.";
+      if (code.includes("token_invalid")) return "توكن صفحة فيسبوك محتاج تجديد من Meta، فالمسودات ما اتزامنتش.";
+      if (code.includes("timeout")) return "الاتصال بفيسبوك أخد وقت طويل، فالمزامنة ما كملتش. جربي تاني.";
+      if (code.includes("permission-denied")) return "Firestore رفض حفظ مسودة فيسبوك. اتأكدي إنك داخلة بحساب أدمن مصرح له.";
+      if (code.includes("resource-exhausted")) return "Firebase وصل لحد الاستخدام اليومي، فمسودات فيسبوك ما اتحفظتش دلوقتي.";
+      if (code.includes("network") || code.includes("unavailable") || code.includes("failed to fetch")) return "النت أو Firestore مش متاح دلوقتي، فمسودات فيسبوك ما اتزامنتش.";
+      return "تعذّرت مزامنة بوستات فيسبوك دلوقتي، والمتجر شغال عادي. جربي المزامنة تاني.";
+    }
+
+    async function requireAdminForFacebookDrafts() {
+      const fb = await getFirebaseAuth();
+      if (fb && !fb.auth.currentUser && typeof fb.onAuthStateChanged === "function") {
+        await new Promise(resolve => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            try { unsubscribe(); } catch (_) {}
+            resolve();
+          };
+          const unsubscribe = fb.onAuthStateChanged(fb.auth, finish);
+          setTimeout(finish, 3000);
+        });
+      }
+      if (!fb || !fb.auth.currentUser || !isEmailAuthorized(fb.auth.currentUser.email)) {
+        throw Object.assign(new Error("admin-required"), { code: "permission-denied" });
+      }
+      _verifiedAdminEmail = fb.auth.currentUser.email;
+      return fb;
+    }
+
+    async function refreshFacebookDraftSettingsFromFirestore(fsCtx) {
+      const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_store", "settings"));
+      if (!snap.exists()) {
+        appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+        return appState.settings;
+      }
+      const data = snap.data() || {};
+      const cloudSince = normalizeFacebookAutoDraftSettings(data).facebookAutoDraftSince;
+      const localSince = normalizeFacebookAutoDraftSettings(appState.settings).facebookAutoDraftSince;
+      appState.settings = normalizeFacebookAutoDraftSettings({
+        ...appState.settings,
+        facebookAutoDraftEnabled: typeof data.facebookAutoDraftEnabled === "boolean"
+          ? data.facebookAutoDraftEnabled
+          : appState.settings.facebookAutoDraftEnabled,
+        facebookAutoDraftSince: Date.parse(cloudSince) > Date.parse(localSince) ? cloudSince : localSince,
+        facebookImportedPostIds: mergeFacebookImportedPostIds(
+          data.facebookImportedPostIds,
+          appState.settings.facebookImportedPostIds
+        )
+      });
+      const toggle = document.getElementById("admin-set-facebook-auto-drafts");
+      if (toggle) toggle.checked = appState.settings.facebookAutoDraftEnabled !== false;
+      try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
+      return appState.settings;
+    }
+
+    async function convertFacebookPostImageToDataUrl(imageUrl) {
+      const safeUrl = safeFacebookPostUrl(imageUrl);
+      if (!safeUrl || typeof fetch !== "function") return "";
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+      let objectUrl = "";
+      try {
+        const response = await fetch(safeUrl, {
+          headers: { Accept: "image/*" },
+          signal: controller ? controller.signal : undefined
+        });
+        if (!response.ok) return "";
+        const blob = await response.blob();
+        if (!blob || !String(blob.type || "").startsWith("image/") || blob.size > 12 * 1024 * 1024) return "";
+        objectUrl = URL.createObjectURL(blob);
+        const img = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = objectUrl;
+        });
+        const budget = Math.min(typeof MAX_PRODUCT_IMAGES_CHARS === "number" ? MAX_PRODUCT_IMAGES_CHARS : 900000, 800000);
+        for (const [maxDim, quality] of [[900, 0.82], [760, 0.74], [620, 0.66], [500, 0.58]]) {
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height, 1));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+          canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          if (dataUrl && dataUrl.length <= budget) return dataUrl;
+        }
+        return "";
+      } catch (_) {
+        return "";
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    async function prepareFacebookDraftImage(post) {
+      const imageUrl = safeFacebookPostUrl(post?.image);
+      if (!imageUrl) {
+        const fallback = createRoseGoldIllustrationUrl("غير مصنف", cleanFacebookDraftName(post?.message));
+        return { image: fallback, thumbnail: fallback };
+      }
+      const converted = await convertFacebookPostImageToDataUrl(imageUrl);
+      if (converted) {
+        const thumbnail = await makeProductThumbnail(converted);
+        return { image: converted, thumbnail: thumbnail || converted };
+      }
+      // Facebook CDN URLs can refuse browser fetch/CORS conversion. Keeping
+      // the https URL as both image and thumbnail still gives the light
+      // catalog a displayable photo without inventing or losing the post.
+      return { image: imageUrl, thumbnail: imageUrl };
+    }
+
+    async function createFacebookProductInFirestore(fsCtx, product) {
+      const docId = product._docId || product.id;
+      const ref = fsCtx.doc(fsCtx.db, "razan_products", docId);
+      const settingsRef = fsCtx.doc(fsCtx.db, "razan_store", "settings");
+      const postId = String(product.facebookPostId || "");
+      if (typeof fsCtx.runTransaction === "function") {
+        return fsCtx.runTransaction(fsCtx.db, async transaction => {
+          const snap = await transaction.get(ref);
+          const settingsSnap = await transaction.get(settingsRef);
+          if (snap.exists()) return { created: false, exists: true, data: snap.data() || {}, docId };
+          const cloudSettings = settingsSnap.exists() ? (settingsSnap.data() || {}) : {};
+          const importedIds = mergeFacebookImportedPostIds(cloudSettings.facebookImportedPostIds);
+          if (postId && importedIds.includes(postId)) {
+            return { created: false, exists: false, skippedTombstone: true, data: {}, docId };
+          }
+          transaction.set(ref, productForFirestore(product));
+          if (postId) {
+            transaction.set(settingsRef, {
+              facebookImportedPostIds: mergeFacebookImportedPostIds(importedIds, [postId]),
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+          return { created: true, exists: false, data: productForFirestore(product), docId };
+        });
+      }
+      const snap = await fsCtx.getDoc(ref);
+      if (snap.exists()) return { created: false, exists: true, data: snap.data() || {}, docId };
+      await fsCtx.setDoc(ref, productForFirestore(product));
+      return { created: true, exists: false, data: productForFirestore(product), docId };
+    }
+
+    function removeLocalFacebookProduct(product) {
+      appState.products = appState.products.filter(p => p.id !== product.id);
+      _pendingProductIds.delete(product.id);
+      savePendingProductIds();
+      _facebookDraftLocalGuardUntil.delete(product.id);
+      persistData();
+    }
+
+    function mergeCloudFacebookProduct(localProduct, cloudData, docId) {
+      const cloudProduct = {
+        ...(cloudData || {}),
+        id: cloudData?.id || localProduct.id,
+        _docId: docId || localProduct._docId || localProduct.id,
+        _fullLoaded: true
+      };
+      const idx = appState.products.findIndex(p => p.id === localProduct.id);
+      if (idx >= 0) appState.products[idx] = cloudProduct;
+      else appState.products.unshift(cloudProduct);
+      _pendingProductIds.delete(localProduct.id);
+      savePendingProductIds();
+      _facebookDraftLocalGuardUntil.set(cloudProduct.id, Date.now() + 2 * 60 * 1000);
+      prepareProductsForRender();
+      return cloudProduct;
+    }
+
+    async function retryPendingFacebookDrafts(fsCtx) {
+      let retried = 0;
+      let failed = 0;
+      const pending = appState.products.filter(p =>
+        p && p.source === "facebook" && p.facebookPostId && _pendingProductIds.has(p.id) && isFullProduct(p)
+      );
+      for (const product of pending) {
+        try {
+          const result = await createFacebookProductInFirestore(fsCtx, product);
+          if (result.skippedTombstone) removeLocalFacebookProduct(product);
+          else if (result.exists) mergeCloudFacebookProduct(product, result.data, result.docId);
+          else {
+            _pendingProductIds.delete(product.id);
+            savePendingProductIds();
+            _facebookDraftLocalGuardUntil.set(product.id, Date.now() + 2 * 60 * 1000);
+          }
+          retried++;
+        } catch (e) {
+          failed++;
+          console.warn("Facebook draft retry error:", e?.code || e?.message || e);
+        }
+      }
+      return { retried, failed };
+    }
+
+    async function rememberFacebookImportedPostIds(postIds) {
+      const ids = (Array.isArray(postIds) ? postIds : [postIds]).filter(Boolean);
+      if (!ids.length) return true;
+      appState.settings = normalizeFacebookAutoDraftSettings({
+        ...appState.settings,
+        facebookImportedPostIds: mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds, ids)
+      });
+      persistData();
+      return syncSettingsToFirestore();
+    }
+
+    async function rememberFacebookPostTombstone(product) {
+      if (!product || product.source !== "facebook" || !product.facebookPostId) return true;
+      return rememberFacebookImportedPostIds([String(product.facebookPostId)]);
+    }
+
+    function renderAfterFacebookDraftSync() {
+      updateAdminProductCount();
+      if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
+        renderAdminProductsList();
+      }
+      renderOffersShowcase();
+      renderCategoryTabs();
+      renderProductsGrid();
+      updateLowStockAlerts();
+    }
+
+    async function syncFacebookDrafts(options = {}) {
+      const manual = !!options.manual;
+      appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+      if (!appState.settings.facebookAutoDraftEnabled) {
+        setFacebookAutoDraftStatus("استيراد مسودات فيسبوك متوقف من الإعدادات.");
+        if (manual) showToast("فعّلي استيراد مسودات فيسبوك من الإعدادات الأول", "error");
+        return { ok: false, disabled: true, created: 0 };
+      }
+      if (_facebookDraftSyncPromise) return _facebookDraftSyncPromise;
+      const now = Date.now();
+      if (!manual && !options.force && _facebookDraftSyncLastSuccessAt && now - _facebookDraftSyncLastSuccessAt < FACEBOOK_DRAFT_SYNC_STALE_MS) {
+        return { ok: true, skipped: "fresh", created: 0 };
+      }
+      if (!manual && !options.force && _facebookDraftSyncLastAttemptAt && now - _facebookDraftSyncLastAttemptAt < 30 * 1000) {
+        return { ok: false, skipped: "recent-attempt", created: 0 };
+      }
+      _facebookDraftSyncLastAttemptAt = now;
+      setFacebookAutoDraftStatus("جاري مزامنة بوستات فيسبوك وتحويل الجديد لمسودات...");
+
+      _facebookDraftSyncPromise = (async () => {
+        let created = 0;
+        let existing = 0;
+        let failed = 0;
+        let skippedOld = 0;
+        let skippedKnown = 0;
+        const rememberIds = [];
+        try {
+          await requireAdminForFacebookDrafts();
+          const fsCtx = await getFirestoreDb();
+          if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
+          await refreshFacebookDraftSettingsFromFirestore(fsCtx);
+          if (!appState.settings.facebookAutoDraftEnabled) {
+            setFacebookAutoDraftStatus("استيراد مسودات فيسبوك متوقف من الإعدادات.");
+            if (manual) showToast("فعّلي استيراد مسودات فيسبوك من الإعدادات الأول", "error");
+            return { ok: false, disabled: true, created: 0 };
+          }
+
+          const retry = await retryPendingFacebookDrafts(fsCtx);
+          failed += retry.failed;
+
+          const feed = await fetchFacebookPostsFromWorker(12);
+          if (!feed.ok) throw Object.assign(new Error(feed.error || "facebook-unavailable"), { code: feed.error || "facebook-unavailable" });
+
+          const knownIds = new Set(mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds));
+          const posts = [...feed.posts].sort((a, b) => Date.parse(a.createdTime || 0) - Date.parse(b.createdTime || 0));
+          for (const post of posts) {
+            if (!isFacebookPostAfterBaseline(post, appState.settings)) {
+              skippedOld++;
+              continue;
+            }
+            if (knownIds.has(String(post.id))) {
+              skippedKnown++;
+              continue;
+            }
+            const draftId = facebookDraftProductId(post.id);
+            const localExisting = appState.products.find(p => p.id === draftId || String(p.facebookPostId || "") === String(post.id));
+            if (localExisting) {
+              if (_pendingProductIds.has(localExisting.id)) failed++;
+              else {
+                existing++;
+                rememberIds.push(String(post.id));
+              }
+              continue;
+            }
+
+            const preparedImage = await prepareFacebookDraftImage(post);
+            const draft = buildFacebookDraftProduct(post, preparedImage.image, preparedImage.thumbnail, Date.now());
+            appState.products.unshift(draft);
+            appState.selectedVariants[draft.id] = draft.sizes[0];
+            _pendingProductIds.add(draft.id);
+            savePendingProductIds();
+            _facebookDraftLocalGuardUntil.set(draft.id, Date.now() + 2 * 60 * 1000);
+            persistData();
+            renderAfterFacebookDraftSync();
+
+            try {
+              const result = await createFacebookProductInFirestore(fsCtx, draft);
+              if (result.skippedTombstone) {
+                removeLocalFacebookProduct(draft);
+                skippedKnown++;
+                continue;
+              }
+              if (result.exists) {
+                mergeCloudFacebookProduct(draft, result.data, result.docId);
+                existing++;
+              } else {
+                _pendingProductIds.delete(draft.id);
+                savePendingProductIds();
+                created++;
+              }
+              rememberIds.push(String(post.id));
+            } catch (e) {
+              failed++;
+              console.warn("Facebook draft create error:", e?.code || e?.message || e);
+            }
+          }
+
+          let settingsSaved = true;
+          if (rememberIds.length) settingsSaved = await rememberFacebookImportedPostIds(rememberIds);
+          _facebookDraftSyncLastSuccessAt = Date.now();
+          persistData();
+          renderAfterFacebookDraftSync();
+
+          const parts = [];
+          if (created) parts.push(`اتعملت ${created} مسودة جديدة`);
+          if (existing) parts.push(`${existing} بوست كان موجود قبل كده`);
+          if (!created && !existing) parts.push("مفيش بوستات جديدة محتاجة مسودة");
+          if (skippedOld) parts.push(`اتجاهلنا ${skippedOld} بوست قديم قبل التفعيل`);
+          if (failed) parts.push(`${failed} مسودة لسه ما اتحفظتش في Firestore وهتتحاول تاني`);
+          if (!settingsSaved) parts.push("حفظ قائمة البوستات المستوردة في الإعدادات ما اتأكدش، بس منع التكرار بالمنتج نفسه شغال");
+          const message = parts.join(" · ") + ".";
+          setFacebookAutoDraftStatus(message, failed > 0 || !settingsSaved);
+          if (created) showToast(`وصلت ${created} مسودة فيسبوك جديدة — كمّلي السعر وانشريها من المنتجات`);
+          else if (manual) showToast(message, failed ? "error" : undefined);
+          return { ok: failed === 0, created, existing, failed, skippedOld, skippedKnown };
+        } catch (e) {
+          const message = facebookDraftSyncErrorText(e);
+          setFacebookAutoDraftStatus(message, true);
+          if (manual) showToast(message, "error");
+          console.warn("Facebook auto draft sync error:", e?.code || e?.message || e);
+          return { ok: false, created, existing, failed: failed + 1, error: e?.code || e?.message || "sync-error" };
+        } finally {
+          _facebookDraftSyncPromise = null;
+          renderAfterFacebookDraftSync();
+        }
+      })();
+      return _facebookDraftSyncPromise;
+    }
+
+    window.syncFacebookDraftsNow = async function () {
+      const toggle = document.getElementById("admin-set-facebook-auto-drafts");
+      const workerInput = document.getElementById("admin-set-facebook-feed-worker");
+      if (toggle) appState.settings.facebookAutoDraftEnabled = !!toggle.checked;
+      if (workerInput && workerInput.value.trim()) appState.settings.facebookFeedWorkerUrl = workerInput.value.trim();
+      appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+      persistData();
+      return syncFacebookDrafts({ manual: true, force: true });
+    };
+
+    window.publishAdminProduct = async function (id) {
+      const prod = appState.products.find(p => p.id === id);
+      if (!prod || !isDraftProduct(prod)) return;
+      const missing = facebookDraftPublishMissing(prod);
+      if (missing.length) {
+        showToast(`لسه ناقص: ${missing.join(" و")} — كمّليهم قبل نشر المنتج`, "error");
+        if (missing.includes("القسم")) openEditProductModal(id);
+        return;
+      }
+      const oldStatus = prod.status;
+      const oldIsOffer = prod.isOffer;
+      prod.status = "published";
+      prod.isOffer = prod.category === "العروض";
+      prod.publishedAt = Date.now();
+      persistData();
+      let saved = false;
+      try {
+        await requireAdminForFacebookDrafts();
+        if (_pendingProductIds.has(prod.id) && isFullProduct(prod) && prod.source === "facebook") {
+          const fsCtx = await getFirestoreDb();
+          if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
+          const result = await createFacebookProductInFirestore(fsCtx, prod);
+          if (result.skippedTombstone) {
+            removeLocalFacebookProduct(prod);
+            saved = false;
+            showToast("المسودة اتحذفت من أدمن تاني، فما رجعناهاش للمتجر.", "error");
+          } else if (result.exists) {
+            const cloud = mergeCloudFacebookProduct(prod, result.data, result.docId);
+            saved = !isDraftProduct(cloud);
+            if (!saved) showToast("المنتج موجود في Firestore كمسودة من أدمن تاني، فما كتبناش فوقه. راجعي بياناته وانشريه تاني.", "error");
+          } else {
+            _pendingProductIds.delete(prod.id);
+            savePendingProductIds();
+            saved = true;
+          }
+        } else {
+          saved = await updateProductFieldsToFirestore(prod, {
+            status: prod.status,
+            isOffer: prod.isOffer,
+            publishedAt: prod.publishedAt,
+            price: prod.price,
+            stock: prod.stock,
+            category: prod.category
+          });
+        }
+      } catch (e) {
+        console.warn("Publish product error:", e?.code || e?.message || e);
+        saved = false;
+      }
+      if (!saved) {
+        const current = appState.products.find(p => p.id === id);
+        if (current && current === prod) {
+          prod.status = oldStatus;
+          prod.isOffer = oldIsOffer;
+          delete prod.publishedAt;
+        }
+        persistData();
+        renderAfterFacebookDraftSync();
+        if (appState.adminTab === "products") renderAdminProductsList();
+        if (current) showToast("المنتج ما اتنشرش لأن Firestore ما أكدش الحفظ — جربي تاني", "error");
+        return;
+      }
+      persistData();
+      renderAfterFacebookDraftSync();
+      if (appState.adminTab === "products") renderAdminProductsList();
+      showToast(`تم نشر "${prod.name}" في المتجر`);
     };
 
     async function syncReviewToFirestore(review) {
@@ -3638,6 +4275,7 @@
     };
 
     function renderCartDrawer() {
+      reconcileCartWithProducts(false);
       const totalCount = appState.cart.reduce((sum, item) => sum + item.qty, 0);
       const subtitle = document.getElementById("cart-drawer-subtitle");
       const emptyState = document.getElementById("empty-cart-state");
@@ -3743,6 +4381,20 @@
       const address = document.getElementById("checkout-address").value.trim();
       const notes = document.getElementById("checkout-notes").value.trim();
       const depositMethod = document.querySelector('input[name="deposit-method"]:checked')?.value || "فودافون كاش";
+
+      const invalidCartItems = appState.cart.filter(item => {
+        const prod = appState.products.find(p => p.id === item.productId);
+        return !(Number(item.price) > 0) || (prod && !isPurchasableProduct(prod));
+      });
+      if (invalidCartItems.length) {
+        const invalidIds = new Set(invalidCartItems.map(item => item.productId));
+        appState.cart = appState.cart.filter(item => !invalidIds.has(item.productId));
+        persistData();
+        updateCartBadge();
+        renderCartDrawer();
+        showToast("فيه منتج في السلة بقى غير متاح للطلب، فشيلناه. راجعي السلة وكمّلي الطلب.", "error");
+        return;
+      }
 
       let isValid = true;
       if (name.length < 3) {
@@ -4071,7 +4723,7 @@
     // =========================================================================
     const LOW_STOCK_THRESHOLD = 5;
     function getLowStockProducts() {
-      return appState.products.filter(p => (p.stock || 0) <= LOW_STOCK_THRESHOLD);
+      return appState.products.filter(p => isVisibleCatalogProduct(p) && (p.stock || 0) <= LOW_STOCK_THRESHOLD);
     }
 
     function updateLowStockAlerts() {
@@ -4448,7 +5100,8 @@
       if (!images.length) return false;
       const thumbnail = await makeProductThumbnail(images[0]);
       if (thumbnail) product.thumbnail = thumbnail;
-      return !!thumbnail;
+      else if (/^https:\/\//.test(String(images[0] || ""))) product.thumbnail = images[0];
+      return !!product.thumbnail;
     }
     // Same 8s timeout as checkout (see saveOrderWithTimeout): a Firestore
     // write can hang indefinitely on a weak connection, which used to freeze
@@ -4536,24 +5189,52 @@
     async function deleteProductFromFirestore(productId) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !productId) return;
+        if (!fsCtx || !productId) return false;
         await fsCtx.deleteDoc(fsCtx.doc(fsCtx.db, "razan_products", productId));
+        return true;
       } catch (e) {
         console.warn("Firestore product delete error:", e.message);
+        return false;
       }
     }
 
     async function syncSettingsToFirestore() {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx) return;
-        await fsCtx.setDoc(
-          fsCtx.doc(fsCtx.db, "razan_store", "settings"),
-          { ...appState.settings, updatedAt: Date.now() },
-          { merge: true }
-        );
+        if (!fsCtx) return false;
+        appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+        const ref = fsCtx.doc(fsCtx.db, "razan_store", "settings");
+        if (typeof fsCtx.runTransaction === "function") {
+          const merged = await fsCtx.runTransaction(fsCtx.db, async transaction => {
+            const snap = await transaction.get(ref);
+            const cloud = snap.exists() ? (snap.data() || {}) : {};
+            const cloudSince = normalizeFacebookAutoDraftSettings(cloud).facebookAutoDraftSince;
+            const localSince = appState.settings.facebookAutoDraftSince;
+            const next = {
+              ...appState.settings,
+              facebookAutoDraftSince: Date.parse(cloudSince) > Date.parse(localSince) ? cloudSince : localSince,
+              facebookImportedPostIds: mergeFacebookImportedPostIds(
+                cloud.facebookImportedPostIds,
+                appState.settings.facebookImportedPostIds
+              ),
+              updatedAt: Date.now()
+            };
+            transaction.set(ref, next, { merge: true });
+            return next;
+          });
+          appState.settings = normalizeFacebookAutoDraftSettings({
+            ...appState.settings,
+            facebookAutoDraftSince: merged.facebookAutoDraftSince,
+            facebookImportedPostIds: merged.facebookImportedPostIds
+          });
+          try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
+          return true;
+        }
+        await fsCtx.setDoc(ref, { ...appState.settings, updatedAt: Date.now() }, { merge: true });
+        return true;
       } catch (e) {
         console.warn("Firestore settings sync error:", e.message);
+        return false;
       }
     }
 
@@ -4650,7 +5331,9 @@
     const LIGHT_PRODUCT_FIELDS = [
       "id", "name", "category", "fabric", "price", "oldPrice", "stock",
       "badge", "isBestSeller", "isOffer", "colors", "sizes", "sizeNote",
-      "variants", "description", "thumbnail", "imageCount"
+      "variants", "description", "thumbnail", "imageCount",
+      "status", "source", "facebookPostId", "facebookPermalink",
+      "facebookCreatedTime", "importedAt", "publishedAt"
     ];
 
     function applyCloudProducts(cloudProducts, complete) {
@@ -4665,7 +5348,10 @@
           if (existing && _pendingProductIds.has(incoming.id)) return existing;
           return mergeProductRecord(existing, incoming);
         });
-        const pendingLocal = appState.products.filter(p => _pendingProductIds.has(p.id) && !cloudIds.has(p.id));
+        const pendingLocal = appState.products.filter(p =>
+          !cloudIds.has(p.id) &&
+          (_pendingProductIds.has(p.id) || (_facebookDraftLocalGuardUntil.get(p.id) || 0) > Date.now())
+        );
         nextProducts = [...pendingLocal, ...mergedCloud];
       } else {
         // A partial full-photo chunk merges into the catalog already on
@@ -4705,12 +5391,11 @@
       renderProductsGrid();
       if (!complete && !_productsCloudReady) {
         const countLbl = document.getElementById("catalog-count");
-        if (countLbl) countLbl.textContent = `وصل ${appState.products.length} منتج · جاري تحميل الباقي...`;
+        if (countLbl) countLbl.textContent = `وصل ${appState.products.filter(isVisibleCatalogProduct).length} منتج · جاري تحميل الباقي...`;
       }
       if (complete) {
         syncMissingDefaultProducts();
-        const prodCountEl = document.getElementById("admin-prod-count");
-        if (prodCountEl) prodCountEl.textContent = appState.products.length;
+        updateAdminProductCount();
         if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
           renderAdminProductsList();
         }
@@ -5035,7 +5720,7 @@
         const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
         if (!fsCtx) throw new Error("تعذّر الاتصال بـ Firestore.");
         _productsFirestoreCtx = fsCtx;
-        const cloudProducts = await loadProductsFromFirestore(fsCtx);
+        const cloudProducts = (await loadProductsFromFirestore(fsCtx)).filter(p => !isDraftProduct(p));
         let succeeded = 0;
         const failed = [];
         for (let i = 0; i < cloudProducts.length; i++) {
@@ -5113,12 +5798,30 @@
             tiktokUrl: data.tiktokUrl ?? appState.settings.tiktokUrl,
             bostaWorkerUrl: data.bostaWorkerUrl ?? appState.settings.bostaWorkerUrl,
             facebookFeedWorkerUrl: data.facebookFeedWorkerUrl ?? appState.settings.facebookFeedWorkerUrl,
+            facebookAutoDraftEnabled: typeof data.facebookAutoDraftEnabled === "boolean"
+              ? data.facebookAutoDraftEnabled
+              : appState.settings.facebookAutoDraftEnabled,
+            facebookAutoDraftSince: (() => {
+              const cloudSince = normalizeFacebookAutoDraftSettings(data).facebookAutoDraftSince;
+              const localSince = normalizeFacebookAutoDraftSettings(appState.settings).facebookAutoDraftSince;
+              return Date.parse(cloudSince) > Date.parse(localSince) ? cloudSince : localSince;
+            })(),
+            facebookImportedPostIds: mergeFacebookImportedPostIds(
+              data.facebookImportedPostIds,
+              appState.settings.facebookImportedPostIds
+            ),
             glassOpacity: data.glassOpacity ?? appState.settings.glassOpacity
           };
+          appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
           try {
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
           } catch (_) {}
           syncSettingsToUI();
+          const toggle = document.getElementById("admin-set-facebook-auto-drafts");
+          if (toggle) toggle.checked = appState.settings.facebookAutoDraftEnabled !== false;
+          if (!document.getElementById("admin-modal")?.classList.contains("hidden")) {
+            syncFacebookDrafts({ source: "settings-listener" }).catch(() => {});
+          }
         }
       }, (err) => console.warn("Settings snapshot error:", err.message));
 
@@ -5319,14 +6022,20 @@
       document.getElementById("admin-set-tiktok").value = appState.settings.tiktokUrl || "";
       document.getElementById("admin-set-bosta-worker").value = appState.settings.bostaWorkerUrl || "";
       document.getElementById("admin-set-facebook-feed-worker").value = appState.settings.facebookFeedWorkerUrl || "";
+      document.getElementById("admin-set-facebook-auto-drafts").checked = appState.settings.facebookAutoDraftEnabled !== false;
+      if (_facebookDraftSyncStatus) setFacebookAutoDraftStatus(_facebookDraftSyncStatus);
+      else setFacebookAutoDraftStatus(appState.settings.facebookAutoDraftEnabled === false
+        ? "استيراد مسودات فيسبوك متوقف من الإعدادات."
+        : "المزامنة هتشتغل تلقائيًا عند فتح الأدمن.");
       document.getElementById("admin-set-glass").value = getGlassOpacity();
       document.getElementById("admin-set-glass-value").textContent = getGlassOpacity() + "%";
-      document.getElementById("admin-prod-count").textContent = appState.products.length;
+      updateAdminProductCount();
       document.getElementById("admin-order-count").textContent = appState.orders.length;
 
       document.getElementById("admin-modal").classList.remove("hidden");
       focusModal(document.getElementById("admin-modal"));
       switchAdminTab(appState.adminTab);
+      syncFacebookDrafts({ source: "admin-open" }).catch(() => {});
       const _low = updateLowStockAlerts();
       if (_low.length) showToast(`تنبيه مخزون: ${_low.length} منتجات قربت تخلص — شوفي تبويب المنتجات`, "error");
     };
@@ -5362,7 +6071,12 @@
         }
       });
 
-      if (tab === "products") renderAdminProductsList();
+      if (tab === "products") {
+        renderAdminProductsList();
+        if (!document.getElementById("admin-modal")?.classList.contains("hidden")) {
+          syncFacebookDrafts({ source: "products-tab" }).catch(() => {});
+        }
+      }
       if (tab === "orders") renderAdminOrdersList();
       if (tab === "promos") renderAdminPromosList();
       if (tab === "reviews") renderAdminReviewsList();
@@ -5380,6 +6094,9 @@
       appState.settings.tiktokUrl = g("admin-set-tiktok");
       appState.settings.bostaWorkerUrl = g("admin-set-bosta-worker");
       appState.settings.facebookFeedWorkerUrl = g("admin-set-facebook-feed-worker");
+      const autoDraftToggle = document.getElementById("admin-set-facebook-auto-drafts");
+      if (autoDraftToggle) appState.settings.facebookAutoDraftEnabled = !!autoDraftToggle.checked;
+      appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
       const _glassEl = document.getElementById("admin-set-glass");
       appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
       appState.settings.notifyEmail = g("admin-set-notify-email") || "aymanelshorbagi@gmail.com";
@@ -5388,13 +6105,18 @@
       appState.settings.emailjsTemplateId = g("admin-set-emailjs-template");
     }
 
-    window.saveAdminSettings = function (event) {
+    window.saveAdminSettings = async function (event) {
       event.preventDefault();
       readSettingsFromForm();
       persistData();
-      syncSettingsToFirestore();
+      const saved = await syncSettingsToFirestore();
       syncSettingsToUI();
-      showToast("تم حفظ إعدادات المتجر والديبوزت بنجاح");
+      showToast(saved ? "تم حفظ إعدادات المتجر والديبوزت بنجاح" : "الإعدادات اتحفظت على الجهاز، وFirestore ما أكدش الحفظ", saved ? undefined : "error");
+      if (appState.settings.facebookAutoDraftEnabled !== false) {
+        syncFacebookDrafts({ source: "settings-save", force: true }).catch(() => {});
+      } else {
+        setFacebookAutoDraftStatus("استيراد مسودات فيسبوك متوقف من الإعدادات.");
+      }
     };
 
     window.handleAdminCatDefaultVariants = function (cat) {
@@ -5623,6 +6345,7 @@
       if (!_pickedImgs.length) _pickedImgs.push(fallbackSvg);
       const newProd = {
         id: "rz-" + Date.now(),
+        status: "published",
         name,
         category,
         fabric: fabric || "تصميم راقٍ من تشكيلة رزان",
@@ -5667,7 +6390,7 @@
       _addProdColors = [];
       renderColorPicker("add");
       handleAdminCatDefaultVariants("بيجامات");
-      document.getElementById("admin-prod-count").textContent = appState.products.length;
+      updateAdminProductCount();
       renderAdminProductsList();
       renderOffersShowcase();
       renderCategoryTabs();
@@ -5764,6 +6487,7 @@
         const fallback = createRoseGoldIllustrationUrl(it.category, it.name);
         return {
           id: `rz-${stamp}-${i}`,
+          status: "published",
           name: it.name,
           category: it.category,
           fabric: "تصميم راقٍ من تشكيلة رزان",
@@ -5801,7 +6525,7 @@
 
       ta.value = problems.map(x => x.line).join("\n");
       showProblems();
-      document.getElementById("admin-prod-count").textContent = appState.products.length;
+      updateAdminProductCount();
       renderAdminProductsList();
       renderOffersShowcase();
       renderCategoryTabs();
@@ -5818,30 +6542,51 @@
       const container = document.getElementById("admin-products-list");
       if (!container) return;
       updateLowStockAlerts();
+      updateAdminProductCount();
 
-      container.innerHTML = appState.products.map(p => {
+      const sortedProducts = [...appState.products].sort((a, b) => {
+        const draftOrder = Number(isDraftProduct(b)) - Number(isDraftProduct(a));
+        if (draftOrder) return draftOrder;
+        if (isDraftProduct(a) && isDraftProduct(b)) {
+          return (Number(b.importedAt) || Date.parse(b.facebookCreatedTime || 0) || 0) -
+            (Number(a.importedAt) || Date.parse(a.facebookCreatedTime || 0) || 0);
+        }
+        return 0;
+      });
+
+      container.innerHTML = sortedProducts.map(p => {
         const fallbackSvg = createRoseGoldIllustrationUrl(p.category, p.name);
         const safeImg = sanitizeImageUrl(primaryImage(p), fallbackSvg);
         const safeIdJs = escapeJsStr(p.id);
+        const draft = isDraftProduct(p);
+        const pending = _pendingProductIds.has(p.id);
+        const missing = draft ? facebookDraftPublishMissing(p) : [];
+        const facebookLink = safeFacebookPostUrl(p.facebookPermalink, true);
         return `
-          <div class="p-3 rounded-2xl border border-blush-border bg-blush/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-3 rounded-2xl border ${draft ? "border-amber-300 bg-amber-50/70" : "border-blush-border bg-blush/40"} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null; this.src='${fallbackSvg}';" class="w-12 h-14 rounded-xl object-cover shrink-0" />
               <div class="min-w-0">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-rosegold border border-blush-border">${escapeHtml(p.category)}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-rosegold border border-blush-border">${escapeHtml(p.category || "غير مصنف")}</span>
+                  ${draft ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">مسودة فيسبوك — ${Number(p.price) > 0 ? "لسه ما اتنشرتش" : "السعر فاضي"}</span>` : ""}
+                  ${pending ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">لسه ما اتحفظتش في Firestore</span>` : ""}
+                </div>
                 <h4 class="text-xs sm:text-sm font-extrabold text-plum truncate mt-0.5">${escapeHtml(p.name)}</h4>
+                ${draft ? `<p class="text-[11px] font-bold text-amber-800 mt-0.5">${missing.length ? "ناقص قبل النشر: " + escapeHtml(missing.join(" و")) : "جاهزة للنشر من زرار «نشر المنتج»"}${facebookLink ? ` · <a href="${escapeHtml(facebookLink)}" target="_blank" rel="noopener" class="text-rosegold underline">البوست الأصلي</a>` : ""}</p>` : ""}
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
               <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-blush-border">
                 <span class="text-[11px] text-plum-muted">السعر:</span>
-                <input type="number" value="${p.price}" min="1" onchange="updateAdminProduct('${safeIdJs}', 'price', this.value)" class="w-14 text-xs font-extrabold text-center text-plum focus:outline-none" />
+                <input type="number" value="${draft && !(Number(p.price) > 0) ? "" : p.price}" min="0" placeholder="فاضي" onchange="updateAdminProduct('${safeIdJs}', 'price', this.value)" class="w-16 text-xs font-extrabold text-center text-plum focus:outline-none" />
               </div>
               <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-blush-border">
                 <span class="text-[11px] text-plum-muted">المخزون:</span>
                 <input type="number" value="${p.stock}" min="0" onchange="updateAdminProduct('${safeIdJs}', 'stock', this.value)" class="w-12 text-xs font-extrabold text-center text-plum focus:outline-none" />
               </div>
+              ${draft ? `<button type="button" onclick="publishAdminProduct('${safeIdJs}')" class="px-3.5 py-2 rounded-full rose-gold-gradient text-white text-[11px] font-extrabold shadow-xs cursor-pointer">نشر المنتج</button>` : ""}
               <button type="button" onclick="openEditProductModal('${safeIdJs}')" class="p-2 rounded-xl bg-white border border-blush-border text-plum-muted hover:text-rosegold hover:border-rosegold transition-colors cursor-pointer" title="تعديل المنتج">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
               </button>
@@ -5856,41 +6601,112 @@
 
     window.updateAdminProduct = async function (id, field, val) {
       const prod = appState.products.find(p => p.id === id);
-      if (!prod) return;
-      const num = Math.max(0, Number(val) || 0);
-      if (field === "price" && num <= 0) {
-        showToast("السعر لازم يكون أكبر من صفر", "error");
-        renderAdminProductsList(); // رجّع القيمة القديمة في الخانة
+      if (!prod || !["price", "stock"].includes(field)) return;
+      const raw = String(val ?? "").trim();
+      const parsed = raw === "" ? 0 : parseArabicNumber(raw);
+      if (isNaN(parsed) || parsed < 0) {
+        showToast(field === "price" ? "اكتبي سعر صحيح أو سيبيه فاضي للمسودة" : "اكتبي مخزون صحيح", "error");
+        renderAdminProductsList();
         return;
       }
+      const num = field === "stock" ? Math.floor(parsed) : parsed;
+      if (field === "price" && num <= 0 && !isDraftProduct(prod)) {
+        showToast("سعر المنتج المنشور لازم يكون أكبر من صفر", "error");
+        renderAdminProductsList();
+        return;
+      }
+      const oldValue = prod[field];
       prod[field] = num;
+      if (isDraftProduct(prod)) prod.isOffer = false;
       persistData();
-      const saved = (_pendingProductIds.has(prod.id) && isFullProduct(prod))
-        ? await syncProductToFirestore(prod)
-        : await updateProductFieldsToFirestore(prod, { [field]: num });
+      let saved = false;
+      try {
+        await requireAdminForFacebookDrafts();
+        if (_pendingProductIds.has(prod.id) && isFullProduct(prod) && prod.source === "facebook") {
+          const fsCtx = await getFirestoreDb();
+          if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
+          const result = await createFacebookProductInFirestore(fsCtx, prod);
+          if (result.skippedTombstone) {
+            removeLocalFacebookProduct(prod);
+            showToast("المسودة اتحذفت من أدمن تاني، فما رجعناهاش للمتجر.", "error");
+            saved = true;
+          } else if (result.exists) {
+            mergeCloudFacebookProduct(prod, result.data, result.docId);
+            showToast("المنتج موجود في Firestore من أدمن تاني، فما كتبناش فوقه وعرضنا النسخة المحفوظة", "error");
+            saved = true;
+          } else {
+            _pendingProductIds.delete(prod.id);
+            savePendingProductIds();
+            saved = true;
+          }
+        } else if (_pendingProductIds.has(prod.id) && isFullProduct(prod)) {
+          saved = await syncProductToFirestore(prod);
+        } else {
+          saved = await updateProductFieldsToFirestore(prod, {
+            [field]: num,
+            ...(isDraftProduct(prod) ? { status: "draft", isOffer: false } : {})
+          });
+        }
+      } catch (e) {
+        console.warn("Admin product field save error:", e?.code || e?.message || e);
+        saved = false;
+      }
+      if (!saved) {
+        prod[field] = oldValue;
+        persistData();
+      }
+      renderAdminProductsList();
       renderOffersShowcase();
+      renderCategoryTabs();
       renderProductsGrid();
-      showToast(saved ? "تم تحديث بيانات المنتج" : "اتحدث على جهازك بس، وFirestore ما أكدش الحفظ", saved ? undefined : "error");
+      if (!saved) {
+        showToast("التعديل ما اتحفظش في Firestore، فرجعنا القيمة القديمة. جربي تاني.", "error");
+      } else if (isDraftProduct(prod)) {
+        const missing = facebookDraftPublishMissing(prod);
+        showToast(missing.length
+          ? `اتحفظت المسودة، ولسه ناقص: ${missing.join(" و")}`
+          : "المسودة بقت جاهزة — دوسي «نشر المنتج» عشان تظهر للعملاء");
+      } else {
+        showToast("تم تحديث بيانات المنتج");
+      }
     };
 
-    window.deleteAdminProduct = function (id) {
-      const _docId = appState.products.find(p => p.id === id)?._docId || id;
+    window.deleteAdminProduct = async function (id) {
+      const prod = appState.products.find(p => p.id === id);
+      if (!prod) return;
+      const _docId = prod._docId || id;
       const syncedIds = loadSyncedDefaultIds();
       syncedIds.add(id);
       saveSyncedDefaultIds(syncedIds);
+
+      // Tombstone first: deleting a Facebook draft/non-product must not let
+      // the next admin-open sync recreate it.
+      const tombstoneSaved = await rememberFacebookPostTombstone(prod);
       _pendingProductIds.delete(id);
       savePendingProductIds();
       appState.products = appState.products.filter(p => p.id !== id);
       appState.cart = appState.cart.filter(c => c.productId !== id);
       persistData();
-      deleteProductFromFirestore(_docId);
       updateCartBadge();
-      document.getElementById("admin-prod-count").textContent = appState.products.length;
+      updateAdminProductCount();
       renderAdminProductsList();
       renderOffersShowcase();
       renderCategoryTabs();
       renderProductsGrid();
-      showToast("تم حذف المنتج");
+
+      const deleted = await deleteProductFromFirestore(_docId);
+      if (!deleted) {
+        appState.products.unshift(prod);
+        persistData();
+        updateAdminProductCount();
+        renderAdminProductsList();
+        renderOffersShowcase();
+        renderCategoryTabs();
+        renderProductsGrid();
+        showToast("المنتج ما اتحذفش من Firestore، فرجعناه في القائمة. جربي الحذف تاني.", "error");
+        return;
+      }
+      showToast(tombstoneSaved ? "تم حذف المنتج" : "اتحذف المنتج، بس حفظ منع إعادة استيراد بوست فيسبوك ما اتأكدش", tombstoneSaved ? undefined : "error");
     };
 
     let _editingProductId = null;
@@ -5916,9 +6732,9 @@
       // Values are assigned as properties (not innerHTML), so quotes / < > in a
       // product name can never break the form or inject HTML.
       document.getElementById("edit-prod-name").value = prod.name || "";
-      document.getElementById("edit-prod-cat").value = prod.category || "بيجامات";
+      document.getElementById("edit-prod-cat").value = prod.category || (isDraftProduct(prod) ? "غير مصنف" : "بيجامات");
       document.getElementById("edit-prod-badge").value = prod.badge || "";
-      document.getElementById("edit-prod-price").value = prod.price ?? "";
+      document.getElementById("edit-prod-price").value = Number(prod.price) > 0 ? prod.price : "";
       document.getElementById("edit-prod-oldprice").value = prod.oldPrice ?? "";
       document.getElementById("edit-prod-stock").value = prod.stock ?? 0;
       document.getElementById("edit-prod-sizes").value = getProductSizes(prod).join(", ");
@@ -5957,10 +6773,17 @@
 
       const name = document.getElementById("edit-prod-name").value.trim();
       const category = document.getElementById("edit-prod-cat").value;
-      const price = Number(document.getElementById("edit-prod-price").value);
-      const stock = Number(document.getElementById("edit-prod-stock").value);
-      if (!name || !(price > 0) || isNaN(stock) || stock < 0) {
-        showToast("أدخلي اسماً وسعراً ومخزوناً صحيحاً", "error");
+      const priceRaw = document.getElementById("edit-prod-price").value.trim();
+      const price = priceRaw === "" ? 0 : parseArabicNumber(priceRaw);
+      const stockRaw = document.getElementById("edit-prod-stock").value.trim();
+      const stock = stockRaw === "" ? 0 : parseArabicNumber(stockRaw);
+      const draft = isDraftProduct(prod);
+      if (!name || isNaN(price) || price < 0 || isNaN(stock) || stock < 0) {
+        showToast("أدخلي اسماً صحيحاً، والسعر والمخزون أرقام صحيحة أو فاضيين للمسودة", "error");
+        return;
+      }
+      if (!draft && (!(price > 0) || !FACEBOOK_DRAFT_CATEGORIES.includes(category))) {
+        showToast("المنتج المنشور لازم له سعر أكبر من صفر وقسم حقيقي", "error");
         return;
       }
       const sizes = document.getElementById("edit-prod-sizes").value.split(",").map(v => v.trim()).filter(Boolean);
@@ -5975,9 +6798,10 @@
       prod.category = category;
       prod.price = price;
       prod.stock = Math.max(0, Math.floor(stock));
-      prod.oldPrice = oldPrice > price ? oldPrice : null;
-      prod.badge = badge || prod.badge || null;
-      prod.isOffer = category === "العروض";
+      prod.oldPrice = price > 0 && oldPrice > price ? oldPrice : null;
+      prod.badge = badge || (draft ? null : prod.badge || null);
+      prod.status = draft ? "draft" : (prod.status || "published");
+      prod.isOffer = !draft && category === "العروض";
       prod.sizes = sizes.length ? sizes : ["مقاس موحد"];
       prod.sizeNote = sizeNote;
       prod.colors = colors;
@@ -5998,10 +6822,8 @@
         prod.images = _newImgs;
         prod.image = _newImgs[0];
       }
-      if (desc) {
-        prod.description = desc;
-        prod.fabric = desc;
-      }
+      prod.description = desc;
+      prod.fabric = desc;
 
       const _fastImageReady = await prepareProductFastFields(prod);
 
@@ -6011,7 +6833,33 @@
       });
 
       persistData();
-      syncProductToFirestore(prod);
+      let savedToCloud = false;
+      try {
+        await requireAdminForFacebookDrafts();
+        if (_pendingProductIds.has(prod.id) && prod.source === "facebook") {
+          const fsCtx = await getFirestoreDb();
+          if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
+          const result = await createFacebookProductInFirestore(fsCtx, prod);
+          if (result.skippedTombstone) {
+            removeLocalFacebookProduct(prod);
+            showToast("المسودة اتحذفت من أدمن تاني، فما رجعناهاش للمتجر.", "error");
+            savedToCloud = true;
+          } else if (result.exists) {
+            mergeCloudFacebookProduct(prod, result.data, result.docId);
+            showToast("المنتج موجود في Firestore من أدمن تاني، فما كتبناش فوقه وعرضنا النسخة المحفوظة", "error");
+            savedToCloud = true;
+          } else {
+            _pendingProductIds.delete(prod.id);
+            savePendingProductIds();
+            savedToCloud = true;
+          }
+        } else {
+          savedToCloud = await saveProductWithTimeout(prod) === true;
+        }
+      } catch (e) {
+        console.warn("Edit product save error:", e?.code || e?.message || e);
+        savedToCloud = false;
+      }
       updateCartBadge();
       renderCartDrawer();
       renderAdminProductsList();
@@ -6020,7 +6868,16 @@
       renderProductsGrid();
       resetProductImagePicker("edit");
       closeEditProductModal();
-      showToast(_fastImageReady ? `تم تعديل "${name}" بنجاح` : `تم تعديل "${name}"، بس الصورة المصغرة ما اتعملتش`, _fastImageReady ? undefined : "error");
+      if (!savedToCloud) {
+        showToast("التعديل ظاهر على جهازك بس، وFirestore ما أكدش الحفظ — افتحي المنتج واحفظيه تاني", "error");
+      } else if (draft) {
+        const missing = facebookDraftPublishMissing(prod);
+        showToast(missing.length
+          ? `اتحفظت المسودة، ولسه ناقص: ${missing.join(" و")}`
+          : "المسودة بقت جاهزة — دوسي «نشر المنتج» في قائمة المنتجات عشان تظهر للعملاء");
+      } else {
+        showToast(_fastImageReady ? `تم تعديل "${name}" بنجاح` : `تم تعديل "${name}"، بس الصورة المصغرة ما اتعملتش`, _fastImageReady ? undefined : "error");
+      }
     };
 
     window.deleteAdminOrder = function (id) {
