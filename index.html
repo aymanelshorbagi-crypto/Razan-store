@@ -203,9 +203,12 @@
     html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: rgba(52,180,120,.45) !important; }
     html.dark .border-rose-200 { border-color: rgba(220,110,140,.45) !important; }
     html.dark .text-amber-800, html.dark .text-amber-700 { color: #f2c879 !important; }
-    html.dark .text-emerald-800 { color: #8fe3bb !important; }
-    html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color: #f3a8bc !important; }
-    /* v53: dark overrides for status-chip classes that had none */
+    html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #8fe3bb !important; }
+    html.dark .text-rose-800, html.dark .text-rose-700 { color: #f3a8bc !important; }
+    html.dark .text-red-600 { color: #f3a8bc !important; }
+    html.dark .text-rosegold-hover, html.dark .hover\:text-rosegold-hover:hover { color: #E3B7BC !important; }
+    html.dark .text-rose-600 { color: #f3a8bc !important; }
+    /* v54: audit3 fixes; v53 dark overrides for status-chip classes that had none */
     html.dark .bg-amber-100 { background-color: rgba(120,72,20,.42) !important; }
     html.dark .bg-emerald-100 { background-color: rgba(20,90,60,.42) !important; }
     html.dark .bg-sky-50 { background-color: rgba(20,70,110,.30) !important; }
@@ -921,7 +924,7 @@
         <p class="text-xs text-plum-muted mb-4">اكتبي رقم الطلب ورقم الموبايل اللي طلبتي بيه عشان تشوفي حالة الطلب لحظياً من أي جهاز.</p>
         <div class="space-y-3">
           <input type="text" id="track-order-ref" dir="ltr" placeholder="#RZ-123456" class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
-          <input type="tel" id="track-order-phone" dir="ltr" maxlength="11" placeholder="01012345678" class="w-full text-right rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <input type="tel" id="track-order-phone" dir="ltr" maxlength="16" placeholder="01012345678" class="w-full text-right rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
           <button type="button" onclick="trackOrder()" class="w-full py-3 rounded-full rose-gold-gradient text-white font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer">عرض حالة الطلب</button>
           <div id="track-order-result"></div>
         </div>
@@ -1374,7 +1377,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v53</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v54</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1595,6 +1598,7 @@
             <div>
               <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
               <input type="number" step="any" id="add-prod-oldprice" min="0" placeholder="مثال: 720 — اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+              <label class="flex items-center gap-2 text-xs font-bold text-plum cursor-pointer"><input type="checkbox" id="add-prod-isoffer" class="accent-rosegold" /> عرض خاص — يظهر في قسم العروض</label>
               <p class="text-[10px] text-plum-muted mt-1">لو كتبت سعر أعلى من سعر البيع، هيظهر السعر القديم مشطوب وشارة خصم % على المنتج.</p>
             </div>
             <div>
@@ -1761,6 +1765,7 @@
         <div>
           <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
           <input type="number" step="any" id="edit-prod-oldprice" min="0" placeholder="اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <label class="flex items-center gap-2 text-xs font-bold text-plum cursor-pointer"><input type="checkbox" id="edit-prod-isoffer" class="accent-rosegold" /> عرض خاص — يظهر في قسم العروض (قسم العروض = عرض تلقائياً)</label>
         </div>
         <div>
           <label class="block text-xs font-bold text-plum mb-1">المخزون *</label>
@@ -1917,6 +1922,8 @@
         // would stick and be re-stored. Restore it from images[0].
         if (!incoming.image && Array.isArray(incoming.images) && incoming.images.length) {
           mergedFull.image = incoming.images[0];
+        } else if (Array.isArray(incoming.images) && !incoming.images.length && !incoming.image) {
+          mergedFull.image = null; // v54: explicit clear on another device wins
         }
         return mergedFull;
       }
@@ -2383,7 +2390,7 @@
       return String(val ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
     }
     function parseArabicNumber(val) {
-      const s = String(val ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
+      const s = normalizeArabicDigits(val).replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
       const n = Number(s);
       return isNaN(n) ? NaN : n;
     }
@@ -2398,6 +2405,14 @@
       return d;
     }
 
+    function hasRealDiscount(p) { return Number(p && p.oldPrice) > Number(p && p.price) && Number(p && p.price) > 0; }
+    function stockLabel(n) {
+      n = Number(n) || 0;
+      if (n === 1) return "قطعة واحدة";
+      if (n === 2) return "قطعتين";
+      if (n >= 3 && n <= 10) return n + " قطع";
+      return n + " قطعة";
+    }
     function loadPersistedData() {
       try {
         const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
@@ -2868,7 +2883,7 @@
       if (!container) return;
 
       const showcaseItems = appState.products
-        .filter(p => isVisibleCatalogProduct(p) && (p.isBestSeller || p.isOffer || p.oldPrice))
+        .filter(p => isVisibleCatalogProduct(p) && (p.isBestSeller || p.isOffer || hasRealDiscount(p)))
         .sort((a, b) => ((b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0)) || (productSortTime(b) - productSortTime(a)))
         .slice(0, 3);
       if (section) {
@@ -2909,7 +2924,7 @@
 
                 <div class="flex items-baseline gap-1.5 mt-1.5">
                   <span class="text-sm sm:text-base font-extrabold text-rosegold">${item.price} ج.م</span>
-                  ${item.oldPrice ? `<span class="text-[11px] text-plum-muted line-through">${item.oldPrice} ج.م</span>` : ""}
+                  ${hasRealDiscount(item) ? `<span class="text-[11px] text-plum-muted line-through">${item.oldPrice} ج.م</span>` : ""}
                 </div>
               </div>
             </div>
@@ -2960,7 +2975,7 @@
 
       const _visibleForTabs = appState.products.filter(isVisibleCatalogProduct);
       const _tabsToShow = FILTER_TABS.filter(tab => tab === "الكل" || tab === appState.selectedCategory ||
-        (tab === "العروض" ? _visibleForTabs.some(p => p.isOffer || p.oldPrice)
+        (tab === "العروض" ? _visibleForTabs.some(p => p.isOffer || hasRealDiscount(p))
                           : _visibleForTabs.some(p => p.category === tab)));
       container.innerHTML = _tabsToShow.map(tab => {
         const isActive = appState.selectedCategory === tab;
@@ -2968,7 +2983,7 @@
       const count = tab === "الكل"
           ? visibleProducts.length
           : tab === "العروض"
-          ? visibleProducts.filter(p => p.isOffer || p.oldPrice).length
+          ? visibleProducts.filter(p => p.isOffer || hasRealDiscount(p)).length
           : visibleProducts.filter(p => p.category === tab).length;
 
         return `
@@ -3059,7 +3074,7 @@
       const fields = [product.name, product.category, product.fabric, product.description, product.badge,
         (Array.isArray(product.colors) ? product.colors.join(" ") : ""),
         (Array.isArray(product.sizes) ? product.sizes.join(" ") : ""),
-        (product.isOffer || product.oldPrice) ? "عروض العروض خصم تخفيض" : ""]
+        (product.isOffer || hasRealDiscount(product)) ? "عروض العروض خصم تخفيض" : ""]
         .map(v => (typeof v === "string" ? v : ""));
       const lowered = query.toLowerCase();
       if (fields.some(v => v.toLowerCase().includes(lowered))) return true;
@@ -3073,7 +3088,7 @@
       let list = appState.products.filter(isVisibleCatalogProduct);
 
       if (appState.selectedCategory === "العروض") {
-        list = list.filter(p => p.isOffer || p.oldPrice);
+        list = list.filter(p => p.isOffer || hasRealDiscount(p));
       } else if (appState.selectedCategory !== "الكل") {
         list = list.filter(p => p.category === appState.selectedCategory);
       }
@@ -3083,7 +3098,7 @@
       }
 
       if (appState.sortBy === "featured") {
-        const rank = p => (p.isBestSeller ? 2 : 0) + ((p.isOffer || p.oldPrice) ? 1 : 0);
+        const rank = p => (p.isBestSeller ? 2 : 0) + ((p.isOffer || hasRealDiscount(p)) ? 1 : 0);
         list.sort((a, b) => (rank(b) - rank(a)) || (productSortTime(b) - productSortTime(a)));
       } else if (appState.sortBy === "price-asc") {
         list.sort((a, b) => a.price - b.price);
@@ -3199,7 +3214,7 @@
         if (isOut) {
           stockWarningHtml = `<span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-plum/85 text-white">نفدت الكمية</span>`;
         } else if (isLow) {
-          stockWarningHtml = `<span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/95 text-rosegold border border-rosegold/40 shadow-sm">متبقي ${product.stock} ${product.stock === 1 ? "قطعة واحدة" : product.stock === 2 ? "قطعتين" : "قطع"}</span>`;
+          stockWarningHtml = `<span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/95 text-rosegold border border-rosegold/40 shadow-sm">متبقي ${stockLabel(product.stock)}</span>`;
         }
 
         const variantPills = getProductSizes(product).map(v => {
@@ -3253,7 +3268,7 @@
             <div class="p-3 sm:p-4 pt-2 space-y-2.5">
               <div class="flex items-baseline gap-1.5">
                 <span class="text-base sm:text-lg font-extrabold text-plum">${product.price} ج.م</span>
-                ${product.oldPrice ? `<span class="text-[11px] text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
+                ${hasRealDiscount(product) ? `<span class="text-[11px] text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
               </div>
 
               <button
@@ -3517,7 +3532,7 @@
           </div>
           ${_qvImgs.length > 1 ? `<div class="flex gap-2 p-2 overflow-x-auto no-scrollbar">${_qvImgs.map((im, i) => `
             <button type="button" onclick="switchQuickViewImage(${i})" data-idx="${i}" style="border:2px solid ${i === _quickViewImgIdx ? "#B76E79" : "transparent"}" class="qv-thumb shrink-0 rounded-lg overflow-hidden cursor-pointer">
-              <img src="${escapeHtml(sanitizeImageUrl(im, fallbackSvg))}" alt="صورة ${i + 1}" class="w-14 h-16 object-cover" />
+              <img src="${escapeHtml(sanitizeImageUrl(im, fallbackSvg))}" alt="صورة ${i + 1}" onerror="this.onerror=null; this.src='${fallbackSvg}';" class="w-14 h-16 object-cover" />
             </button>`).join("")}</div>` : ""}
         </div>
 
@@ -3527,7 +3542,7 @@
             <h3 class="text-lg sm:text-xl font-extrabold text-plum leading-snug">${escapeHtml(product.name)}</h3>
             <div class="flex items-baseline gap-2">
               <span class="qv-price text-xl font-extrabold">${product.price} ج.م</span>
-              ${product.oldPrice ? `<span class="text-xs text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
+              ${hasRealDiscount(product) ? `<span class="text-xs text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
             </div>
             <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">${escapeHtml(product.description || product.fabric)}</p>
 
@@ -3710,7 +3725,7 @@
         .reduce((sum, item) => sum + item.qty, 0);
 
       if (totalQtyInCart >= product.stock) {
-        showToast(`الحد الأقصى المتاح بالمخزون هو ${product.stock} قطع`, "error");
+        showToast(`الحد الأقصى المتاح بالمخزون هو ${stockLabel(product.stock)}`, "error");
         return false;
       }
 
@@ -3757,7 +3772,7 @@
           .filter(c => c.productId === item.productId)
           .reduce((sum, c) => sum + c.qty, 0);
         if (totalForProd >= maxStock) {
-          showToast(`المتاح بالمخزون ${maxStock} قطع فقط`, "error");
+          showToast(`المتاح بالمخزون ${stockLabel(maxStock)} فقط`, "error");
           return;
         }
         item.qty += 1;
@@ -3781,6 +3796,7 @@
     };
 
     window.clearFullCart = function () {
+      if (appState.cart.length > 1 && !window.confirm("تفريغ السلة كلها؟")) return;
       appState.cart = [];
       persistCart();
       updateCartBadge();
@@ -3797,7 +3813,9 @@
     const FREE_SHIPPING_THRESHOLD = 1200;
 
     function getDepositPercent() {
-      const v = Number(appState.settings.depositPercent);
+      const raw = appState.settings.depositPercent;
+      if (raw == null || typeof raw === "boolean" || (typeof raw === "string" && !raw.trim())) return 25;
+      const v = Number(normalizeArabicDigits(raw));
       if (!isNaN(v)) return Math.min(50, Math.max(0, v));
       return 25;
     }
@@ -3905,7 +3923,7 @@
       }
       if (calcPromoDiscount(promo, subtotal) <= 0) { setMsg("الكود غير صالح لهذا الطلب", false); return; }
       appState.appliedPromoCode = promo.code;
-      persistData();
+      persistCart();
       updateCartFinancials();
       renderPromoState();
       setMsg(`تم تطبيق الكود ${promo.code} 🎉`, true);
@@ -3913,7 +3931,7 @@
 
     window.removePromoCode = function () {
       appState.appliedPromoCode = "";
-      persistData();
+      persistCart();
       updateCartFinancials();
       renderPromoState();
       const msgEl = document.getElementById("promo-code-msg");
@@ -3977,15 +3995,16 @@
     };
 
     window.deleteAdminPromo = async function (id) {
+      const _promo = (appState.promos||[]).find(x=>x.id===id); if (!window.confirm(`حذف كود الخصم ${_promo?.code||""} نهائيًا؟`)) return;
       const removed = appState.promos.find(p => p.id === id);
       appState.promos = appState.promos.filter(p => p.id !== id);
       if (appState.appliedPromoCode && !findPromo(appState.appliedPromoCode)) appState.appliedPromoCode = "";
-      persistPromos();
-      persistData();
+      persistCart();
+      persistCart();
       const _delSaved = await deletePromoFromFirestore({ id });
       if (!_delSaved && removed) {
         appState.promos.unshift(removed);
-        persistPromos(); renderAdminPromosList(); updateCartFinancials();
+        persistCart(); renderAdminPromosList(); updateCartFinancials();
         showToast("تعذر حذف كود الخصم من Firestore — لسه موجود، جربي تاني", "error");
         return;
       }
@@ -3998,12 +4017,12 @@
       const promo = appState.promos.find(p => p.id === id);
       if (!promo) return;
       promo.active = !promo.active;
-      persistPromos();
+      persistCart();
       renderAdminPromosList();
       const _togSaved = await syncPromoToFirestore(promo);
       if (!_togSaved) {
         promo.active = !promo.active;
-        persistPromos(); renderAdminPromosList();
+        persistCart(); renderAdminPromosList();
         showToast("تعذر حفظ حالة كود الخصم في Firestore — جربي تاني", "error");
       }
       updateCartFinancials();
@@ -4520,6 +4539,8 @@
     async function rememberFacebookImportedPostIds(postIds) {
       const ids = (Array.isArray(postIds) ? postIds : [postIds]).filter(Boolean);
       if (!ids.length) return true;
+      const _known = new Set(mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds));
+      if (ids.every(id => _known.has(String(id)))) return true; // v54: no settings write when nothing new
       appState.settings = normalizeFacebookAutoDraftSettings({
         ...appState.settings,
         facebookImportedPostIds: mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds, ids)
@@ -4642,13 +4663,13 @@
               skippedOld++;
               continue;
             }
+            if (knownIds.has(String(post.id))) {
+              skippedKnown++;
+              continue;
+            }
             if (isFacebookVideoPost(post)) {
               skippedKnown++;
               rememberIds.push(String(post.id));
-              continue;
-            }
-            if (knownIds.has(String(post.id))) {
-              skippedKnown++;
               continue;
             }
             const draftId = facebookDraftProductId(post.id);
@@ -4729,11 +4750,23 @@
     window.syncFacebookDraftsNow = async function () {
       const toggle = document.getElementById("admin-set-facebook-auto-drafts");
       const workerInput = document.getElementById("admin-set-facebook-feed-worker");
+      const _prevEnabled = appState.settings.facebookAutoDraftEnabled;
+      const _prevUrl = appState.settings.facebookFeedWorkerUrl;
+      const _typedUrl = workerInput ? workerInput.value.trim().replace(/\/+$/, "") : "";
+      if (_typedUrl && !/^https:\/\/[^\s]+$/.test(_typedUrl)) {
+        showToast("رابط Worker فيسبوك لازم يبدأ بـ https:// — ما اتغيرش حاجة", "error");
+        return { ok: false, error: "invalid_worker_url" };
+      }
       if (toggle) appState.settings.facebookAutoDraftEnabled = !!toggle.checked;
-      if (workerInput && workerInput.value.trim()) appState.settings.facebookFeedWorkerUrl = workerInput.value.trim();
+      if (_typedUrl) appState.settings.facebookFeedWorkerUrl = _typedUrl;
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+      const _res = await syncFacebookDrafts({ manual: true, force: true });
+      if (!_res || !_res.ok) {
+        appState.settings.facebookAutoDraftEnabled = _prevEnabled;
+        appState.settings.facebookFeedWorkerUrl = _prevUrl;
+      }
       persistData();
-      return syncFacebookDrafts({ manual: true, force: true });
+      return _res;
     };
 
     window.publishAdminProduct = async function (id) {
@@ -4855,6 +4888,7 @@
     };
 
     window.deleteAdminReview = async function (id) {
+      if (!window.confirm("حذف التقييم ده نهائيًا؟")) return;
       const removedReview = appState.reviews.find(r => r.id === id);
       appState.reviews = appState.reviews.filter(r => r.id !== id);
       persistReviews();
@@ -4917,11 +4951,11 @@
       // below its minimum) is cleared instead of silently giving 0 discount.
       if (appState.appliedPromoCode && t.subtotal <= 0) {
         appState.appliedPromoCode = "";
-        persistData();
+        persistCart();
         t = calculateCartTotals(gov);
       } else if (_promosLoaded && appState.appliedPromoCode && (!t.promoCode || (t.discount <= 0 && t.subtotal > 0))) {
         appState.appliedPromoCode = "";
-        persistData();
+        persistCart();
         showToast("كود الخصم لم يعد صالحاً لهذا الطلب", "error");
         t = calculateCartTotals(gov);
       }
@@ -5042,14 +5076,8 @@
     // 10. WHATSAPP CHECKOUT, ORDER SAVE & DEPOSIT REMINDER MODAL
     // =========================================================================
     function formatEgyptianWhatsAppNumber(rawNumber) {
-      let digits = (rawNumber || "01008485337").replace(/\D/g, "");
-      if (digits.startsWith("01")) {
-        return "2" + digits;
-      }
-      if (digits.startsWith("20")) {
-        return digits;
-      }
-      return "201008485337";
+      const d = normalizePhoneEG(rawNumber || "01008485337");
+      return /^01[0125][0-9]{8}$/.test(d) ? "2" + d : "201008485337";
     }
 
     // Double-submit guard for the checkout (see handleWhatsAppCheckout).
@@ -5101,7 +5129,7 @@
       const raw = String(appState.settings.imageWorkerUrl || "").trim().replace(/\/+$/, "");
       return /^https:\/\/[^\s]+$/.test(raw) ? raw : DEFAULT_IMAGE_WORKER_URL;
     }
-    let _imageWorkerDisabled = false;
+    let _imageWorkerDisabledUntil = 0;
     // v47 diagnostics: last upload failure as "status code" (e.g.
     // "403 not_admin", "401 token_expired", "500 kv_not_bound",
     // "network") so the migration summary and the test button can show
@@ -5120,7 +5148,7 @@
         const res = await fetch(raw + "/health", { method: "GET" });
         const data = await res.json().catch(() => null);
         if (res.ok && data && data.ok) {
-          _imageWorkerDisabled = false;
+          _imageWorkerDisabledUntil = 0;
           // v47: health alone does not prove uploads work (auth/KV can
           // still fail), so probe a real authenticated PUT + DELETE of a
           // 1x1 PNG and report the exact stage that fails.
@@ -5199,7 +5227,7 @@
     // same photo always maps to the same URL and a changed photo gets a
     // new one — the Worker's immutable cache can never serve stale bytes.
     async function uploadImageDataUrlToWorker(dataUrl, keyPrefix, force) {
-      if (_imageWorkerDisabled && !force) return "";
+      if (!force && Date.now() < _imageWorkerDisabledUntil) return "";
       if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return "";
       if (dataUrl.startsWith("data:image/svg")) return ""; // placeholder art stays inline
       try {
@@ -5242,7 +5270,7 @@
         // One failure (Worker not deployed yet, KV not bound, offline)
         // switches uploads off for the session so picking 8 photos does
         // not retry 8 times; the migration button forces a fresh try.
-        if (!force) _imageWorkerDisabled = true;
+        if (!force) _imageWorkerDisabledUntil = Date.now() + 60000;
         console.warn("Image Worker upload unavailable — keeping base64:", e?.message || e);
         return "";
       }
@@ -5281,15 +5309,21 @@
       const notes = document.getElementById("checkout-notes").value.trim();
       const depositMethod = document.querySelector('input[name="deposit-method"]:checked')?.value || "فودافون كاش";
 
-      reconcileCartWithProducts(appState.products.length > 0);
+      if (!_productsCloudReady && !_productsCacheReady) {
+        showToast("المنتجات لسه بتحمّل — استني ثواني وكمّلي الطلب، السلة زي ما هي", "error");
+        return;
+      }
+      reconcileCartWithProducts(_productsCloudReady);
       const invalidCartItems = appState.cart.filter(item => {
+        if (!(Number(item.price) > 0)) return true;
+        if (!_productsCloudReady) return false; // cache-only: Worker validates purchasability
         const prod = appState.products.find(p => p.id === item.productId);
-        return !(Number(item.price) > 0) || !prod || !isPurchasableProduct(prod);
+        return !prod || !isPurchasableProduct(prod);
       });
       if (invalidCartItems.length) {
         const invalidIds = new Set(invalidCartItems.map(item => item.productId));
         appState.cart = appState.cart.filter(item => !invalidIds.has(item.productId));
-        persistData();
+        persistCart();
         updateCartBadge();
         renderCartDrawer();
         showToast("فيه منتج في السلة بقى غير متاح للطلب، فشيلناه. راجعي السلة وكمّلي الطلب.", "error");
@@ -5347,7 +5381,7 @@
         const _t = calculateCartTotals(gov);
         if (!_t.promoCode || (_t.discount <= 0 && _t.subtotal > 0)) {
           appState.appliedPromoCode = "";
-          persistData();
+          persistCart();
           showToast("كود الخصم لم يعد صالحاً لهذا الطلب", "error");
         }
       }
@@ -5393,7 +5427,20 @@
         grandTotal = _workerRes.grandTotal;
         depositRequired = _workerRes.depositRequired;
         remainingOnDelivery = _workerRes.remainingOnDelivery;
-        if (Number.isFinite(Number(_workerRes.depositPercent))) _depositPctShown = Number(_workerRes.depositPercent);
+        const _rawPct = _workerRes.depositPercent;
+        if (_rawPct != null && typeof _rawPct !== "boolean" && !(typeof _rawPct === "string" && !_rawPct.trim()) && Number.isFinite(Number(_rawPct))) {
+          _depositPctShown = Math.min(50, Math.max(0, Number(_rawPct)));
+        }
+        if (Array.isArray(_workerRes.items) && _workerRes.items.length === appState.cart.length) {
+          appState.cart = appState.cart.map((c, _idx) => {
+            const w = _workerRes.items[_idx];
+            return (w && String(w.productId) === String(c.productId))
+              ? { ...c, name: w.name || c.name, price: Number(w.price) > 0 ? Number(w.price) : c.price }
+              : c;
+          });
+        } else if (Math.abs(appState.cart.reduce((a,c)=>a+(Number(c.price)||0)*(Number(c.qty)||0),0) - subtotal) > 0.01) {
+          showToast("ملحوظة: أسعار بعض المنتجات اتحدثت، والإجمالي النهائي هو اللي في الطلب", "error");
+        }
       }
       const nowStr = new Date().toLocaleString("ar-EG", {
         year: "numeric",
@@ -5428,6 +5475,7 @@
         grandTotal,
         depositRequired,
         remainingOnDelivery,
+        depositPercent: _depositPctShown,
         createdAt: nowStr
       };
 
@@ -5464,9 +5512,7 @@
         orderRecord._pendingSync = true;
         showToast("تعذّر حفظ الطلب في المتجر — من فضلك ابعتي رسالة الواتساب اللي هتظهر دلوقتي، والطلب هيوصلنا منها وهنأكده معاكي", "error");
       }
-      sendOrderEmail(orderRecord).then(sent => {
-        if (sent) showToast("تم إرسال إشعار بالطلب على إيميلك");
-      });
+      sendOrderEmail(orderRecord); // v54: email goes to admin, no customer toast
       // Aggregate quantities per product (the same product can sit in
       // several cart lines with different sizes/colors) and decrement each
       // product once, atomically, via increment(-qty).
@@ -5555,7 +5601,7 @@
       const _noDeposit = !(Number(order.depositRequired) > 0);
       document.getElementById("modal-deposit-reminder").innerHTML = _noDeposit
         ? `طلبك من غير ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong>. ابعتي الطلب عبر زر واتساب بالأسفل للتأكيد.`
-        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${order.depositRequired} ج.م (${getDepositPercent()}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
+        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${order.depositRequired} ج.م (${(order.depositPercent != null && order.depositPercent !== "" && Number.isFinite(Number(order.depositPercent))) ? Number(order.depositPercent) : getDepositPercent()}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
       const _chip = document.getElementById("modal-order-status-chip");
       if (_chip) _chip.textContent = _noDeposit ? "قيد المراجعة — الدفع عند الاستلام" : "قيد المراجعة — بانتظار الديبوزت";
       const _note = document.getElementById("modal-order-status-note");
@@ -5636,11 +5682,11 @@
     }
 
     function buildInvoiceDocument(order) {
-      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة ${escapeHtml(order.id)} — رزان</title></head><body>${buildInvoiceBody(order)}</body></html>`;
+      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="UTF-8"><title>فاتورة ${escapeHtml(order.id)} — رزان</title></head><body>${buildInvoiceBody(order)}</body></html>`;
     }
 
     function findOrderForInvoice(orderId) {
-      return appState.orders.find(o => o.id === orderId) || _lastOrderForInvoice || null;
+      return appState.orders.find(o => o.id === orderId) || ((_lastOrderForInvoice && _lastOrderForInvoice.id === orderId) ? _lastOrderForInvoice : null);
     }
 
     window.printOrderInvoice = function (orderId) {
@@ -5716,7 +5762,7 @@
             ${low.map(p => `
               <div class="flex items-center justify-between gap-2 text-xs">
                 <span class="font-bold text-plum truncate">${escapeHtml(p.name)}</span>
-                <span class="shrink-0 font-extrabold ${(p.stock || 0) <= 0 ? "text-rose-600" : "text-amber-700"}">${(p.stock || 0) <= 0 ? "نفدت الكمية" : "متبقي " + p.stock + " قطع"}</span>
+                <span class="shrink-0 font-extrabold ${(p.stock || 0) <= 0 ? "text-rose-600" : "text-amber-700"}">${(p.stock || 0) <= 0 ? "نفدت الكمية" : "متبقي " + stockLabel(p.stock)}</span>
                 <button type="button" onclick="openEditProductModal('${escapeJsStr(p.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 font-bold hover:border-amber-500 cursor-pointer">تعديل المخزون</button>
               </div>`).join("")}
           </div>`;
@@ -5768,8 +5814,8 @@
       return _emailJsPromise;
     }
 
-    async function sendOrderEmail(order) {
-      const s = appState.settings;
+    async function sendOrderEmail(order, cfgOverride) {
+      const s = cfgOverride || appState.settings;
       if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId) return false;
       if (!(await ensureEmailJs())) { console.warn("EmailJS library not loaded"); return false; }
       const itemsText = (order.items || []).map(i => escapeHtml(`${i.name} (${i.variant}) × ${i.qty} = ${i.price * i.qty} ج.م`)).join("<br>");
@@ -5801,11 +5847,13 @@
     }
 
     window.sendTestOrderEmail = function () {
-      readSettingsFromForm();
-      persistData();
-      syncSettingsToFirestore();
-      syncSettingsToUI();
-      const s = appState.settings;
+      // v54: test only — never save settings as a side effect.
+      const _g = id => (document.getElementById(id)?.value || "").trim();
+      const s = {
+        emailjsPublicKey: _g("admin-set-emailjs-key") || appState.settings.emailjsPublicKey,
+        emailjsServiceId: _g("admin-set-emailjs-service") || appState.settings.emailjsServiceId,
+        emailjsTemplateId: _g("admin-set-emailjs-template") || appState.settings.emailjsTemplateId
+      };
       if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId) {
         showToast("كمّلي بيانات EmailJS الأول (Public Key و Service ID و Template ID)", "error");
         return;
@@ -5819,7 +5867,7 @@
         remainingOnDelivery: 150 - Math.round(150 * getDepositPercent() / 100), depositMethod: "فودافون كاش", createdAt: new Date().toLocaleString("ar-EG")
       };
       showToast("جاري إرسال الإيميل التجريبي...");
-      sendOrderEmail(testOrder).then(sent => {
+      sendOrderEmail(testOrder, s).then(sent => {
         showToast(sent ? "تم إرسال الإيميل التجريبي — افتحي إيميلك وتأكدي" : "فشل إرسال الإيميل — راجعي بيانات EmailJS", sent ? undefined : "error");
       });
     };
@@ -6417,7 +6465,7 @@
       "badge", "isBestSeller", "isOffer", "colors", "sizes", "sizeNote",
       "variants", "description", "thumbnail", "imageCount",
       "status", "source", "facebookPostId", "facebookPermalink",
-      "facebookCreatedTime", "importedAt", "publishedAt"
+      "facebookCreatedTime", "importedAt", "publishedAt", "createdAtTs", "createdAt"
     ];
 
     function applyCloudProducts(cloudProducts, complete) {
@@ -6729,7 +6777,10 @@
           const missingThumbs = appState.products.filter(p =>
             p._fullLoaded === false && p.imageCount !== 0 && (!p.thumbnail || p.imageCount == null)
           );
-          missingThumbs.forEach(p => ensureFullProduct(p.id).catch(() => {}));
+          Promise.allSettled(missingThumbs.map(p => ensureFullProduct(p.id))).then(() => {
+          sortProductsNewestFirst(appState.products);
+          renderOffersShowcase(); renderCategoryTabs(); renderProductsGrid();
+        });
           return products;
         } catch (e) {
           // REST itself is not retried for quota/permission. One SDK chunk
@@ -6766,7 +6817,10 @@
         if (!full.id) throw Object.assign(new Error("product-empty"), { code: "not-found" });
         const idx = appState.products.findIndex(p => p.id === productId);
         if (idx < 0) return full;
-        const merged = mergeProductRecord(appState.products[idx], full);
+        const _existingRec = appState.products[idx];
+      const merged = _pendingProductIds.has(productId)
+        ? { ..._existingRec, image: full.image, images: full.images, thumbnail: full.thumbnail ?? _existingRec.thumbnail, imageCount: full.imageCount, _fullLoaded: true }
+        : mergeProductRecord(_existingRec, full);
         appState.products[idx] = merged;
         prepareProductsForRender();
         saveProductsCache();
@@ -6880,7 +6934,7 @@
       if (!window.confirm("هنرحّل صور المنتجات الحالية لروابط على Worker الصور، وحقول الصور في قاعدة البيانات هتتكتب من جديد بالروابط. نزّلتي نسخة احتياطية الأول؟ دوسي موافق للبدء، وسيبي الصفحة مفتوحة لحد ما يخلص.")) return;
       _migrateImagesRunning = true;
       if (btn) btn.disabled = true;
-      _imageWorkerDisabled = false; // explicit run: always try the Worker
+      _imageWorkerDisabledUntil = 0; // explicit run: always try the Worker
       try {
         const fb = await getFirebaseAuth();
         if (!fb || !fb.auth.currentUser || !(await isEmailAuthorized(fb.auth.currentUser.email))) {
@@ -6901,6 +6955,7 @@
           setStatus(`جاري ترحيل ${i + 1} من ${cloudProducts.length}: ${product.name || product.id}`);
           try {
             if (!isFullProduct(product)) throw new Error("المنتج الكامل لم يصل");
+            const _wasPendingMig = _pendingProductIds.has(product.id);
             const images = getProductImages(product).slice();
             const thumbIsData = isDataPhoto(product.thumbnail);
             if (!images.some(isDataPhoto) && !thumbIsData) { skipped++; continue; }
@@ -6930,6 +6985,8 @@
             const saved = await syncProductToFirestore(product);
             if (!saved) {
               product.images = oldImages; product.image = oldImage; product.thumbnail = oldThumb; product.imageCount = oldCount;
+              if (_wasPendingMig) _pendingProductIds.add(product.id); else _pendingProductIds.delete(product.id);
+              savePendingProductIds();
               throw new Error("Firestore رفض حفظ الروابط");
             }
             migrated++;
@@ -6959,7 +7016,7 @@
       if (!fsCtx) return;
       _firestoreListenersStarted = true;
 
-      const { db, collection, doc, onSnapshot, query, orderBy } = fsCtx;
+      const { db, collection, doc, onSnapshot } = fsCtx;
 
       // 1. Settings listener
       onSnapshot(doc(db, "razan_store", "settings"), (snap) => {
@@ -7167,6 +7224,7 @@
             .filter(Boolean),
         };
       } catch (_) {
+          _ordersListenerStarted = false; _ordersUnsubscribe = null;
         return null;
       }
     }
@@ -7255,7 +7313,7 @@
         const userEmail = result?.user?.email || "";
 
         if (!(await isEmailAuthorized(userEmail))) {
-          await fb.signOut(fb.auth);
+          try { await fb.signOut(fb.auth); } catch (_) {}
           _verifiedAdminEmail = null;
           _adminAccessGranted = false;
           _adminAuthSource = null;
@@ -7450,8 +7508,7 @@
       const _depText = g("admin-set-deposit");
       const _depRaw = parseArabicNumber(_depText);
       if (!_depText || isNaN(_depRaw)) {
-        const _prevDep = Number(appState.settings.depositPercent);
-        appState.settings.depositPercent = Number.isFinite(_prevDep) ? _prevDep : 25;
+        appState.settings.depositPercent = getDepositPercent(); // v54: empty/null prev -> 25, explicit 0 kept
         showToast("خانة الديبوزت فاضية أو مش رقم — فضلت النسبة زي ما كانت (" + appState.settings.depositPercent + "%)", "error");
       } else {
         appState.settings.depositPercent = Math.min(50, Math.max(0, _depRaw));
@@ -7463,19 +7520,20 @@
       appState.settings.tiktokUrl = g("admin-set-tiktok");
       // v52 (2/37): every Worker URL is https-validated the same way, and
       // a rejected value is cleared from its input so it can't be re-saved.
-      const _workerUrl = (inputId, label, fallbackNote) => {
+      const _workerUrl = (inputId, label, fallbackNote, prev) => {
         const raw = g(inputId).replace(/\/+$/, "");
         if (raw && !/^https:\/\/[^\s]+$/.test(raw)) {
-          _clearInput(inputId);
-          showToast("رابط " + label + " لازم يبدأ بـ https:// — ما اتحفظش" + fallbackNote, "error");
-          return "";
+          const keep = /^https:\/\/[^\s]+$/.test(prev || "") ? prev : "";
+          const el = document.getElementById(inputId); if (el) el.value = keep;
+          showToast("رابط " + label + " لازم يبدأ بـ https:// — فضل الرابط القديم زي ما هو" + (keep ? "" : fallbackNote), "error");
+          return keep;
         }
         return raw;
       };
-      appState.settings.bostaWorkerUrl = _workerUrl("admin-set-bosta-worker", "Worker بوسطة", "، وشحن بوسطة هيقف لحد ما يتحط رابط صح");
-      appState.settings.orderWorkerUrl = _workerUrl("admin-set-order-worker", "Worker الطلبات", "، وهيُستخدم الرابط الافتراضي");
-      appState.settings.imageWorkerUrl = _workerUrl("admin-set-image-worker", "Worker الصور", "، وهيُستخدم الرابط الافتراضي");
-      appState.settings.facebookFeedWorkerUrl = _workerUrl("admin-set-facebook-feed-worker", "Worker بوستات فيسبوك", "، وقسم فيسبوك مش هيتحدث لحد ما يتحط رابط صح");
+      appState.settings.bostaWorkerUrl = _workerUrl("admin-set-bosta-worker", "Worker بوسطة", "، وشحن بوسطة هيقف لحد ما يتحط رابط صح", appState.settings.bostaWorkerUrl);
+      appState.settings.orderWorkerUrl = _workerUrl("admin-set-order-worker", "Worker الطلبات", "، وهيُستخدم الرابط الافتراضي", appState.settings.orderWorkerUrl);
+      appState.settings.imageWorkerUrl = _workerUrl("admin-set-image-worker", "Worker الصور", "، وهيُستخدم الرابط الافتراضي", appState.settings.imageWorkerUrl);
+      appState.settings.facebookFeedWorkerUrl = _workerUrl("admin-set-facebook-feed-worker", "Worker بوستات فيسبوك", "، وقسم فيسبوك مش هيتحدث لحد ما يتحط رابط صح", appState.settings.facebookFeedWorkerUrl);
       const autoDraftToggle = document.getElementById("admin-set-facebook-auto-drafts");
       if (autoDraftToggle) appState.settings.facebookAutoDraftEnabled = !!autoDraftToggle.checked;
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
@@ -7547,11 +7605,12 @@
       const name = inp.value.trim();
       if (!name) return;
       const arr = kind === "edit" ? _editProdColors : _addProdColors;
-      if (!arr.includes(name)) arr.push(name);
+      const _existed = arr.includes(name);
+      if (!_existed) arr.push(name);
       inp.value = "";
       renderColorPicker(kind);
       // v53: the text-button note only applies to non-palette colors.
-      showToast(COLORS_PALETTE.some(c => c.name === name)
+      showToast(_existed ? `اللون "${name}" موجود بالفعل` : COLORS_PALETTE.some(c => c.name === name)
         ? `تمت إضافة اللون "${name}"`
         : `تمت إضافة اللون "${name}" — هيظهر كزر نصي لأنه مش في لوحة الألوان الجاهزة`);
     };
@@ -7691,19 +7750,19 @@
       if (files.length > slotsLeft) showToast(`أقصى عدد 8 صور للمنتج الواحد — تم أخذ أول ${slotsLeft} صور من اختيارك`, "error");
       const queue = files.slice(0, slotsLeft);
       input.value = "";
-      const baseChars = pickedImagesTotalChars(targetArr);
       const gen = _pickedImagesGen[kind];
       const uploadedByIndex = {};
       let comboIdx = 0;
       const tryCombo = () => {
         const [dim, q] = PHOTO_FIT_COMBOS[comboIdx];
         compressFilesAt(queue, dim, q).then(async results => {
-          const compressed = results.filter(Boolean);
+          const compressed = results; // v54: keep original indices
           // Prefer Storage URLs (short strings) and fall back to the compressed
           // base64 per photo, so a Storage problem can never block adding one.
           if (gen !== _pickedImagesGen[kind]) return; // modal closed / another product opened
           const urls = [];
           for (let _i = 0; _i < compressed.length; _i++) {
+            if (!compressed[_i]) continue;
             if (uploadedByIndex[_i]) { urls.push(uploadedByIndex[_i]); continue; }
             const _u = await uploadImageDataUrlToStorage(compressed[_i], kind + "-prod");
             if (_u) uploadedByIndex[_i] = _u;
@@ -7712,7 +7771,7 @@
           if (gen !== _pickedImagesGen[kind]) return;
           // v52: recompute at push time — the array may have changed
           // (another pick / a removal) while compression+upload ran, so
-          // the stale baseChars/slotsLeft must not decide the cap.
+          // the stale slotsLeft must not decide the cap.
           const arrNow = kind === "edit" ? _editProdImages : _addProdImages;
           const total = pickedImagesTotalChars(arrNow) + urls.reduce((n, s) => n + s.length, 0);
           if (total <= MAX_PRODUCT_IMAGES_CHARS && arrNow.length + urls.length <= MAX_PRODUCT_IMAGES) {
@@ -7812,6 +7871,8 @@
       const fallbackSvg = createRoseGoldIllustrationUrl(category, name);
       const _pickedImgs = _addProdImages.slice();
       if (rawImgUrl) {
+        if (!/^(https?:\/\/|data:image\/)/i.test(rawImgUrl)) { showToast("رابط الصورة مش صحيح — لازم يبدأ بـ https://", "error"); return; }
+        if (_pickedImgs.length >= MAX_PRODUCT_IMAGES) { showToast("أقصى عدد 8 صور للمنتج الواحد", "error"); return; }
         const safeUrl = sanitizeImageUrl(rawImgUrl, fallbackSvg);
         // A pasted data: URL (e.g. a phone photo copied as a link) bypasses the
         // picker size guard and can push the product document over Firestore's
@@ -7819,7 +7880,7 @@
         if (safeUrl.startsWith("data:") && safeUrl !== fallbackSvg && pickedImagesTotalChars(_pickedImgs) + safeUrl.length > MAX_PRODUCT_IMAGES_CHARS) {
           // v53: abort — continuing saved the product with a placeholder
           // SVG (or silently without the pasted photo).
-          showToast("رابط الصورة كبير جداً فما اتضافتش المنتج — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
+          showToast("رابط الصورة كبير جداً، فالمنتج ما اتضافش — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
           return;
         } else {
           _pickedImgs.push(safeUrl);
@@ -7840,7 +7901,7 @@
         stock,
         badge: category === "العروض" ? "عرض خاص" : "جديد",
         isBestSeller: false,
-        isOffer: category === "العروض",
+        isOffer: category === "العروض" || !!document.getElementById("add-prod-isoffer")?.checked,
         colors,
         sizes: sizes.length ? sizes : ["مقاس موحد"],
         sizeNote,
@@ -7888,6 +7949,7 @@
       // NOTE: saveProductWithTimeout returns true | false | 'timeout' — the
       // string 'timeout' is truthy, so the check must be !== true.
       const savedToCloud = await saveProductWithTimeout(newProd);
+      renderAdminProductsList(); // v54: clear pending badge
       if (savedToCloud !== true) showToast("المنتج اتحفظ على جهازك بس، ومتحفظش في السحابة — اتأكدي من النت، ولو استمرت المشكلة عدّلي المنتج واحفظيه تاني", "error");
       else if (!_fastImageReady) showToast("المنتج اتحفظ، بس الصورة المصغرة ما اتعملتش من الصورة الرئيسية", "error");
     };
@@ -8027,6 +8089,7 @@
         results.push(...await Promise.all(newProds.slice(_ci, _ci + 5).map(p => saveProductWithTimeout(p))));
       }
       const failed = results.filter(r => r !== true).length;
+      renderAdminProductsList(); // v54: clear pending badges
       if (failed) showToast(`${failed} منتج اتحفظ على جهازك بس ومتحفظش في السحابة — اتأكدي من النت وعدّلي المنتج واحفظيه تاني`, "error");
       } finally {
         if (btn) btn.disabled = false;
@@ -8112,7 +8175,9 @@
       }
       const oldValue = prod[field];
       const oldIsOffer = prod.isOffer;
+      const oldOldPrice = prod.oldPrice;
       prod[field] = num;
+      if (field === "price" && !(Number(prod.oldPrice) > num)) prod.oldPrice = null; // v54
       if (isDraftProduct(prod)) prod.isOffer = false;
       persistData();
       let saved = false;
@@ -8140,6 +8205,7 @@
         } else {
           saved = await updateProductFieldsToFirestore(prod, {
             [field]: num,
+            ...(field === "price" ? { oldPrice: prod.oldPrice } : {}),
             ...(isDraftProduct(prod) ? { status: "draft", isOffer: false } : {})
           });
         }
@@ -8150,6 +8216,7 @@
       if (!saved) {
         prod[field] = oldValue;
         prod.isOffer = oldIsOffer;
+        prod.oldPrice = oldOldPrice;
         persistData();
       }
       renderAdminProductsList();
@@ -8254,6 +8321,7 @@
       document.getElementById("edit-prod-badge").value = prod.badge || "";
       document.getElementById("edit-prod-price").value = Number(prod.price) > 0 ? prod.price : "";
       document.getElementById("edit-prod-oldprice").value = prod.oldPrice ?? "";
+      document.getElementById("edit-prod-isoffer").checked = !!prod.isOffer;
       document.getElementById("edit-prod-stock").value = prod.stock ?? 0;
       document.getElementById("edit-prod-sizes").value = getProductSizes(prod).join(", ");
       document.getElementById("edit-prod-sizenote").value = prod.sizeNote || "";
@@ -8329,6 +8397,8 @@
       // deleting every photo blocks the save instead of keeping old ones.
       const _newImgs = _editProdImages.slice();
       if (imgUrl) {
+        if (!/^(https?:\/\/|data:image\/)/i.test(imgUrl)) { showToast("رابط الصورة مش صحيح — لازم يبدأ بـ https://", "error"); return; }
+        if (_newImgs.length >= MAX_PRODUCT_IMAGES) { showToast("أقصى عدد 8 صور للمنتج الواحد", "error"); return; }
         const _safeImg = sanitizeImageUrl(imgUrl, createRoseGoldIllustrationUrl(category, name));
         if (_safeImg.startsWith("data:") && pickedImagesTotalChars(_newImgs) + _safeImg.length > MAX_PRODUCT_IMAGES_CHARS) {
           showToast("رابط الصورة كبير جداً — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
@@ -8341,6 +8411,7 @@
         return;
       }
       // v52 (19): snapshot for rollback if the cloud save is not confirmed.
+      const _wasPendingEdit = _pendingProductIds.has(prod.id);
       const _prodSnapshot = JSON.parse(JSON.stringify(prod));
       const _cartSnapshot = JSON.parse(JSON.stringify(appState.cart));
       const _selVarSnapshot = appState.selectedVariants[prod.id];
@@ -8354,7 +8425,7 @@
       prod.badge = badge || null; // v53: clearing the field really clears the badge
       prod.status = draft ? "draft" : (prod.status || "published");
       // v53: preserve a previous offer flag; only the offers category forces it on.
-      prod.isOffer = !draft && (category === "العروض" || !!prod.isOffer);
+      prod.isOffer = !draft && (category === "العروض" || !!document.getElementById("edit-prod-isoffer")?.checked);
       prod.sizes = sizes.length ? sizes : ["مقاس موحد"];
       prod.sizeNote = sizeNote;
       prod.colors = colors;
@@ -8378,7 +8449,7 @@
 
       // Keep items already in a customer's cart consistent with the new name/image
       appState.cart.forEach(c => {
-        if (c.productId === prod.id) { c.name = prod.name; c.image = prod.image; }
+        if (c.productId === prod.id) { c.name = prod.name; c.image = cartItemImage(prod); c.price = prod.price; }
       });
 
       persistData();
@@ -8419,6 +8490,8 @@
         else appState.selectedVariants[prod.id] = _selVarSnapshot;
         if (_selColorSnapshot === undefined) delete appState.selectedColors[prod.id];
         else appState.selectedColors[prod.id] = _selColorSnapshot;
+        if (_wasPendingEdit) _pendingProductIds.add(prod.id); else _pendingProductIds.delete(prod.id);
+        savePendingProductIds();
         persistData();
       }
       updateCartBadge();
@@ -8444,6 +8517,12 @@
     };
 
     window.deleteAdminOrder = async function (id) {
+      if (_orderMutating.has(id)) return;
+      _orderMutating.add(id);
+      try { return await _deleteAdminOrderInner(id); }
+      finally { _orderMutating.delete(id); }
+    };
+    async function _deleteAdminOrderInner(id) {
       const order = appState.orders.find(o => o.id === id);
       if (!order) return;
       const status = orderStatusOf(order);
@@ -8502,6 +8581,8 @@
     // the products alone. depositRequired is kept untouched so undo and
     // the order history still know the original deposit.
     const _paidInFullSaving = new Set();
+    const _orderMutating = new Set(); // v54: per-order status/delete lock
+    const _bostaCreating = new Set(); // v54
     function isOrderPaidInFull(o) { return !!o && o.paidInFull === true; }
     function orderPaidInFullChip(o) {
       return isOrderPaidInFull(o)
@@ -8628,8 +8709,9 @@
         return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🚚 إنشاء شحنة بوسطة مقفول للطلب الخالص، عشان المندوب ما يحصّلش مبلغ اتدفع بالفعل. اشحنيه يدويًا بمبلغ تحصيل 0.</div>`;
       }
       if (o && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
+        const _creating = _bostaCreating.has(o.id);
         return `<div class="pt-1">
-          <button type="button" id="bosta-btn-${escapeHtml(o.id)}" onclick="createBostaShipment('${escapeJsStr(o.id)}')" class="px-3 py-1.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold hover:bg-sky-700 transition-colors cursor-pointer">🚚 إنشاء شحنة بوسطة</button>
+          <button type="button" id="bosta-btn-${escapeHtml(o.id)}" ${_creating ? "disabled" : ""} onclick="createBostaShipment('${escapeJsStr(o.id)}')" class="px-3 py-1.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold hover:bg-sky-700 transition-colors cursor-pointer disabled:opacity-60">${_creating ? "جاري إنشاء الشحنة..." : "🚚 إنشاء شحنة بوسطة"}</button>
         </div>`;
       }
       return "";
@@ -8676,7 +8758,7 @@
             <span class="text-plum">الإجمالي: ${o.grandTotal} ج.م</span>
             ${orderPaymentHtml(o)}
             <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-muted">تحديث الحالة:
-              <select onchange="setOrderStatus('${escapeJsStr(o.id)}', this.value)" class="rounded-lg border border-blush-border bg-white px-2 py-1 text-[11px] font-bold text-plum cursor-pointer">
+              <select ${_orderMutating.has(o.id) ? "disabled" : ""} onchange="setOrderStatus('${escapeJsStr(o.id)}', this.value)" class="rounded-lg border border-blush-border bg-white px-2 py-1 text-[11px] font-bold text-plum cursor-pointer">
                 ${Object.entries(ORDER_STATUSES).map(([v, s]) => `<option value="${v}" ${orderStatusOf(o) === v ? "selected" : ""}>${s.label}</option>`).join("")}
               </select>
             </label>
@@ -8707,6 +8789,12 @@
     }
 
     window.setOrderStatus = async function (id, status) {
+      if (_orderMutating.has(id)) return;
+      _orderMutating.add(id);
+      try { return await _setOrderStatusInner(id, status); }
+      finally { _orderMutating.delete(id); renderAdminOrdersList(); }
+    };
+    async function _setOrderStatusInner(id, status) {
       const order = appState.orders.find(o => o.id === id);
       if (!order || !ORDER_STATUSES[status]) return;
       const prevStatus = orderStatusOf(order);
@@ -8717,7 +8805,8 @@
         const _why = isOrderPaidInFull(order)
           ? "الطلب ده خالص ومدفوع بالكامل"
           : (prevStatus === "delivered" ? "الطلب ده اتوصّل خلاص" : "الطلب ده اتشحن خلاص");
-        if (!window.confirm(`تأكيد إلغاء الطلب ${order.id}؟ ${_why}، والإلغاء مش هيرجّع مخزون ولا هيغيّر أي مبلغ اتحصّل.`)) {
+        const _willRestock = !order.stockRestored && ["pending", "confirmed"].includes(prevStatus) && !order.bostaTrackingNumber;
+        if (!window.confirm(`تأكيد إلغاء الطلب ${order.id}؟ ${_why}، ${_willRestock ? "المخزون هيرجع، و" : "الإلغاء مش هيرجّع مخزون، و"}أي مبلغ اتحصّل مش هيترد تلقائيًا.`)) {
           renderAdminOrdersList();
           return;
         }
@@ -8826,6 +8915,12 @@
     }
 
     window.createBostaShipment = async function (orderId) {
+      if (_bostaCreating.has(orderId)) return;
+      _bostaCreating.add(orderId);
+      try { return await _createBostaShipmentInner(orderId); }
+      finally { _bostaCreating.delete(orderId); renderAdminOrdersList(); }
+    };
+    async function _createBostaShipmentInner(orderId) {
       const order = appState.orders.find(o => o.id === orderId);
       if (!order) return;
       // v52: one shipment per order, enforced here too (not just by
@@ -9011,7 +9106,8 @@
       }
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         const qv = document.getElementById("quick-view-modal");
-        if (qv && !qv.classList.contains("hidden")) {
+        if (e.target && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
+        if (qv && !qv.classList.contains("hidden") && _topmostDialog()?.el === qv) {
           // In this RTL gallery, moving left shows the next photo.
           stepQuickViewImage(e.key === "ArrowLeft" ? 1 : -1);
           e.preventDefault();
@@ -9028,7 +9124,7 @@
         // Forward/back landed on a product URL: show that product.
         const product = appState.products.find(p => p.id === id);
         if (product && isVisibleCatalogProduct(product)) {
-          if (_quickViewProductId !== id || modal.classList.contains("hidden")) openQuickViewModal(id);
+          if (_quickViewProductId !== id || !modal || modal.classList.contains("hidden")) openQuickViewModal(id);
           return;
         }
       }
