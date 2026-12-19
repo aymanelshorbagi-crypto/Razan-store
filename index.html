@@ -676,6 +676,7 @@
             class="bg-white border border-blush-border rounded-full px-3 py-2 text-xs font-bold text-plum focus:outline-none focus:border-rosegold cursor-pointer shrink-0 w-full sm:w-auto"
             aria-label="ترتيب المنتجات"
           >
+            <option value="newest" selected>الأحدث</option>
             <option value="featured">الأكثر تميزاً</option>
             <option value="price-asc">السعر: الأقل للأعلى</option>
             <option value="price-desc">السعر: الأعلى للأقل</option>
@@ -1379,7 +1380,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v57</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v58</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -2358,7 +2359,7 @@
       selectedCategory: "الكل",
       searchQuery: "",
       productsPage: 1,
-      sortBy: "featured",
+      sortBy: "newest", // v58: newest-first is the default (v24 promise); featured is opt-in only
       selectedVariants: {},
       selectedColors: {},
       lastWhatsAppReceiptText: "",
@@ -3125,9 +3126,13 @@
         const rank = p => (p.isBestSeller ? 2 : 0) + ((p.isOffer || hasRealDiscount(p)) ? 1 : 0);
         list.sort((a, b) => (rank(b) - rank(a)) || (productSortTime(b) - productSortTime(a)));
       } else if (appState.sortBy === "price-asc") {
-        list.sort((a, b) => a.price - b.price);
+        list.sort((a, b) => (a.price - b.price) || (productSortTime(b) - productSortTime(a)));
       } else if (appState.sortBy === "price-desc") {
-        list.sort((a, b) => b.price - a.price);
+        list.sort((a, b) => (b.price - a.price) || (productSortTime(b) - productSortTime(a)));
+      } else {
+        // v58: default "newest" (and any unknown value) = pure newest-first;
+        // bestsellers/offers no longer jump the queue in the main grid.
+        sortProductsNewestFirst(list);
       }
 
       return list;
@@ -3377,7 +3382,7 @@
     };
 
     window.handleCatalogSort = function (val) {
-      appState.sortBy = val;
+      appState.sortBy = ["newest", "featured", "price-asc", "price-desc"].includes(val) ? val : "newest";
       appState.productsPage = 1;
       renderProductsGrid();
     };
@@ -8813,6 +8818,10 @@
       prod.oldPrice = price > 0 && oldPrice > price ? oldPrice : null;
       prod.badge = badge || null; // v53: clearing the field really clears the badge
       prod.status = draft ? "draft" : (prod.status || "published");
+      // v58: a published product must carry a publish stamp for newest-first
+      // ordering (legacy/status-less products edited here get stamped now;
+      // drafts are stamped by publishAdminProduct when actually published).
+      if (!draft && !(Number(prod.publishedAt) > 0)) prod.publishedAt = Date.now();
       // v53: preserve a previous offer flag; only the offers category forces it on.
       prod.isOffer = !draft && (category === "العروض" || !!document.getElementById("edit-prod-isoffer")?.checked);
       prod.sizes = sizes.length ? sizes : ["مقاس موحد"];
