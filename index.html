@@ -403,6 +403,16 @@
     @media (max-width: 768px) {
       input, select, textarea { font-size: 16px !important; }
     }
+  
+    /* Admin header row (title + stock badge + two buttons) is wider than a
+       phone screen; without this the whole admin modal pans sideways while
+       scrolling. Clip horizontal overflow and wrap the header on phones. */
+    #admin-modal { overflow-x: clip; }
+    #admin-modal input, #admin-modal select, #admin-modal textarea { min-width: 0; max-width: 100%; }
+    @media (max-width: 640px) {
+      #admin-modal > div:first-child > div { flex-wrap: wrap; }
+      #admin-modal > div:first-child > div > div:last-child { flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -1300,7 +1310,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v30</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v31</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
