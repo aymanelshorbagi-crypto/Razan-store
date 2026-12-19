@@ -1322,7 +1322,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v41</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v42</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1418,8 +1418,8 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-plum mb-1">رابط Worker الطلبات</label>
-                <input type="url" id="admin-set-order-worker" dir="ltr" placeholder="https://razan-order.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">لو الرابط ده موجود، الطلبات بتتبعت للـ Worker وهو اللي بيتحقق من الأسعار والمخزون وينقصه، فمفيش زائر يقدر يغيّر المخزون أو يزوّر سعر. لو فاضي، الطلبات بتتسجل بالطريقة القديمة مباشرة.</p>
+                <input type="url" id="admin-set-order-worker" dir="ltr" placeholder="https://razan-order.aymanelshorbagi.workers.dev (الافتراضي)" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الطلبات بتتبعت دايمًا للـ Worker وهو اللي بيتحقق من الأسعار والمخزون وينقصه، فمفيش زائر يقدر يغيّر المخزون أو يزوّر سعر. لو الخانة فاضية بيُستخدم الرابط الافتراضي https://razan-order.aymanelshorbagi.workers.dev تلقائيًا، فالطلبات مش هتقف حتى لو الرابط اتمسح من الإعدادات.</p>
                 <button type="button" onclick="testOrderWorker()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار Worker الطلبات</button>
                 <p id="order-worker-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
@@ -4808,30 +4808,34 @@
     // Double-submit guard for the checkout (see handleWhatsAppCheckout).
     let _checkoutSubmitting = false;
 
-    // Order Worker (v41): when settings.orderWorkerUrl is set, checkout
-    // posts the order to the Worker, which recomputes prices/stock/promo
-    // from Firestore, creates the order + tracking doc and decrements
-    // stock atomically. The browser then writes NOTHING to Firestore for
-    // the order — that is what lets the locked rules deny visitor writes.
-    // Empty URL = the old direct path, unchanged.
+    // Order Worker (v41, default added v42): checkout ALWAYS posts the
+    // order to the Worker, which recomputes prices/stock/promo from
+    // Firestore, creates the order + tracking doc and decrements stock
+    // atomically. The browser writes NOTHING to Firestore for the order —
+    // that is what lets the locked rules deny visitor writes. The locked
+    // rules also killed the old direct path, so there is NO fallback:
+    // if settings.orderWorkerUrl is empty or invalid, the hardcoded
+    // default below is used, so clearing the setting can never break
+    // checkout. A Worker failure shows a toast and keeps the cart.
+    const DEFAULT_ORDER_WORKER_URL = "https://razan-order.aymanelshorbagi.workers.dev";
     function getOrderWorkerUrl() {
       const raw = String(appState.settings.orderWorkerUrl || "").trim().replace(/\/+$/, "");
-      return /^https:\/\/[^\s]+$/.test(raw) ? raw : "";
+      return /^https:\/\/[^\s]+$/.test(raw) ? raw : DEFAULT_ORDER_WORKER_URL;
     }
 
     window.testOrderWorker = async function () {
       const input = document.getElementById("admin-set-order-worker");
       const statusEl = document.getElementById("order-worker-admin-status");
-      const raw = String(input?.value || appState.settings.orderWorkerUrl || "").trim().replace(/\/+$/, "");
+      const typed = String(input?.value || "").trim().replace(/\/+$/, "");
+      const raw = typed || DEFAULT_ORDER_WORKER_URL;
       const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
-      if (!raw) { setStatus("حطي رابط الـ Worker الأول."); return; }
       if (!/^https:\/\/[^\s]+$/.test(raw)) { setStatus("الرابط لازم يبدأ بـ https://"); return; }
       setStatus("جاري الاختبار...");
       try {
         const res = await fetch(raw + "/health", { method: "GET" });
         const data = await res.json().catch(() => null);
         if (res.ok && data && data.ok) {
-          setStatus(`الـ Worker شغال ✅ (إصدار ${data.version ?? "?"}) — احفظي الإعدادات عشان يبدأ يستقبل الطلبات.`);
+          setStatus(typed ? `الـ Worker شغال ✅ (إصدار ${data.version ?? "?"}) — احفظي الإعدادات عشان الطلبات تروح للرابط ده.` : `الـ Worker الافتراضي شغال ✅ (إصدار ${data.version ?? "?"}) — الخانة فاضية فالطلبات بتروحله تلقائيًا.`);
         } else {
           setStatus("الـ Worker رد رد مش متوقع — اتأكدي من الرابط وإن الكود منشور.");
         }
@@ -4950,6 +4954,8 @@
       let orderRef = "#RZ-" + Math.floor(100000 + Math.random() * 900000);
       let _viaWorker = false;
       let _depositPctShown = getDepositPercent();
+      // Always true since v42 (hardcoded default URL): the direct
+      // Firestore order/tracking/stock writes below are unreachable.
       if (getOrderWorkerUrl()) {
         const _workerRes = await submitOrderViaWorker({
           customerName: name,
@@ -6802,7 +6808,7 @@
       const _orderWorkerRaw = g("admin-set-order-worker").replace(/\/+$/, "");
       if (_orderWorkerRaw && !/^https:\/\/[^\s]+$/.test(_orderWorkerRaw)) {
         appState.settings.orderWorkerUrl = "";
-        showToast("رابط Worker الطلبات لازم يبدأ بـ https:// — ما اتحفظش", "error");
+        showToast("رابط Worker الطلبات لازم يبدأ بـ https:// — ما اتحفظش، وهيُستخدم الرابط الافتراضي", "error");
       } else {
         appState.settings.orderWorkerUrl = _orderWorkerRaw;
       }
