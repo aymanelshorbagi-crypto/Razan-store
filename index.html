@@ -1362,7 +1362,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v50</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v51</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -5901,25 +5901,21 @@
     // 12b. GOOGLE AUTHENTICATION FOR ADMIN ACCESS
     // =========================================================================
     // =========================================================================
-    // ADMIN ALLOWLIST (v50) — the two owner addresses are not printed in
-    // this file. The gate is the Firestore document razan_store/admin_access
-    // (`emails: ["…", "…"]`), read through the SDK AFTER Google sign-in, so
-    // the request carries the admin auth token and the rules only let an
-    // admin read it (the old unauthenticated REST read was default-denied,
-    // which is why the digests were the only working gate until now).
-    // v50 transition: if the document is missing/unreadable, or does not
-    // list the signed-in owner yet, the SHA-256 digests below still let her
-    // in (never a lockout), and the document is then created/healed with
-    // her own verified email appended — no address is ever written into
-    // this file. Once both owners have signed in and the indicator in the
-    // admin header says «مستند admin_access», v51 removes the digests.
-    // =========================================================================
-    const ADMIN_EMAIL_SHA256 = [
-      "b73f6dc031024e92354949b4175807f1e3e6e293a6c7464d997c6a36036ef530",
-      "b92a63063193a1ce03564a6037dafd7702754338eb23ca9a990c6bf43c041866"
-    ];
+    // ADMIN ALLOWLIST (v51) — the two owner addresses are not printed in
+    // this file, and neither are their hashes: the v50 transition verified
+    // both owners against the Firestore document, so the digests are gone.
+    // The sole client gate is razan_store/admin_access (`emails: […]`),
+    // read through the SDK AFTER Google sign-in, so the request carries
+    // the auth token and the rules only let an admin read it. If the
+    // document is missing/unreadable or does not list the signed-in
+    // account, admin access is denied — there is no fallback in the file.
+    // Recovery if the document is ever damaged or an owner is removed by
+    // mistake: edit razan_store/admin_access in the Firebase Console
+    // (Firestore Database → razan_store → admin_access → emails array).
+    // The Firestore rules keep their own explicit isAdmin() email list,
+    // unchanged, so data protection never depended on this client gate.
     const ADMIN_ACCESS_DOC_PATH = "razan_store/admin_access";
-    // Which path authorized the current admin session: "doc" | "fallback" | null.
+    // Set to "doc" when the admin_access document authorized this session.
     let _adminAuthSource = null;
     const _adminAuthCheckCache = new Map();
 
@@ -7049,17 +7045,12 @@
       }
     }
 
-    async function sha256Hex(text) {
-      const bytes = new TextEncoder().encode(String(text || "").trim().toLowerCase());
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    // v50: read razan_store/admin_access through the Firestore SDK. This is
+    // Read razan_store/admin_access through the Firestore SDK. This is
     // only called after Google sign-in, so the request carries the auth
-    // token and the v50 rules (read/create/update for admins only) apply.
-    // Returns { exists, emails } or null when unreadable (rules not yet
-    // published, offline, …) — null means "digests decide", never lockout.
+    // token and the rules (read for admins only) apply.
+    // Returns { exists, emails }, or null when unreadable (offline, rules
+    // problem, …) — null means access is denied; recovery is editing the
+    // document in the Firebase Console (see the allowlist note above).
     async function readAdminAccessDoc() {
       try {
         const fsCtx = await getFirestoreDb();
@@ -7078,78 +7069,31 @@
       }
     }
 
-    // Create/heal the allowlist document for a digest-verified owner: create
-    // it with her own email when missing, append her email when it exists
-    // without her. The other owner's address is never written from here —
-    // she is appended the same way on her own first v50 sign-in, so no
-    // plaintext address ever lands in this public file.
-    async function healAdminAccessDoc(normalizedEmail, docState) {
-      try {
-        const fsCtx = await getFirestoreDb();
-        if (!fsCtx) return false;
-        const ref = fsCtx.doc(fsCtx.db, "razan_store", "admin_access");
-        if (docState && docState.exists) {
-          await fsCtx.updateDoc(ref, {
-            emails: fsCtx.arrayUnion(normalizedEmail),
-            updatedAt: Date.now(),
-          });
-        } else {
-          await fsCtx.setDoc(ref, { emails: [normalizedEmail], updatedAt: Date.now() });
-        }
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
     function renderAdminAuthSource() {
       const el = document.getElementById("admin-auth-source");
       if (!el) return;
       el.textContent = _adminAuthSource === "doc"
         ? "مصدر صلاحية الأدمن: مستند admin_access"
-        : _adminAuthSource === "fallback"
-          ? "مصدر صلاحية الأدمن: احتياطي (digests)"
-          : "";
+        : "";
     }
 
     async function checkEmailAuthorized(normalized) {
-      // 1. The admin_access document, read with the auth token.
+      // The admin_access document, read with the auth token, is the only
+      // gate. Missing/unreadable/not listing this account → denied.
       const docState = await readAdminAccessDoc();
       if (docState && docState.exists && docState.emails.includes(normalized)) {
         _adminAuthSource = "doc";
         return true;
       }
-      // 2. Digest fallback (v50 transition — removed in v51 once the
-      //    document path is verified for both owners).
-      let digestOk = false;
-      if (ADMIN_EMAIL_SHA256.length) {
-        try {
-          digestOk = ADMIN_EMAIL_SHA256.includes(await sha256Hex(normalized));
-        } catch (_) {
-          digestOk = false;
-        }
-      }
-      if (!digestOk) {
-        _adminAuthSource = null;
-        return false;
-      }
-      _adminAuthSource = "fallback";
-      // 3. Digest-verified owner: create/heal the document, then re-read so
-      //    the indicator can already say «مستند admin_access» this session.
-      if (await healAdminAccessDoc(normalized, docState)) {
-        const after = await readAdminAccessDoc();
-        if (after && after.exists && after.emails.includes(normalized)) {
-          _adminAuthSource = "doc";
-        }
-      }
-      return true;
+      _adminAuthSource = null;
+      return false;
     }
 
     async function isEmailAuthorized(email) {
       const normalized = String(email == null ? "" : email).trim().toLowerCase();
       if (!normalized) return false;
       // Cached per email for the session (sign-out clears it), so opening
-      // the admin repeatedly does not re-read/re-heal the document.
+      // the admin repeatedly does not re-read the document.
       if (!_adminAuthCheckCache.has(normalized)) {
         _adminAuthCheckCache.set(normalized, checkEmailAuthorized(normalized));
       }
@@ -7203,7 +7147,7 @@
         if (!(await isEmailAuthorized(userEmail))) {
           await fb.signOut(fb.auth);
           _verifiedAdminEmail = null;
-          errEl.textContent = `الحساب (${userEmail}) غير مصرح له بدخول لوحة الإدارة.`;
+          errEl.textContent = `الحساب (${userEmail}) غير مصرح له بدخول لوحة الإدارة، أو تعذر قراءة مستند صلاحيات الأدمن. لو ده حساب صاحبة المتجر، راجعي مستند admin_access في Firebase.`;
           errEl.classList.remove("hidden");
           return;
         }
