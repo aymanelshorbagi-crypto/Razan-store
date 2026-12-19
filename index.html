@@ -861,7 +861,7 @@
           <div class="flex items-center justify-between p-3.5 rounded-2xl bg-blush-soft border border-blush-border">
             <div>
               <span class="block text-[11px] font-bold text-plum-muted">رقم واتساب وخدمة العملاء</span>
-              <span id="contact-wa-display" dir="ltr" class="text-sm font-extrabold text-plum">01008485337</span>
+              <a id="contact-wa-display" href="tel:+201008485337" dir="ltr" class="text-sm font-extrabold text-plum hover:underline">01008485337</a>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="copySettingValue('whatsapp')" class="px-3 py-1.5 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">نسخ</button>
@@ -872,7 +872,7 @@
           <div id="contact-wa-row-2" class="hidden flex items-center justify-between p-3.5 rounded-2xl bg-blush-soft border border-blush-border">
             <div>
               <span class="block text-[11px] font-bold text-plum-muted">رقم واتساب ثانٍ</span>
-              <span id="contact-wa-display-2" dir="ltr" class="text-sm font-extrabold text-plum">01024604385</span>
+              <a id="contact-wa-display-2" href="tel:+201024604385" dir="ltr" class="text-sm font-extrabold text-plum hover:underline">01024604385</a>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="copySettingValue('whatsapp2')" class="px-3 py-1.5 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">نسخ</button>
@@ -883,7 +883,7 @@
           <div class="flex items-center justify-between p-3.5 rounded-2xl bg-blush-soft border border-blush-border">
             <div>
               <span class="block text-[11px] font-bold text-plum-muted">رقم تحويل الديبوزت (فودافون كاش)</span>
-              <span id="contact-vf-display" dir="ltr" class="text-sm font-extrabold text-plum">01008485337</span>
+              <a id="contact-vf-display" href="tel:+201008485337" dir="ltr" class="text-sm font-extrabold text-plum hover:underline">01008485337</a>
             </div>
             <button type="button" onclick="copySettingValue('vodafone')" class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">نسخ الرقم</button>
           </div>
@@ -1079,7 +1079,7 @@
             <div class="flex items-center justify-between bg-white/95 rounded-xl px-3 py-2 border border-blush-border">
               <div class="text-right">
                 <span class="block text-[10px] font-bold text-plum-muted">رقم فودافون كاش:</span>
-                <span id="cart-vf-number" dir="ltr" class="text-xs font-extrabold text-plum">01008485337</span>
+                <a id="cart-vf-number" href="tel:+201008485337" dir="ltr" class="text-xs font-extrabold text-plum hover:underline">01008485337</a>
               </div>
               <button type="button" onclick="copySettingValue('vodafone')" class="px-2.5 py-1 rounded-lg bg-blush-tint hover:bg-rosegold hover:text-white text-rosegold text-[11px] font-extrabold transition-colors cursor-pointer">
                 نسخ الرقم
@@ -1257,14 +1257,14 @@
       <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-right">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-plum-muted">حالة الطلب:</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-extrabold">قيد المراجعة — بانتظار الديبوزت</span>
+          <span id="modal-order-status-chip" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-extrabold">قيد المراجعة — بانتظار الديبوزت</span>
         </div>
-        <p class="text-[11px] text-plum-muted mt-1.5 leading-relaxed">هنأكد طلبك أول ما يوصلنا تحويل الديبوزت، وهنبعتلك رسالة واتساب بالتأكيد. احتفظي برقم الطلب للمتابعة.</p>
+        <p id="modal-order-status-note" class="text-[11px] text-plum-muted mt-1.5 leading-relaxed">هنأكد طلبك أول ما يوصلنا تحويل الديبوزت، وهنبعتلك رسالة واتساب بالتأكيد. احتفظي برقم الطلب للمتابعة.</p>
       </div>
 
-      <div class="bg-blush-soft rounded-2xl p-3.5 border border-blush-border text-right space-y-2 text-xs">
+      <div id="modal-payment-details" class="bg-blush-soft rounded-2xl p-3.5 border border-blush-border text-right space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <span class="text-plum-muted">فودافون كاش: <strong id="modal-vf-num" dir="ltr" class="text-plum">01008485337</strong></span>
+          <span class="text-plum-muted">فودافون كاش: <a id="modal-vf-num" href="tel:+201008485337" dir="ltr" class="text-plum font-extrabold hover:underline">01008485337</a></span>
           <button type="button" onclick="copySettingValue('vodafone')" class="px-2.5 py-1 rounded-lg bg-white border border-blush-border text-[11px] font-bold text-rosegold cursor-pointer">نسخ</button>
         </div>
         <div class="flex items-center justify-between">
@@ -1362,7 +1362,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v48</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v49</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2687,29 +2687,40 @@
 
       const cartExp = document.getElementById("cart-deposit-explanation");
       if (cartExp) {
-        cartExp.innerHTML = `لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت ${depPct}% من إجمالي الطلب</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم من إجمالي الفاتورة والباقي يُدفع عند الاستلام مع المندوب.`;
+        cartExp.innerHTML = depPct > 0
+          ? `لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت ${depPct}% من إجمالي الطلب</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم من إجمالي الفاتورة والباقي يُدفع عند الاستلام مع المندوب.`
+          : `مفيش ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong> مع المعاينة قبل الدفع.`;
       }
+      // v49: displayed numbers are tel: links; keep href in sync with settings.
+      const _setTel = (el, num) => {
+        if (!el) return;
+        el.textContent = num || "—";
+        const d = String(num || "").replace(/\D/g, "");
+        if (d) el.href = "tel:+" + (d.startsWith("20") ? d : "20" + d.replace(/^0/, ""));
+      };
 
       const vfCart = document.getElementById("cart-vf-number");
       const ipCart = document.getElementById("cart-ip-address");
-      if (vfCart) vfCart.textContent = vodafone;
+      _setTel(vfCart, vodafone);
       if (ipCart) ipCart.textContent = instapay;
 
       const waDisp2 = document.getElementById("contact-wa-display-2");
       const waRow2 = document.getElementById("contact-wa-row-2");
-      if (waDisp2) waDisp2.textContent = appState.settings.whatsapp2 || "—";
+      _setTel(waDisp2, appState.settings.whatsapp2 || "");
       if (waRow2) waRow2.classList.toggle("hidden", !appState.settings.whatsapp2);
       const waDisp = document.getElementById("contact-wa-display");
       const vfDisp = document.getElementById("contact-vf-display");
       const ipDisp = document.getElementById("contact-ip-display");
-      if (waDisp) waDisp.textContent = whatsapp;
-      if (vfDisp) vfDisp.textContent = vodafone;
+      _setTel(waDisp, whatsapp);
+      _setTel(vfDisp, vodafone);
       if (ipDisp) ipDisp.textContent = instapay;
 
       const step2Title = document.getElementById("step2-deposit-title");
       const step2Desc = document.getElementById("step2-deposit-desc");
-      if (step2Title) step2Title.textContent = `حولي ديبوزت ${depPct}% وابعتي الإيصال`;
-      if (step2Desc) step2Desc.textContent = `يتم تحويل ديبوزت ${depPct}% من إجمالي الطلب على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.`;
+      if (step2Title) step2Title.textContent = depPct > 0 ? `حولي ديبوزت ${depPct}% وابعتي الإيصال` : "الدفع عند الاستلام بالكامل";
+      if (step2Desc) step2Desc.textContent = depPct > 0
+        ? `يتم تحويل ديبوزت ${depPct}% من إجمالي الطلب على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.`
+        : "مفيش ديبوزت ولا تحويل مقدم — ادفعي إجمالي الطلب للمندوب عند الاستلام بعد المعاينة.";
 
       const socialLinks = [
         ["social-instagram", appState.settings.instagramUrl],
@@ -2727,12 +2738,14 @@
 
       const footerNote = document.getElementById("footer-deposit-note");
       if (footerNote) {
-        footerNote.textContent = `تأكيد الحجز بتحويل ديبوزت ${depPct}% من إجمالي الطلب والباقي عند الاستلام مع المعاينة.`;
+        footerNote.textContent = depPct > 0
+          ? `تأكيد الحجز بتحويل ديبوزت ${depPct}% من إجمالي الطلب والباقي عند الاستلام مع المعاينة.`
+          : "الدفع بالكامل عند الاستلام مع المعاينة — من غير ديبوزت.";
       }
 
       const modalVf = document.getElementById("modal-vf-num");
       const modalIp = document.getElementById("modal-ip-id");
-      if (modalVf) modalVf.textContent = vodafone;
+      _setTel(modalVf, vodafone);
       if (modalIp) modalIp.textContent = instapay;
 
       updateCartFinancials();
@@ -2851,7 +2864,7 @@
         return `
           <div class="snap-start shrink-0 w-[82%] sm:w-[60%] md:w-auto bg-white rounded-2xl border border-blush-border p-3 flex flex-col justify-between shadow-sm hover:border-rosegold transition-all">
             <div class="flex gap-3">
-              <div onclick="openQuickViewModal('${safeIdJs}')" class="relative w-24 h-28 sm:w-28 sm:h-32 rounded-xl overflow-hidden bg-blush-soft shrink-0 cursor-pointer">
+              <a href="?product=${encodeURIComponent(item.id)}" onclick="return openProductLink(event, '${safeIdJs}')" aria-label="عرض ${escapeHtml(item.name)}" class="relative block w-24 h-28 sm:w-28 sm:h-32 rounded-xl overflow-hidden bg-blush-soft shrink-0 cursor-pointer">
                 <img
                   src="${escapeHtml(safeImg)}"
                   alt="${escapeHtml(item.name)}"
@@ -2860,13 +2873,13 @@
                 />
                 ${item.badge ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold rose-gold-gradient text-white shadow-sm">${escapeHtml(item.badge)}</span>` : ""}
                 ${_imageCount > 1 ? `<span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/70 text-white">${_imageCount} صور</span>` : ""}
-              </div>
+              </a>
 
               <div class="flex-1 min-w-0 flex flex-col justify-between">
                 <div>
                   <span class="text-[10px] font-bold text-rosegold">${escapeHtml(item.category)}</span>
-                  <h3 onclick="openQuickViewModal('${safeIdJs}')" class="text-xs sm:text-sm font-extrabold text-plum line-clamp-2 leading-snug cursor-pointer hover:text-rosegold">
-                    ${escapeHtml(item.name)}
+                  <h3 class="text-xs sm:text-sm font-extrabold text-plum line-clamp-2 leading-snug">
+                    <a href="?product=${encodeURIComponent(item.id)}" onclick="return openProductLink(event, '${safeIdJs}')" class="hover:text-rosegold">${escapeHtml(item.name)}</a>
                   </h3>
                   <p class="text-[11px] text-plum-muted line-clamp-1 mt-0.5">${escapeHtml(item.fabric)}</p>
                 </div>
@@ -3186,7 +3199,7 @@
         return `
           <article class="bg-white rounded-xl border border-blush-border overflow-hidden flex flex-col justify-between hover:border-rosegold transition-colors duration-200 group">
             <div>
-              <div onclick="openQuickViewModal('${safeIdJs}')" class="relative aspect-[4/5] bg-blush-soft overflow-hidden cursor-pointer">
+              <a href="?product=${encodeURIComponent(product.id)}" onclick="return openProductLink(event, '${safeIdJs}')" aria-label="عرض ${escapeHtml(product.name)}" class="relative block aspect-[4/5] bg-blush-soft overflow-hidden cursor-pointer">
                 ${topBadgeHtml}
                 <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-plum-muted border border-blush-border">
                   ${escapeHtml(product.category)}
@@ -3200,11 +3213,11 @@
                   onerror="this.onerror=null; this.src='${fallbackSvg}';"
                   class="w-full h-full object-cover object-center ${isOut ? "opacity-60 grayscale-[30%]" : ""}"
                 />
-              </div>
+              </a>
 
               <div class="p-3 sm:p-4 pb-2">
-                <h3 onclick="openQuickViewModal('${safeIdJs}')" class="text-sm sm:text-base font-bold text-plum line-clamp-1 cursor-pointer hover:text-rosegold transition-colors">
-                  ${escapeHtml(product.name)}
+                <h3 class="text-sm sm:text-base font-bold text-plum line-clamp-1">
+                  <a href="?product=${encodeURIComponent(product.id)}" onclick="return openProductLink(event, '${safeIdJs}')" class="hover:text-rosegold transition-colors">${escapeHtml(product.name)}</a>
                 </h3>
                 <p class="text-[11px] text-plum-muted line-clamp-1 mt-0.5">${escapeHtml(product.fabric || "")}</p>
 
@@ -3334,6 +3347,110 @@
       openQuickViewModal(productId, true);
     };
 
+
+    // =========================================================================
+    // v49: PRODUCT DEEP LINKS (?product=<id>) + SHARE
+    // Card image/title are real <a href="?product=..."> links (Google,
+    // keyboard, middle-click, copy-link all work); a plain click is
+    // intercepted and opens the quick view in place, pushing the product
+    // URL so the address bar always holds a shareable link.
+    // =========================================================================
+    const _origDocTitle = document.title;
+    function _metaContent(selector) {
+      const el = document.querySelector(selector);
+      return el ? el.getAttribute("content") : null;
+    }
+    const _origMeta = {
+      ogTitle: _metaContent('meta[property="og:title"]'),
+      ogDesc: _metaContent('meta[property="og:description"]'),
+      ogImage: _metaContent('meta[property="og:image"]'),
+      ogUrl: _metaContent('meta[property="og:url"]'),
+      canonical: (document.querySelector('link[rel="canonical"]') || {}).href || null
+    };
+    function productDeepLink(productId) {
+      return "https://razan-store.pages.dev/?product=" + encodeURIComponent(productId);
+    }
+    function setProductMeta(product) {
+      try {
+        document.title = product.name + " | رزان | RAZAN";
+        const set = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.setAttribute("content", val); };
+        set('meta[property="og:title"]', product.name + " | رزان");
+        set('meta[property="og:description"]',
+          (product.description || product.fabric || product.category || "") +
+          (Number(product.price) > 0 ? " — " + product.price + " ج.م" : ""));
+        const img = getProductImages(product).find(u => /^https:\/\//i.test(String(u || "")));
+        if (img) set('meta[property="og:image"]', img);
+        set('meta[property="og:url"]', productDeepLink(product.id));
+        const canon = document.querySelector('link[rel="canonical"]');
+        if (canon) canon.href = productDeepLink(product.id);
+      } catch (_) {}
+    }
+    function restoreStoreMeta() {
+      try {
+        document.title = _origDocTitle;
+        const set = (sel, val) => { const el = document.querySelector(sel); if (el && val != null) el.setAttribute("content", val); };
+        set('meta[property="og:title"]', _origMeta.ogTitle);
+        set('meta[property="og:description"]', _origMeta.ogDesc);
+        set('meta[property="og:image"]', _origMeta.ogImage);
+        set('meta[property="og:url"]', _origMeta.ogUrl);
+        const canon = document.querySelector('link[rel="canonical"]');
+        if (canon && _origMeta.canonical) canon.href = _origMeta.canonical;
+      } catch (_) {}
+    }
+    // Plain click -> modal in place. Modified/middle click -> real navigation.
+    window.openProductLink = function (event, productId) {
+      if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button === 1)) return true;
+      if (event) event.preventDefault();
+      openQuickViewModal(productId);
+      return false;
+    };
+    window.copyProductLink = async function (productId) {
+      const url = productDeepLink(productId);
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("اتنسخ رابط المنتج — ابعتيه لأي حد وهيفتح على المنتج نفسه");
+      } catch (_) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("اتنسخ رابط المنتج");
+        } catch (__) {
+          showToast(url);
+        }
+      }
+    };
+    let _deepLinkHandled = false;
+    function openProductFromUrlParam() {
+      if (_deepLinkHandled) return;
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("product") || params.get("productId") || params.get("p");
+      if (!id) { _deepLinkHandled = true; return; }
+      const product = appState.products.find(p => p.id === id);
+      if (product && isVisibleCatalogProduct(product)) {
+        _deepLinkHandled = true;
+        openQuickViewModal(id);
+      } else if (_productsCloudReady) {
+        // Catalog is in and the id is not a visible product: normal
+        // storefront, say so, and clean the dead parameter out of the URL.
+        _deepLinkHandled = true;
+        showToast("المنتج ده مش موجود أو مش متاح حاليًا", "error");
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("product");
+          url.searchParams.delete("productId");
+          url.searchParams.delete("p");
+          history.replaceState(null, "", url.pathname + url.search + url.hash);
+        } catch (_) {}
+        window.scrollTo(0, 0);
+      }
+      // else: catalog not loaded yet — caller retries after load.
+    }
+
     // =========================================================================
     // 8. QUICK-VIEW MODAL
     // =========================================================================
@@ -3417,7 +3534,9 @@
             </div>
 
             <div class="bg-blush-soft rounded-xl p-2.5 text-[11px] text-plum border border-blush-border">
-              ✦ يحجز بديبوزت <strong>${getDepositPercent()}%</strong> من إجمالي الطلب والباقي عند الاستلام مع المعاينة.
+              ${getDepositPercent() > 0
+                ? `✦ يحجز بديبوزت <strong>${getDepositPercent()}%</strong> من إجمالي الطلب والباقي عند الاستلام مع المعاينة.`
+                : "✦ الدفع بالكامل عند الاستلام مع المعاينة — من غير ديبوزت."}
             </div>
             <div class="flex flex-wrap gap-1.5 pt-1">
               <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔍 معاينة قبل الاستلام</span>
@@ -3438,6 +3557,15 @@
             }"
           >
             ${isOut ? "نفدت الكمية" : "أضف للسلة الآن"}
+          </button>
+
+          <button
+            type="button"
+            onclick="copyProductLink('${safeIdJs}')"
+            class="w-full py-3 rounded-full bg-white border border-blush-border text-plum text-xs sm:text-sm font-extrabold hover:border-rosegold transition-colors cursor-pointer flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+            نسخ رابط المنتج
           </button>
 
           <button
@@ -3473,8 +3601,18 @@
       }
       // Let the phone's system back button close the quick view instead of
       // leaving the store: one history entry per modal opening.
-      if (!_quickViewHistoryPushed) {
-        try { history.pushState({ qv: true }, ""); _quickViewHistoryPushed = true; } catch (_) {}
+      setProductMeta(product);
+      if (!_rerender && !_quickViewHistoryPushed) {
+        try {
+          const cur = new URLSearchParams(window.location.search);
+          const curId = cur.get("product") || cur.get("productId") || cur.get("p");
+          if (curId !== product.id) {
+            history.pushState({ qv: true }, "", "?product=" + encodeURIComponent(product.id));
+            _quickViewHistoryPushed = true;
+          }
+          // curId === product.id: opened from a deep link (or back/forward) —
+          // the URL already names the product, push nothing.
+        } catch (_) {}
       }
       if (!isFullProduct(product)) {
         ensureFullProduct(product.id).then(full => {
@@ -3494,6 +3632,20 @@
       restoreModalFocus();
       const wasPushed = _quickViewHistoryPushed;
       _quickViewHistoryPushed = false;
+      restoreStoreMeta();
+      if (!fromPopstate && !wasPushed) {
+        // Opened from a ?product= deep link: closing returns to the plain
+        // storefront URL without adding a history entry.
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("product") || url.searchParams.has("productId") || url.searchParams.has("p")) {
+            url.searchParams.delete("product");
+            url.searchParams.delete("productId");
+            url.searchParams.delete("p");
+            history.replaceState(null, "", url.pathname + url.search + url.hash);
+          }
+        } catch (_) {}
+      }
       // Undo the history entry this modal opening added, so the next system
       // back press leaves the store as usual. When the close itself came from
       // a system back press, the entry is already gone.
@@ -4763,7 +4915,7 @@
       if (discEl) discEl.textContent = `-${discount} ج.م${t.promoCode ? ` (${t.promoCode})` : ""}`;
       if (shipEl) shipEl.textContent = subtotal >= FREE_SHIPPING_THRESHOLD ? "مجاني 🎉" : (gov ? `${shipping} ج.م` : "يُحدد باختيار المحافظة");
       if (grandEl) grandEl.textContent = `${grandTotal} ج.م`;
-      if (depEl) depEl.textContent = `${depositRequired} ج.م (${getDepositPercent()}%)`;
+      if (depEl) depEl.textContent = getDepositPercent() > 0 ? `${depositRequired} ج.م (${getDepositPercent()}%)` : "بدون ديبوزت";
       if (remEl) remEl.textContent = `${remainingOnDelivery} ج.م`;
       renderPromoState();
 
@@ -5337,11 +5489,11 @@
         discount > 0 ? `🎟️ *خصم كود ${promoCode}:* -${discount} ج.م` : null,
         `🚚 *مصاريف الشحن (${gov}):* ${shipping === 0 ? "مجاني 🎉" : shipping + " ج.م"}`,
         `💰 *الإجمالي الكلي للطلب:* ${grandTotal} ج.م`,
-        `💎 *قيمة الديبوزت المطلوب تحويله الآن (${_depositPctShown}%):* ${depositRequired} ج.م`,
+        depositRequired > 0 ? `💎 *قيمة الديبوزت المطلوب تحويله الآن (${_depositPctShown}%):* ${depositRequired} ج.م` : `💎 *الديبوزت:* بدون ديبوزت — الدفع بالكامل عند الاستلام`,
         `📦 *المتبقي للدفع عند الاستلام:* ${remainingOnDelivery} ج.م`,
-        `💳 *طريقة تحويل الديبوزت:* ${transferTarget}`,
+        depositRequired > 0 ? `💳 *طريقة تحويل الديبوزت:* ${transferTarget}` : null,
         `───────────────`,
-        `سأقوم بإرسال صورة إيصال تحويل الديبوزت الآن لتأكيد الحجز 🌸`
+        depositRequired > 0 ? `سأقوم بإرسال صورة إيصال تحويل الديبوزت الآن لتأكيد الحجز 🌸` : `برجاء تأكيد الطلب 🌸`
       ].filter(Boolean).join("\n");
 
       appState.lastWhatsAppReceiptText = receiptMessage;
@@ -5374,8 +5526,18 @@
     function openOrderSuccessModal(order, waUrl) {
       _lastOrderForInvoice = order;
       document.getElementById("modal-order-ref").textContent = order.id;
-      document.getElementById("modal-deposit-reminder").innerHTML =
-        `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${order.depositRequired} ج.م (${getDepositPercent()}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
+      const _noDeposit = !(Number(order.depositRequired) > 0);
+      document.getElementById("modal-deposit-reminder").innerHTML = _noDeposit
+        ? `طلبك من غير ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong>. ابعتي الطلب عبر زر واتساب بالأسفل للتأكيد.`
+        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${order.depositRequired} ج.م (${getDepositPercent()}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
+      const _chip = document.getElementById("modal-order-status-chip");
+      if (_chip) _chip.textContent = _noDeposit ? "قيد المراجعة — الدفع عند الاستلام" : "قيد المراجعة — بانتظار الديبوزت";
+      const _note = document.getElementById("modal-order-status-note");
+      if (_note) _note.textContent = _noDeposit
+        ? "هنأكد طلبك برسالة واتساب، والدفع بالكامل للمندوب عند الاستلام مع المعاينة. احتفظي برقم الطلب للمتابعة."
+        : "هنأكد طلبك أول ما يوصلنا تحويل الديبوزت، وهنبعتلك رسالة واتساب بالتأكيد. احتفظي برقم الطلب للمتابعة.";
+      const _payBox = document.getElementById("modal-payment-details");
+      if (_payBox) _payBox.classList.toggle("hidden", _noDeposit);
 
       const linkEl = document.getElementById("modal-whatsapp-launch-link");
       if (linkEl) linkEl.href = waUrl;
@@ -5437,9 +5599,11 @@
             ${isOrderPaidInFull(order)
               ? `<div>✅ خالص — مدفوع بالكامل: <strong>${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م</strong></div>
             <div>المتبقي: <strong>0 ج.م</strong></div>`
-              : `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? order.depositPercent : (Number(order.grandTotal) > 0 ? Math.round((Number(order.depositRequired) || 0) * 100 / Number(order.grandTotal)) : getDepositPercent())}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
-            <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>`}
-            <div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>
+              : (Number(order.depositRequired) > 0
+                ? `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? order.depositPercent : (Number(order.grandTotal) > 0 ? Math.round((Number(order.depositRequired) || 0) * 100 / Number(order.grandTotal)) : getDepositPercent())}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
+            <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>`
+                : `<div>بدون ديبوزت — الدفع بالكامل عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>`)}
+            ${Number(order.depositRequired) > 0 ? `<div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>` : ""}
           </div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
         </div>`;
@@ -8389,6 +8553,16 @@
     // System back button on phones closes the quick view instead of leaving the store.
     window.addEventListener("popstate", () => {
       const modal = document.getElementById("quick-view-modal");
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("product") || params.get("productId") || params.get("p");
+      if (id) {
+        // Forward/back landed on a product URL: show that product.
+        const product = appState.products.find(p => p.id === id);
+        if (product && isVisibleCatalogProduct(product)) {
+          if (_quickViewProductId !== id || modal.classList.contains("hidden")) openQuickViewModal(id);
+          return;
+        }
+      }
       if (modal && !modal.classList.contains("hidden")) {
         closeQuickViewModal(true);
       }
@@ -8458,9 +8632,16 @@
       // The old localStorage list is only a last resort after ten seconds.
       renderProductsLoading();
       loadProductsCache();
-      loadLightProductCatalog().catch(e => {
+      loadLightProductCatalog().then(() => {
+        openProductFromUrlParam();
+      }).catch(e => {
         console.warn("Light products load error:", e?.code || e?.message || e);
         showProductsLoadError(e);
+        // Offline/cache path: open the deep-linked product if we have it;
+        // never toast "not found" on a load failure.
+        const _dlId = new URLSearchParams(window.location.search).get("product");
+        const _dlProd = _dlId && appState.products.find(p => p.id === _dlId);
+        if (_dlProd && isVisibleCatalogProduct(_dlProd)) { _deepLinkHandled = true; openQuickViewModal(_dlId); }
       });
       document.addEventListener("visibilitychange", refreshLightCatalogIfStale);
       _productsFallbackTimer = setTimeout(() => {
