@@ -132,6 +132,8 @@
     :focus-visible { outline: 2px solid #9E5662; outline-offset: 2px; }
     html.dark :focus-visible { outline-color: #D49B9E; }
     .rose-gold-gradient:hover { background: #9E5662; }
+    .text-rose-readable { color: #9E5662; }
+    html.dark .text-rose-readable { color: #E3B7BC; }
     h1, h2 { text-wrap: balance; }
     p { text-wrap: pretty; }
     @media (prefers-reduced-motion: reduce) {
@@ -428,7 +430,7 @@
   <!-- 1. SLIM ANNOUNCEMENT BAR & STICKY BOUTIQUE HEADER                     -->
   <!-- ===================================================================== -->
   <div class="bg-blush-soft/90 border-b border-blush-border py-1.5 px-3 text-center text-[11px] sm:text-xs font-medium text-plum-muted">
-    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>شحن لجميع المحافظات</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rosegold font-bold">حجز بديبوزت 25%</span><span id="free-shipping-note" class="text-rosegold font-bold hidden"></span></span>
+    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>شحن لجميع المحافظات</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rose-readable font-bold">حجز بديبوزت 25%</span><span id="free-shipping-note" class="text-rose-readable font-bold hidden"></span></span>
   </div>
 
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blush-border">
@@ -560,9 +562,9 @@
   <div id="storefront-view" class="flex-1">
 
     <!-- 2. HERO: large editorial headline, catalog starts right below -->
-    <section class="px-3 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-6 sm:pb-10">
+    <section class="px-3 sm:px-6 lg:px-8 pt-6 sm:pt-16 pb-4 sm:pb-10">
       <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-5 lg:gap-10 items-end">
-        <h1 class="lg:col-span-8 font-amiri text-[2.6rem] sm:text-6xl lg:text-7xl font-bold text-plum leading-[1.15]">
+        <h1 class="lg:col-span-8 font-amiri text-[1.9rem] sm:text-6xl lg:text-7xl font-bold text-plum leading-[1.2]">
           أناقة هادية<br>وتفاصيل تليق بيكي
         </h1>
         <p id="hero-subtext" class="lg:col-span-4 text-sm sm:text-base text-plum-muted leading-relaxed lg:pb-3">
@@ -651,7 +653,7 @@
             <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">الأكثر طلباً وعروض رزان</h2>
             <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">باكدجات التوفير والقطع الأعلى مبيعاً</p>
           </div>
-          <button type="button" onclick="selectCategoryAndScroll('العروض')" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4 shrink-0 cursor-pointer">
+          <button type="button" onclick="selectCategoryAndScroll('العروض')" class="text-xs font-bold text-rose-readable underline underline-offset-4 shrink-0 cursor-pointer">
             عرض كل العروض ←
           </button>
         </div>
@@ -1020,7 +1022,7 @@
             <h3 class="text-xs sm:text-sm font-extrabold text-plum">نظام الدفع بالديبوزت (عربون جدية الحجز)</h3>
           </div>
           <p id="cart-deposit-explanation" class="text-[11px] sm:text-xs text-plum leading-relaxed">
-            لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rosegold">ديبوزت 25% من إجمالي الطلب</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم من إجمالي الفاتورة والباقي يُدفع عند الاستلام مع المندوب.
+            لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت 25% من إجمالي الطلب</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم من إجمالي الفاتورة والباقي يُدفع عند الاستلام مع المندوب.
           </p>
 
           <div class="grid grid-cols-1 gap-2 pt-1">
@@ -1198,7 +1200,7 @@
         <span dir="ltr" style="unicode-bidi:isolate" class="px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-extrabold" id="modal-order-ref">#RZ-123456</span>
         <h3 class="text-lg sm:text-xl font-extrabold text-plum mt-2">تم تجهيز طلبك بنجاح!</h3>
         <p id="modal-deposit-reminder" class="text-xs sm:text-sm text-plum-muted mt-1.5 leading-relaxed">
-          لإتمام حجز القطع، يرجى تحويل <strong class="text-rosegold">ديبوزت 25% من إجمالي الطلب</strong> وإرسال صورة التحويل (سكرين شوت) في محادثة واتساب.
+          لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت 25% من إجمالي الطلب</strong> وإرسال صورة التحويل (سكرين شوت) في محادثة واتساب.
         </p>
       </div>
 
@@ -1310,7 +1312,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v34</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v36</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2798,7 +2800,11 @@
       const container = document.getElementById("category-tabs");
       if (!container) return;
 
-      container.innerHTML = FILTER_TABS.map(tab => {
+      const _visibleForTabs = appState.products.filter(isVisibleCatalogProduct);
+      const _tabsToShow = FILTER_TABS.filter(tab => tab === "الكل" || tab === appState.selectedCategory ||
+        (tab === "العروض" ? _visibleForTabs.some(p => p.isOffer || p.oldPrice)
+                          : _visibleForTabs.some(p => p.category === tab)));
+      container.innerHTML = _tabsToShow.map(tab => {
         const isActive = appState.selectedCategory === tab;
         const visibleProducts = appState.products.filter(isVisibleCatalogProduct);
       const count = tab === "الكل"
