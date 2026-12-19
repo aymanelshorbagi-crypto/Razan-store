@@ -220,6 +220,7 @@
     html.dark .border-gray-200 { border-color: rgba(180,165,172,.40) !important; }
     html.dark .bg-rose-100 { background-color: rgba(120,40,60,.42) !important; }
     html.dark .bg-plum { background-color: #6b4350 !important; }
+    html.dark #mobile-nav-next { background-color: #33222a; color: #E3B7BC; border-color: #D49B9E; }
     html.dark .border-blush-border { border-color: #4a2f39 !important; }
     html.dark .rose-gold-soft-gradient { background: linear-gradient(135deg, #2b1b1f 0%, #33222a 55%, #3a2530 100%) !important; }
     html.dark header, html.dark footer { background-color: rgba(43,27,31,.95) !important; }
@@ -775,7 +776,7 @@
     <section class="bg-blush-soft/75 rounded-3xl p-5 sm:p-7 border border-blush-border">
       <h2 class="text-base sm:text-lg font-extrabold text-plum mb-4 flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-rosegold shrink-0"></span>
-        <span>خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)</span>
+        <span id="steps-heading">خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)</span>
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
@@ -795,7 +796,7 @@
         <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">3</div>
           <h3 class="text-sm font-extrabold text-plum">استلمي شحنتك وادفعي الباقي عند الاستلام</h3>
-          <p class="text-xs text-plum-muted mt-1.5 leading-relaxed">
+          <p class="text-xs text-plum-muted mt-1.5 leading-relaxed" id="step3-desc">
             يُخصم مبلغ الديبوزت بالكامل من إجمالي الفاتورة، وتدفعي المتبقي فقط للمندوب عند استلام الشحنة مع حق المعاينة الكاملة.
           </p>
         </div>
@@ -935,11 +936,11 @@
         <p class="text-xs text-plum-muted mb-4">عندك سؤال عن مقاس معين أو ترشيح قطعة؟ اكتبي رسالتك وهنرد عليكِ فوراً.</p>
         <form onsubmit="submitQuickContactWhatsApp(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-plum mb-1">الاسم *</label>
+            <label for="contact-form-name" class="block text-xs font-bold text-plum mb-1">الاسم *</label>
             <input type="text" id="contact-form-name" required placeholder="اسمك الكريم" class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-plum mb-1">نوع الاستفسار</label>
+            <label for="contact-form-topic" class="block text-xs font-bold text-plum mb-1">نوع الاستفسار</label>
             <select id="contact-form-topic" class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
               <option value="استفسار عن مقاس بيجامة">استفسار عن مقاس بيجامة</option>
               <option value="استفسار عن إكسسوارات أو ملابس">استفسار عن إكسسوارات أو ملابس</option>
@@ -948,7 +949,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-plum mb-1">رسالتك *</label>
+            <label for="contact-form-msg" class="block text-xs font-bold text-plum mb-1">رسالتك *</label>
             <textarea id="contact-form-msg" rows="3" required placeholder="اكتبي تفاصيل استفسارك هنا..." class="w-full rounded-xl border border-blush-border bg-blush/50 px-3.5 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold"></textarea>
           </div>
           <button type="submit" class="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
@@ -1037,7 +1038,7 @@
   <!-- 5. SLIDE-OVER CART DRAWER, DEPOSIT BOX & WHATSAPP CHECKOUT            -->
   <!-- ===================================================================== -->
   <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 z-50 hidden bg-plum/45 backdrop-blur-sm transition-opacity"></div>
-  <aside id="cart-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-full sm:w-[470px] bg-blush shadow-2xl border-r border-blush-border transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
+  <aside id="cart-drawer" role="dialog" aria-modal="true" tabindex="-1" aria-label="سلة التسوق وتأكيد الطلب" inert class="fixed top-0 left-0 bottom-0 z-50 w-full sm:w-[470px] bg-blush shadow-2xl border-r border-blush-border transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
     
     <!-- Drawer Top Header -->
     <div class="px-5 py-4 bg-white border-b border-blush-border flex items-center justify-between shrink-0">
@@ -1377,7 +1378,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v54</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v55</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1418,47 +1419,47 @@
       <div id="admin-panel-settings" class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-6">
         <div>
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-4">تحديث بيانات الاستلام والديبوزت</h3>
-          <form onsubmit="saveAdminSettings(event)" class="space-y-4">
+          <form id="admin-settings-form" onsubmit="saveAdminSettings(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رقم واتساب لاستقبال الطلبات *</label>
+                <label for="admin-set-whatsapp" class="block text-xs font-bold text-plum mb-1">رقم واتساب لاستقبال الطلبات *</label>
                 <input type="text" id="admin-set-whatsapp" dir="ltr" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رقم واتساب ثانٍ لاستقبال الطلبات (اختياري)</label>
+                <label for="admin-set-whatsapp2" class="block text-xs font-bold text-plum mb-1">رقم واتساب ثانٍ لاستقبال الطلبات (اختياري)</label>
                 <input type="text" id="admin-set-whatsapp2" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">نسبة الديبوزت % *</label>
+                <label for="admin-set-deposit" class="block text-xs font-bold text-plum mb-1">نسبة الديبوزت % *</label>
                 <input type="number" id="admin-set-deposit" min="0" max="50" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رقم فودافون كاش *</label>
+                <label for="admin-set-vodafone" class="block text-xs font-bold text-plum mb-1">رقم فودافون كاش *</label>
                 <input type="text" id="admin-set-vodafone" dir="ltr" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">عنوان إنستاباي (InstaPay) *</label>
+                <label for="admin-set-instapay" class="block text-xs font-bold text-plum mb-1">عنوان إنستاباي (InstaPay) *</label>
                 <input type="text" id="admin-set-instapay" dir="ltr" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط صفحة فيسبوك</label>
+                <label for="admin-set-facebook" class="block text-xs font-bold text-plum mb-1">رابط صفحة فيسبوك</label>
                 <input type="url" id="admin-set-facebook" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط إنستجرام</label>
+                <label for="admin-set-instagram" class="block text-xs font-bold text-plum mb-1">رابط إنستجرام</label>
                 <input type="url" id="admin-set-instagram" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط تيك توك</label>
+                <label for="admin-set-tiktok" class="block text-xs font-bold text-plum mb-1">رابط تيك توك</label>
                 <input type="url" id="admin-set-tiktok" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط Worker بوسطة (لإنشاء الشحنات)</label>
+                <label for="admin-set-bosta-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker بوسطة (لإنشاء الشحنات)</label>
                 <input type="url" id="admin-set-bosta-worker" dir="ltr" placeholder="https://razan-bosta.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">رابط الـ Worker اللي بينشئ شحنات بوسطة — بيتجاب من Cloudflare بعد نشر ملف bosta-worker.js. من غيره زرار "إنشاء شحنة بوسطة" مش هيشتغل.</p>
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط Worker بوستات فيسبوك</label>
+                <label for="admin-set-facebook-feed-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker بوستات فيسبوك</label>
                 <input type="url" id="admin-set-facebook-feed-worker" dir="ltr" placeholder="https://razan-facebook-feed.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات صفحة فيسبوك ويعرضها في قسم «جديدنا على فيسبوك». التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
                 <button type="button" onclick="testFacebookFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات فيسبوك</button>
@@ -1473,14 +1474,14 @@
                 <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط Worker الطلبات</label>
+                <label for="admin-set-order-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker الطلبات</label>
                 <input type="url" id="admin-set-order-worker" dir="ltr" placeholder="https://razan-order.aymanelshorbagi.workers.dev (الافتراضي)" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الطلبات بتتبعت دايمًا للـ Worker وهو اللي بيتحقق من الأسعار والمخزون وينقصه، فمفيش زائر يقدر يغيّر المخزون أو يزوّر سعر. لو الخانة فاضية بيُستخدم الرابط الافتراضي https://razan-order.aymanelshorbagi.workers.dev تلقائيًا، فالطلبات مش هتقف حتى لو الرابط اتمسح من الإعدادات.</p>
                 <button type="button" onclick="testOrderWorker()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار Worker الطلبات</button>
                 <p id="order-worker-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">رابط Worker الصور</label>
+                <label for="admin-set-image-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker الصور</label>
                 <input type="url" id="admin-set-image-worker" dir="ltr" placeholder="https://razan-images.aymanelshorbagi.workers.dev (الافتراضي)" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">صور المنتجات الجديدة بتترفع للـ Worker ده وتتخزن كروابط https بدل ما تتخزن جوه قاعدة البيانات، فالموقع يخف وصورة كل منتج تظهر في بيانات جوجل. لو الخانة فاضية بيُستخدم الرابط الافتراضي https://razan-images.aymanelshorbagi.workers.dev تلقائيًا. لو الـ Worker مش شغال الصورة بتتخزن بالطريقة القديمة ومفيش صورة بتضيع.</p>
                 <button type="button" onclick="testImageWorker()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار Worker الصور</button>
@@ -1492,11 +1493,11 @@
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-plum mb-1">نسخة احتياطية من بيانات المتجر</label>
                 <p class="text-[11px] text-plum-muted leading-relaxed">بينزّل ملف واحد فيه المنتجات والطلبات والإعدادات وأكواد الخصم وآراء العميلات من Firestore. اعملي نسخة كل أسبوع واحفظيها في مكان خاص، لأن الملف فيه بيانات عميلات وماينفعش يتبعت لحد.</p>
-                <button type="button" onclick="downloadStoreBackup()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">تنزيل نسخة احتياطية الآن</button>
+                <button id="store-backup-btn" type="button" onclick="downloadStoreBackup()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">تنزيل نسخة احتياطية الآن</button>
                 <p id="store-backup-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-plum mb-1">شفافية الزجاج <span id="admin-set-glass-value" class="text-rosegold">68%</span></label>
+                <label for="admin-set-glass" class="block text-xs font-bold text-plum mb-1">شفافية الزجاج <span id="admin-set-glass-value" class="text-rosegold">68%</span></label>
                 <input type="range" id="admin-set-glass" min="20" max="95" step="1" value="68" oninput="previewGlassOpacity(this.value)" class="w-full cursor-pointer" />
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">كل ما الرقم يزيد الزجاج يبقى أتقل وأوضح، وكل ما يقل يبقى شفاف أكتر. التغيير بيبان فوراً على المتجر، وبيتحفظ لما تدوسي "حفظ الإعدادات".</p>
               </div>
@@ -1512,16 +1513,16 @@
           <p class="text-[11px] text-plum-muted mb-3 leading-relaxed">كل طلب جديد هيتبعت إيميل تلقائياً للإيميل الثابت في خانة To Email جوه قالب EmailJS — حتى لو العميلة ما بعتتش واتساب. الخطوات: اعملي حساب مجاني على emailjs.com بحساب جوجل، اربطي Gmail كخدمة (Add New Service)، اعملي قالب إيميل (Email Templates) وحطي إيميلك ثابت في خانة To Email والمتغيرات اللي تحت في المحتوى، وبعدين حطي هنا الـ Public Key والـ Service ID والـ Template ID واضغطي حفظ الإعدادات. متغيرات القالب: <span dir="ltr">{{order_id}} {{customer_name}} {{customer_phone}} {{governorate}} {{address}} {{items_text}} {{subtotal}} {{discount}} {{promo_code}} {{shipping}} {{grand_total}} {{deposit_required}} {{remaining}} {{deposit_method}} {{created_at}}</span></p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">Public Key</label>
-              <input type="text" id="admin-set-emailjs-key" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+              <label for="admin-set-emailjs-key" class="block text-xs font-bold text-plum mb-1">Public Key</label>
+              <input type="text" id="admin-set-emailjs-key" form="admin-settings-form" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">Service ID</label>
-              <input type="text" id="admin-set-emailjs-service" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+              <label for="admin-set-emailjs-service" class="block text-xs font-bold text-plum mb-1">Service ID</label>
+              <input type="text" id="admin-set-emailjs-service" form="admin-settings-form" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">Template ID</label>
-              <input type="text" id="admin-set-emailjs-template" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+              <label for="admin-set-emailjs-template" class="block text-xs font-bold text-plum mb-1">Template ID</label>
+              <input type="text" id="admin-set-emailjs-template" form="admin-settings-form" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
           </div>
           <div class="flex flex-wrap gap-2 mt-4">
@@ -1555,7 +1556,7 @@
             المطلوب بس <strong>الاسم والسعر</strong>، والباقي اختياري (لو سبتيه فاضي: القسم الافتراضي تحت، والمخزون 10). الصور بتضيفيها بعد كده من زر القلم على كل منتج.</p>
           <textarea id="bulk-prod-text" rows="7" dir="rtl" placeholder="بيجامة ستان روز | 550&#10;بيجامة قطن سادة | 480 | بيجامات | 20&#10;طقم إكسسوارات ذهبي | 250 | إكسسوارات | 15 | 320&#10;تيشيرت أوفر سايز | 390 | ملابس | 12 | 450 | S, M, L" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rosegold/40 font-semibold leading-7"></textarea>
           <div class="flex flex-wrap items-center gap-2 mt-3">
-            <label class="text-xs font-bold text-plum">القسم الافتراضي:</label>
+            <label for="bulk-prod-cat" class="text-xs font-bold text-plum">القسم الافتراضي:</label>
             <select id="bulk-prod-cat" class="rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs font-bold text-plum">
               <option value="بيجامات">بيجامات</option>
               <option value="إكسسوارات">إكسسوارات</option>
@@ -1572,11 +1573,11 @@
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-4">+ إضافة منتج جديد</h3>
           <form onsubmit="handleAdminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">اسم المنتج *</label>
+              <label for="add-prod-name" class="block text-xs font-bold text-plum mb-1">اسم المنتج *</label>
               <input type="text" id="add-prod-name" required placeholder="مثال: بيجامة ستان تركي - روز" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">القسم *</label>
+              <label for="add-prod-cat" class="block text-xs font-bold text-plum mb-1">القسم *</label>
               <select id="add-prod-cat" onchange="handleAdminCatDefaultVariants(this.value)" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
                 <option value="بيجامات">بيجامات</option>
                 <option value="إكسسوارات">إكسسوارات</option>
@@ -1587,27 +1588,27 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">السعر (ج.م) *</label>
+                <label for="add-prod-price" class="block text-xs font-bold text-plum mb-1">السعر (ج.م) *</label>
                 <input type="number" step="any" id="add-prod-price" required min="1" placeholder="550" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-plum mb-1">المخزون *</label>
+                <label for="add-prod-stock" class="block text-xs font-bold text-plum mb-1">المخزون *</label>
                 <input type="number" step="1" id="add-prod-stock" required min="0" value="10" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
+              <label for="add-prod-oldprice" class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
               <input type="number" step="any" id="add-prod-oldprice" min="0" placeholder="مثال: 720 — اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
-              <label class="flex items-center gap-2 text-xs font-bold text-plum cursor-pointer"><input type="checkbox" id="add-prod-isoffer" class="accent-rosegold" /> عرض خاص — يظهر في قسم العروض</label>
               <p class="text-[10px] text-plum-muted mt-1">لو كتبت سعر أعلى من سعر البيع، هيظهر السعر القديم مشطوب وشارة خصم % على المنتج.</p>
+              <label class="flex items-center gap-2 mt-2 text-xs font-bold text-plum cursor-pointer"><input type="checkbox" id="add-prod-isoffer" class="accent-rosegold" /> عرض خاص — يظهر في قسم العروض</label>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">المقاسات (بفاصلة)</label>
+              <label for="add-prod-sizes" class="block text-xs font-bold text-plum mb-1">المقاسات (بفاصلة)</label>
               <input type="text" id="add-prod-sizes" value="S, M, L, XL" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               <button type="button" onclick="setOneSize('add')" class="mt-1.5 px-3 py-1 rounded-full bg-blush-tint text-rosegold text-[11px] font-bold hover:bg-rosegold hover:text-white transition-colors cursor-pointer">مقاس موحد (One Size)</button>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">وصف المقاس (اختياري)</label>
+              <label for="add-prod-sizenote" class="block text-xs font-bold text-plum mb-1">وصف المقاس (اختياري)</label>
               <input type="text" id="add-prod-sizenote" placeholder="مثال: يلبس من 50 لـ 85 كيلو — موديل واسع" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               <p class="text-[10px] text-plum-muted mt-1">الوصف ده بيظهر للعميلة تحت أزرار المقاسات جوا المنتج.</p>
             </div>
@@ -1620,7 +1621,7 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">رابط الصورة (اختياري)</label>
+              <label for="add-prod-img" class="block text-xs font-bold text-plum mb-1">رابط الصورة (اختياري)</label>
               <input type="url" id="add-prod-img" placeholder="https://..." class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               <div class="flex items-center gap-2 mt-2">
                 <input type="file" id="add-prod-img-file" accept="image/*" multiple class="hidden" onchange="handleProductImageFile(this, 'add')" />
@@ -1632,7 +1633,7 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">وصف الخامة</label>
+              <label for="add-prod-desc" class="block text-xs font-bold text-plum mb-1">وصف الخامة</label>
               <input type="text" id="add-prod-desc" placeholder="خامة ناعمة ومريحة..." class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
@@ -1662,23 +1663,23 @@
           <h3 class="text-sm font-extrabold text-plum">إضافة كود خصم جديد</h3>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">الكود *</label>
+              <label for="promo-new-code" class="block text-xs font-bold text-plum mb-1">الكود *</label>
               <input type="text" id="promo-new-code" dir="ltr" placeholder="RAZAN10" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm font-bold focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">نوع الخصم</label>
+              <label for="promo-new-type" class="block text-xs font-bold text-plum mb-1">نوع الخصم</label>
               <select id="promo-new-type" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
                 <option value="percent">نسبة %</option>
                 <option value="fixed">مبلغ ثابت (ج.م)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">قيمة الخصم *</label>
-              <input type="number" id="promo-new-value" min="1" placeholder="10" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+              <label for="promo-new-value" class="block text-xs font-bold text-plum mb-1">قيمة الخصم *</label>
+              <input type="number" id="promo-new-value" step="any" min="0" placeholder="10" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               <p class="text-[10px] text-plum-muted mt-1">لو النوع نسبة، اكتبي الرقم بس (10 = خصم 10%). النسبة القصوى 90%.</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">حد أدنى للطلب (ج.م)</label>
+              <label for="promo-new-min" class="block text-xs font-bold text-plum mb-1">حد أدنى للطلب (ج.م)</label>
               <input type="number" id="promo-new-min" min="0" value="0" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
           </div>
@@ -1686,7 +1687,7 @@
             <input type="checkbox" id="promo-new-active" checked class="accent-[#B76E79]" /> الكود مفعّل
           </label>
           <button type="button" onclick="addAdminPromo()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة الكود</button>
-          <p class="text-[11px] text-plum-muted leading-relaxed">العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. الديبوزت 25% بيتحسب بعد الخصم، والشحن المجاني (فوق 1200 ج.م) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.</p>
+          <p id="promo-panel-note" class="text-[11px] text-plum-muted leading-relaxed">العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. الديبوزت 25% بيتحسب بعد الخصم، والشحن المجاني (فوق 1200 ج.م) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.</p>
         </div>
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">أكواد الخصم الحالية</h3>
@@ -1700,11 +1701,11 @@
           <p class="text-[11px] text-plum-muted leading-relaxed">بعد ما العميلة تستلم طلبها، اطلبي منها تقييم على واتساب، وبعدين ضيفيه هنا — الاسم والتقييم والكلام زي ما قالته بالظبط، من غير تعديل.</p>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">اسم العميلة *</label>
+              <label for="review-new-name" class="block text-xs font-bold text-plum mb-1">اسم العميلة *</label>
               <input type="text" id="review-new-name" placeholder="مثال: سارة" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-plum mb-1">التقييم (نجوم)</label>
+              <label for="review-new-stars" class="block text-xs font-bold text-plum mb-1">التقييم (نجوم)</label>
               <select id="review-new-stars" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
                 <option value="5">★★★★★ (5)</option>
                 <option value="4">★★★★☆ (4)</option>
@@ -1712,11 +1713,11 @@
               </select>
             </div>
             <div class="col-span-2">
-              <label class="block text-xs font-bold text-plum mb-1">كلام العميلة *</label>
+              <label for="review-new-text" class="block text-xs font-bold text-plum mb-1">كلام العميلة *</label>
               <textarea id="review-new-text" rows="2" placeholder="مثال: الخامة ممتازة والمقاس مضبوط، والتوصيل كان سريع" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold"></textarea>
             </div>
             <div class="col-span-2">
-              <label class="block text-xs font-bold text-plum mb-1">المنتج (اختياري)</label>
+              <label for="review-new-product" class="block text-xs font-bold text-plum mb-1">المنتج (اختياري)</label>
               <input type="text" id="review-new-product" placeholder="مثال: طقم شتوي أنيق" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
           </div>
@@ -1740,11 +1741,11 @@
       </div>
       <form onsubmit="saveEditProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-plum mb-1">اسم المنتج *</label>
+          <label for="edit-prod-name" class="block text-xs font-bold text-plum mb-1">اسم المنتج *</label>
           <input type="text" id="edit-prod-name" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">القسم *</label>
+          <label for="edit-prod-cat" class="block text-xs font-bold text-plum mb-1">القسم *</label>
           <select id="edit-prod-cat" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold">
             <option value="غير مصنف">غير مصنف (مسودة فيسبوك)</option>
             <option value="بيجامات">بيجامات</option>
@@ -1755,29 +1756,30 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">الشارة (اختياري)</label>
+          <label for="edit-prod-badge" class="block text-xs font-bold text-plum mb-1">الشارة (اختياري)</label>
           <input type="text" id="edit-prod-badge" placeholder="مثال: الأكثر طلباً" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">السعر (ج.م) — فاضي للمسودة</label>
+          <label for="edit-prod-price" class="block text-xs font-bold text-plum mb-1">السعر (ج.م) — فاضي للمسودة</label>
           <input type="number" step="any" id="edit-prod-price" min="0" placeholder="اكتبي السعر قبل النشر" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
+          <label for="edit-prod-oldprice" class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
           <input type="number" step="any" id="edit-prod-oldprice" min="0" placeholder="اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
-          <label class="flex items-center gap-2 text-xs font-bold text-plum cursor-pointer"><input type="checkbox" id="edit-prod-isoffer" class="accent-rosegold" /> عرض خاص — يظهر في قسم العروض (قسم العروض = عرض تلقائياً)</label>
+          <p class="text-[10px] text-plum-muted mt-1">لو كتبت سعر أعلى من سعر البيع، هيظهر السعر القديم مشطوب وشارة خصم % على المنتج.</p>
+          <label class="flex items-center gap-2 mt-2 text-xs font-bold text-plum cursor-pointer"><input type="checkbox" id="edit-prod-isoffer" class="accent-rosegold" /> عرض خاص — يظهر في قسم العروض (قسم العروض = عرض تلقائياً)</label>
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">المخزون *</label>
+          <label for="edit-prod-stock" class="block text-xs font-bold text-plum mb-1">المخزون *</label>
           <input type="number" step="1" id="edit-prod-stock" required min="0" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">المقاسات (بفاصلة)</label>
+          <label for="edit-prod-sizes" class="block text-xs font-bold text-plum mb-1">المقاسات (بفاصلة)</label>
           <input type="text" id="edit-prod-sizes" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
           <button type="button" onclick="setOneSize('edit')" class="mt-1.5 px-3 py-1 rounded-full bg-blush-tint text-rosegold text-[11px] font-bold hover:bg-rosegold hover:text-white transition-colors cursor-pointer">مقاس موحد (One Size)</button>
         </div>
         <div>
-          <label class="block text-xs font-bold text-plum mb-1">وصف المقاس (اختياري)</label>
+          <label for="edit-prod-sizenote" class="block text-xs font-bold text-plum mb-1">وصف المقاس (اختياري)</label>
           <input type="text" id="edit-prod-sizenote" placeholder="مثال: يلبس من 50 لـ 85 كيلو — موديل واسع" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div class="sm:col-span-2">
@@ -1789,7 +1791,7 @@
           </div>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-plum mb-1">رابط الصورة (اتركيه فاضياً للإبقاء على الصورة الحالية)</label>
+          <label for="edit-prod-img" class="block text-xs font-bold text-plum mb-1">رابط الصورة (اتركيه فاضياً للإبقاء على الصورة الحالية)</label>
           <input type="url" id="edit-prod-img" placeholder="https://..." class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
           <div class="flex items-center gap-2 mt-2">
             <input type="file" id="edit-prod-img-file" accept="image/*" multiple class="hidden" onchange="handleProductImageFile(this, 'edit')" />
@@ -1801,7 +1803,7 @@
           </div>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-plum mb-1">وصف الخامة / وصف البوست</label>
+          <label for="edit-prod-desc" class="block text-xs font-bold text-plum mb-1">وصف الخامة / وصف البوست</label>
           <textarea id="edit-prod-desc" rows="3" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold"></textarea>
         </div>
         <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-1">
@@ -1891,7 +1893,7 @@
         prod.images = prod.image ? [prod.image] : [];
       }
       if (!prod.image && prod.images.length) prod.image = prod.images[0];
-      if (prod._fullLoaded === true) prod.imageCount = prod.images.length;
+      if (prod._fullLoaded !== false) prod.imageCount = prod.images.length;
     }
     function mergeProductRecord(existing, incoming) {
       if (!existing) return incoming;
@@ -1900,7 +1902,7 @@
         !!((Array.isArray(existing.images) && existing.images.length) || existing.image);
       if (incoming._fullLoaded === false && existingHasFullImages) {
         const photosChanged =
-          (incoming.thumbnail && existing.thumbnail && incoming.thumbnail !== existing.thumbnail) ||
+          ((incoming.thumbnail || existing.thumbnail) && incoming.thumbnail !== existing.thumbnail) ||
           (incoming.imageCount != null && existing.imageCount != null && incoming.imageCount !== existing.imageCount);
         const merged = {
           ...existing,
@@ -1939,15 +1941,12 @@
     // then the Facebook post/import time. Ties keep the old id order.
     function productSortTime(p) {
       if (!p || typeof p !== "object") return 0;
-      const candidates = [
-        Number(p.publishedAt) || 0,
-        Number(p.createdAtTs) || 0,
-        Number(p.createdAt) || 0,
-      ];
+      const _timeOf = v => (typeof v === "number" && Number.isFinite(v)) ? v : (typeof v === "string" && v.trim() ? (Number(v) || Date.parse(v) || 0) : 0);
+      const candidates = [_timeOf(p.publishedAt), _timeOf(p.createdAtTs), _timeOf(p.createdAt)];
       const idMatch = String(p.id || "").match(/^rz-(\d{10,})(?:-\d+)?$/);
       if (idMatch) candidates.push(Number(idMatch[1]) || 0);
       if (!candidates.some(v => v > 0)) {
-        candidates.push(Number(p.importedAt) || 0);
+        candidates.push(_timeOf(p.importedAt));
         candidates.push(Date.parse(p.facebookCreatedTime || "") || 0);
       }
       return Math.max(...candidates);
@@ -2044,7 +2043,6 @@
       if (/^https?:\/\//.test(img || "")) return img;
       if (colorImageIndex(prod) === 0 && prod.thumbnail && String(prod.thumbnail).length <= 80000) return prod.thumbnail;
       if (img && String(img).length <= 80000) return img;
-      if (prod.thumbnail && String(prod.thumbnail).length <= 80000) return prod.thumbnail;
       return "";
     }
     function smallStoredImage(img) {
@@ -2069,6 +2067,7 @@
     }
     let _quickViewProductId = null;
     let _quickViewImgIdx = 0;
+    let _qvColorJumpPending = false;
 
     // Switch the main image in the quick-view gallery (index is a number, safe for inline onclick).
     // The index wraps around, so swiping past the last photo returns to the first one.
@@ -2076,6 +2075,7 @@
       const prod = appState.products.find(p => p.id === _quickViewProductId);
       const imgs = prod ? getProductImages(prod) : [];
       if (!imgs.length) return;
+      _qvColorJumpPending = false;
       _quickViewImgIdx = ((idx % imgs.length) + imgs.length) % imgs.length;
       const main = document.getElementById("quick-view-main-img");
       if (main && imgs[_quickViewImgIdx]) {
@@ -2274,7 +2274,7 @@
       if (mediaType.includes("video") || mediaType.includes("reel")) return true;
       const permalink = String(post?.permalink || "").toLowerCase();
       return permalink.includes("/reel/") || permalink.includes("/reels/") ||
-        permalink.includes("/videos/") || permalink.includes("/watch");
+        permalink.includes("/videos/") || /\/watch(\/|\?|$)/.test(permalink);
     }
 
     function encodeCanvasDataUrl(canvas, quality) {
@@ -2436,8 +2436,11 @@
         }
         const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
         if (savedOrders) {
-          appState.orders = JSON.parse(savedOrders) || [];
-          appState.orders.forEach(normalizeOrderStatus);
+          const parsedOrders = JSON.parse(savedOrders);
+          if (Array.isArray(parsedOrders)) {
+            appState.orders = parsedOrders;
+            appState.orders.forEach(normalizeOrderStatus);
+          }
         }
         const savedPromos = localStorage.getItem(STORAGE_KEYS.PROMOS);
         if (savedPromos) {
@@ -2630,6 +2633,7 @@
         renderCategoryTabs();
         renderProductsGrid();
         updateCartBadge();
+        renderCartDrawer();
         return true;
       } finally {
         _productsCacheSettled = true;
@@ -2715,6 +2719,10 @@
       // the cart applies, so the text is built from the cart's own constant.
       // If that ever fails, the span stays hidden and the bar is unchanged.
       renderFreeShippingNote();
+      const _sh = document.getElementById("steps-heading"); if (_sh) _sh.textContent = depPct > 0 ? "خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)" : "خطوات تأكيد الطلب — الدفع عند الاستلام";
+      const _s3 = document.getElementById("step3-desc"); if (_s3) _s3.textContent = depPct > 0 ? "يُخصم مبلغ الديبوزت بالكامل من إجمالي الفاتورة، وتدفعي المتبقي فقط للمندوب عند استلام الشحنة مع حق المعاينة الكاملة." : "ادفعي إجمالي الطلب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة.";
+      const _pn = document.getElementById("promo-panel-note");
+      if (_pn) _pn.textContent = `العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. ${depPct > 0 ? `الديبوزت ${depPct}% بيتحسب بعد الخصم` : "مفيش ديبوزت — الدفع بالكامل عند الاستلام"}، والشحن المجاني (من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.`;
 
       const heroSub = document.getElementById("hero-subtext");
       if (heroSub) {
@@ -2733,8 +2741,8 @@
       const _setTel = (el, num) => {
         if (!el) return;
         el.textContent = num || "—";
-        const d = String(num || "").replace(/\D/g, "");
-        if (d) el.href = "tel:+" + (d.startsWith("20") ? d : "20" + d.replace(/^0/, ""));
+        const d = normalizeArabicDigits(num || "").replace(/\D/g, "").replace(/^00/, "");
+        if (d) el.href = "tel:+" + (d.startsWith("20") ? d : "20" + d.replace(/^0/, "")); else el.removeAttribute("href");
       };
 
       const vfCart = document.getElementById("cart-vf-number");
@@ -2768,10 +2776,10 @@
         ["footer-social-tiktok", appState.settings.tiktokUrl],
         ["footer-social-facebook", appState.settings.facebookUrl],
       ];
-      const _safeSocialUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
-      socialLinks.forEach(([id, url]) => { const el = document.getElementById(id); const safe = _safeSocialUrl(url); if (el && safe) el.href = safe; });
+      const _safeSocialUrl = u => /^https:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+      socialLinks.forEach(([id, url]) => { const el = document.getElementById(id); const safe = _safeSocialUrl(url); if (el) { if (safe) el.href = safe; else el.removeAttribute("href"); } });
       const fbFeedPageLink = document.getElementById("facebook-feed-page-link");
-      if (fbFeedPageLink && _safeSocialUrl(appState.settings.facebookUrl)) fbFeedPageLink.href = _safeSocialUrl(appState.settings.facebookUrl);
+      if (fbFeedPageLink) { const _fbSafe = _safeSocialUrl(appState.settings.facebookUrl); if (_fbSafe) fbFeedPageLink.href = _fbSafe; else fbFeedPageLink.removeAttribute("href"); }
       scheduleFacebookPostsLoad();
 
       const footerNote = document.getElementById("footer-deposit-note");
@@ -2979,7 +2987,7 @@
                           : _visibleForTabs.some(p => p.category === tab)));
       container.innerHTML = _tabsToShow.map(tab => {
         const isActive = appState.selectedCategory === tab;
-        const visibleProducts = appState.products.filter(isVisibleCatalogProduct);
+        const visibleProducts = _visibleForTabs;
       const count = tab === "الكل"
           ? visibleProducts.length
           : tab === "العروض"
@@ -3381,6 +3389,7 @@
     // selected color name and ring update (same pattern as selectVariant).
     window.selectColorQV = function (productId, color) {
       appState.selectedColors[productId] = color;
+      _qvColorJumpPending = true;
       _quickViewProductId = null; // force gallery to the color's photo
       openQuickViewModal(productId, true);
     };
@@ -3417,7 +3426,7 @@
           (product.description || product.fabric || product.category || "") +
           (Number(product.price) > 0 ? " — " + product.price + " ج.م" : ""));
         const img = getProductImages(product).find(u => /^https:\/\//i.test(String(u || "")));
-        if (img) set('meta[property="og:image"]', img);
+        set('meta[property="og:image"]', img || _origMeta.ogImage);
         set('meta[property="og:url"]', productDeepLink(product.id));
         const canon = document.querySelector('link[rel="canonical"]');
         if (canon) canon.href = productDeepLink(product.id);
@@ -3506,11 +3515,12 @@
       const _qvImgs = getProductImages(product);
       const isOut = product.stock <= 0;
       const safeIdJs = escapeJsStr(product.id);
-      const _sameQvProduct = _rerender && _quickViewProductId === product.id;
+      const _sameQvProduct = _rerender && _quickViewProductId === product.id && !_qvColorJumpPending;
       _quickViewProductId = product.id;
       _quickViewImgIdx = _sameQvProduct && _quickViewImgIdx < _qvImgs.length
         ? _quickViewImgIdx
         : colorImageIndex(product);
+      if (isFullProduct(product)) _qvColorJumpPending = false;
       const safeImg = sanitizeImageUrl(_qvImgs[_quickViewImgIdx] || primaryImage(product), fallbackSvg);
 
       body.innerHTML = `
@@ -3645,7 +3655,7 @@
           const cur = new URLSearchParams(window.location.search);
           const curId = cur.get("product") || cur.get("productId") || cur.get("p");
           if (curId !== product.id) {
-            history.pushState({ qv: true }, "", "?product=" + encodeURIComponent(product.id));
+            const _u = new URL(window.location.href); _u.searchParams.set("product", product.id); _u.searchParams.delete("productId"); _u.searchParams.delete("p"); history.pushState({ qv: true }, "", _u.pathname + _u.search + _u.hash);
             _quickViewHistoryPushed = true;
           }
           // curId === product.id: opened from a deep link (or back/forward) —
@@ -3758,11 +3768,12 @@
 
       const item = appState.cart[idx];
       const product = appState.products.find(p => p.id === item.productId);
-      if (product && !isVisibleCatalogProduct(product)) {
+      if ((product && !isVisibleCatalogProduct(product)) || (!product && _productsCloudReady)) {
         appState.cart.splice(idx, 1);
         persistCart();
         updateCartBadge();
         renderCartDrawer();
+        showToast("المنتج ده ما بقاش متاح، فشيلناه من السلة", "error");
         return;
       }
       const maxStock = product ? product.stock : 0;
@@ -3844,7 +3855,7 @@
     // per order in the cart drawer.
     // =========================================================================
     function normalizePromoCode(code) {
-      return (code || "").trim().toUpperCase().replace(/\s+/g, "");
+      return normalizeArabicDigits(code || "").trim().toUpperCase().replace(/\s+/g, "");
     }
 
     function findPromo(code) {
@@ -3900,6 +3911,10 @@
         else if (!appState.appliedPromoCode) input.value = "";
       }
       if (applyBtn) applyBtn.disabled = !!promo;
+      if (!promo && !appState.appliedPromoCode) {
+        const msgEl = document.getElementById("promo-code-msg");
+        if (msgEl) { msgEl.textContent = ""; msgEl.classList.add("hidden"); }
+      }
     }
 
     window.applyPromoCode = function () {
@@ -3997,13 +4012,14 @@
     window.deleteAdminPromo = async function (id) {
       const _promo = (appState.promos||[]).find(x=>x.id===id); if (!window.confirm(`حذف كود الخصم ${_promo?.code||""} نهائيًا؟`)) return;
       const removed = appState.promos.find(p => p.id === id);
+      const _prevAppliedPromo = appState.appliedPromoCode;
       appState.promos = appState.promos.filter(p => p.id !== id);
       if (appState.appliedPromoCode && !findPromo(appState.appliedPromoCode)) appState.appliedPromoCode = "";
-      persistCart();
       persistCart();
       const _delSaved = await deletePromoFromFirestore({ id });
       if (!_delSaved && removed) {
         appState.promos.unshift(removed);
+        appState.appliedPromoCode = _prevAppliedPromo;
         persistCart(); renderAdminPromosList(); updateCartFinancials();
         showToast("تعذر حذف كود الخصم من Firestore — لسه موجود، جربي تاني", "error");
         return;
@@ -4013,19 +4029,23 @@
       showToast("تم حذف كود الخصم");
     };
 
+    let _adminPromoToggleBusy = false;
     window.toggleAdminPromo = async function (id) {
+      if (_adminPromoToggleBusy) return;
       const promo = appState.promos.find(p => p.id === id);
       if (!promo) return;
-      promo.active = !promo.active;
-      persistCart();
-      renderAdminPromosList();
-      const _togSaved = await syncPromoToFirestore(promo);
-      if (!_togSaved) {
+      _adminPromoToggleBusy = true;
+      try {
         promo.active = !promo.active;
-        persistCart(); renderAdminPromosList();
-        showToast("تعذر حفظ حالة كود الخصم في Firestore — جربي تاني", "error");
-      }
-      updateCartFinancials();
+        persistCart(); renderAdminPromosList(); updateCartFinancials();
+        const _togSaved = await syncPromoToFirestore(promo);
+        if (!_togSaved) {
+          promo.active = !promo.active;
+          persistCart(); renderAdminPromosList();
+          showToast("تعذر حفظ حالة كود الخصم في Firestore — جربي تاني", "error");
+        }
+        updateCartFinancials();
+      } finally { _adminPromoToggleBusy = false; }
     };
 
     // =========================================================================
@@ -4072,7 +4092,7 @@
     const FACEBOOK_POSTS_CACHE_MS = 2 * 60 * 1000;
 
     function facebookFeedWorkerBase() {
-      const raw = String(appState.settings.facebookFeedWorkerUrl || "").trim().replace(/\/+$/, "");
+      const raw = String(appState.settings.facebookFeedWorkerUrl || DEFAULT_SETTINGS.facebookFeedWorkerUrl).trim().replace(/\/+$/, "");
       try {
         const url = new URL(raw);
         const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
@@ -4128,11 +4148,12 @@
       const section = document.getElementById("facebook-posts-section");
       const list = document.getElementById("facebook-posts-list");
       if (!section || !list) return;
-      const posts = normalizeFacebookPostsForStore(appState.facebookPosts);
+      const posts = normalizeFacebookPostsForStore(appState.facebookPosts, 12);
       appState.facebookPosts = posts;
-      section.classList.toggle("hidden", posts.length === 0);
-      if (!posts.length) { list.innerHTML = ""; return; }
-      list.innerHTML = posts.map(post => `
+      const visiblePosts = posts.slice(0, 6);
+      section.classList.toggle("hidden", visiblePosts.length === 0);
+      if (!visiblePosts.length) { list.innerHTML = ""; return; }
+      list.innerHTML = visiblePosts.map(post => `
         <article class="fb-post-card">
           <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على فيسبوك">
             ${post.image
@@ -4151,7 +4172,7 @@
       try {
         const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.FACEBOOK_POSTS) || "null");
         if (cached && Array.isArray(cached.posts)) {
-          appState.facebookPosts = normalizeFacebookPostsForStore(cached.posts);
+          appState.facebookPosts = normalizeFacebookPostsForStore(cached.posts, 12);
           renderFacebookPosts();
           return Number(cached.savedAt) || 0;
         }
@@ -4217,20 +4238,34 @@
       }, 900);
     }
 
+    let _testFacebookFeedBusy = false;
     window.testFacebookFeed = async function () {
+      if (_testFacebookFeedBusy) return;
       const input = document.getElementById("admin-set-facebook-feed-worker");
       const status = document.getElementById("facebook-feed-admin-status");
-      const _prevFeedUrl = appState.settings.facebookFeedWorkerUrl;
-      if (input) appState.settings.facebookFeedWorkerUrl = input.value.trim();
-      if (status) status.textContent = "جاري اختبار الاتصال بفيسبوك...";
-      const result = await loadFacebookPosts({ force: true });
-      if (!result.ok) appState.settings.facebookFeedWorkerUrl = _prevFeedUrl;
-      if (status) {
-        status.textContent = result.ok
-          ? `تمام: وصل ${result.posts.length} بوست، وقسم «جديدنا على فيسبوك» هيظهر في المتجر.`
-          : `لسه مش شغال (${result.error || "unknown"}). راجعي نشر الـ Worker والأسرار في Cloudflare.`;
+      const _typedFeedUrl = input ? input.value.trim().replace(/\/+$/, "") : "";
+      if (_typedFeedUrl && !/^https:\/\/[^\s]+$/.test(_typedFeedUrl)) {
+        if (status) status.textContent = "رابط Worker بوستات فيسبوك لازم يبدأ بـ https:// — ما اتغيرش حاجة.";
+        showToast("رابط Worker فيسبوك لازم يبدأ بـ https://", "error");
+        return;
       }
-      showToast(result.ok ? "بوستات فيسبوك وصلت" : "اختبار بوستات فيسبوك لم ينجح بعد", result.ok ? undefined : "error");
+      _testFacebookFeedBusy = true;
+      try {
+        if (_facebookPostsRequest) await _facebookPostsRequest.catch(() => {});
+        const _prevFeedUrl = appState.settings.facebookFeedWorkerUrl;
+        if (input) appState.settings.facebookFeedWorkerUrl = _typedFeedUrl;
+        if (status) status.textContent = "جاري اختبار الاتصال بفيسبوك...";
+        const result = await loadFacebookPosts({ force: true });
+        if (!result.ok && appState.settings.facebookFeedWorkerUrl === _typedFeedUrl) {
+          appState.settings.facebookFeedWorkerUrl = _prevFeedUrl;
+        }
+        if (status) {
+          status.textContent = result.ok
+            ? `تمام: وصل ${result.posts.length} بوست، وقسم «جديدنا على فيسبوك» هيظهر في المتجر. احفظي الإعدادات لتثبيت الرابط.`
+            : `لسه مش شغال (${result.error || "unknown"}). راجعي نشر الـ Worker والأسرار في Cloudflare.`;
+        }
+        showToast(result.ok ? "بوستات فيسبوك وصلت" : "اختبار بوستات فيسبوك لم ينجح بعد", result.ok ? undefined : "error");
+      } finally { _testFacebookFeedBusy = false; }
     };
 
 
@@ -4307,6 +4342,7 @@
       const statusEl = document.getElementById("store-backup-status");
       const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
       if (!window.confirm("النسخة الاحتياطية فيها بيانات العميلات والطلبات. نزّليها واحفظيها في مكان خاص، وما تبعتيهاش لحد. أكمل؟")) return;
+      const _bb = document.getElementById("store-backup-btn"); if (_bb) _bb.disabled = true;
       setStatus("جاري تجهيز النسخة الاحتياطية...");
       try {
         await requireAdminForFacebookDrafts();
@@ -4354,7 +4390,7 @@
         console.warn("Store backup error:", e?.code || e?.message || e);
         setStatus("النسخة الاحتياطية ما اتعملتش. اتأكدي إنك داخلة بحساب أدمن وإن النت شغال، وجربي تاني.");
         showToast("النسخة الاحتياطية ما اتعملتش — جربي تاني", "error");
-      }
+      } finally { if (_bb) _bb.disabled = false; }
     };
 
     async function refreshFacebookDraftSettingsFromFirestore(fsCtx) {
@@ -4377,8 +4413,14 @@
           appState.settings.facebookImportedPostIds
         )
       });
+      const _cloudImported = new Set(mergeFacebookImportedPostIds(data.facebookImportedPostIds));
+      const _pendingImported = _fbImportedPending();
+      (appState.settings.facebookImportedPostIds || []).forEach(id => { if (!_cloudImported.has(String(id))) _pendingImported.add(String(id)); });
+      _saveFbImportedPending(_pendingImported);
       const toggle = document.getElementById("admin-set-facebook-auto-drafts");
-      if (toggle) toggle.checked = appState.settings.facebookAutoDraftEnabled !== false;
+      if (toggle && !toggle.dataset.dirty && document.activeElement !== toggle) {
+        toggle.checked = appState.settings.facebookAutoDraftEnabled !== false;
+      }
       try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
       return appState.settings;
     }
@@ -4482,7 +4524,11 @@
       }
       const snap = await fsCtx.getDoc(ref);
       if (snap.exists()) return { created: false, exists: true, data: snap.data() || {}, docId };
+      const settingsSnap = await fsCtx.getDoc(settingsRef);
+      const importedIds = mergeFacebookImportedPostIds(settingsSnap.exists() ? (settingsSnap.data() || {}).facebookImportedPostIds : []);
+      if (postId && importedIds.includes(postId)) return { created: false, exists: false, skippedTombstone: true, data: {}, docId };
       await fsCtx.setDoc(ref, productForFirestore(product));
+      if (postId) await fsCtx.setDoc(settingsRef, { facebookImportedPostIds: mergeFacebookImportedPostIds(importedIds, [postId]), updatedAt: Date.now() }, { merge: true });
       return { created: true, exists: false, data: productForFirestore(product), docId };
     }
 
@@ -4536,11 +4582,18 @@
       return { retried, failed };
     }
 
+    const _FB_IMPORTED_PENDING_KEY = "razan_fb_imported_pending_v1";
+    function _fbImportedPending() { try { const v = JSON.parse(localStorage.getItem(_FB_IMPORTED_PENDING_KEY) || "[]"); return new Set(Array.isArray(v) ? v.map(String) : []); } catch (_) { return new Set(); } }
+    function _saveFbImportedPending(set) { try { if (set.size) localStorage.setItem(_FB_IMPORTED_PENDING_KEY, JSON.stringify([...set])); else localStorage.removeItem(_FB_IMPORTED_PENDING_KEY); } catch (_) {} }
+
     async function rememberFacebookImportedPostIds(postIds) {
-      const ids = (Array.isArray(postIds) ? postIds : [postIds]).filter(Boolean);
+      const ids = (Array.isArray(postIds) ? postIds : [postIds]).filter(Boolean).map(String);
       if (!ids.length) return true;
+      const _pendingImported = _fbImportedPending();
       const _known = new Set(mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds));
-      if (ids.every(id => _known.has(String(id)))) return true; // v54: no settings write when nothing new
+      if (ids.every(id => _known.has(id) && !_pendingImported.has(id))) return true; // v55: skip only cloud-confirmed ids
+      ids.forEach(id => _pendingImported.add(id));
+      _saveFbImportedPending(_pendingImported);
       appState.settings = normalizeFacebookAutoDraftSettings({
         ...appState.settings,
         facebookImportedPostIds: mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds, ids)
@@ -4590,6 +4643,8 @@
           facebookImportedPostIds: mergedIds
         });
         try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
+        ids.forEach(id => _pendingImported.delete(id));
+        _saveFbImportedPending(_pendingImported);
         return true;
       } catch (e) {
         console.warn("Firestore imported-post ids sync error:", e?.code || e?.message || e);
@@ -4657,6 +4712,7 @@
           if (!feed.ok) throw Object.assign(new Error(feed.error || "facebook-unavailable"), { code: feed.error || "facebook-unavailable" });
 
           const knownIds = new Set(mergeFacebookImportedPostIds(appState.settings.facebookImportedPostIds));
+          const _pendingImported = _fbImportedPending();
           const posts = [...feed.posts].sort((a, b) => Date.parse(a.createdTime || 0) - Date.parse(b.createdTime || 0));
           for (const post of posts) {
             if (!isFacebookPostAfterBaseline(post, appState.settings)) {
@@ -4664,6 +4720,7 @@
               continue;
             }
             if (knownIds.has(String(post.id))) {
+              if (_pendingImported.has(String(post.id))) rememberIds.push(String(post.id)); // v55: retry cloud confirm
               skippedKnown++;
               continue;
             }
@@ -4747,26 +4804,34 @@
       return _facebookDraftSyncPromise;
     }
 
+    let _syncFacebookDraftsNowRunning = false;
     window.syncFacebookDraftsNow = async function () {
+      if (_syncFacebookDraftsNowRunning) { showToast("مزامنة فيسبوك شغالة دلوقتي — استني تخلص", "error"); return { ok: false, error: "sync_in_progress" }; }
       const toggle = document.getElementById("admin-set-facebook-auto-drafts");
       const workerInput = document.getElementById("admin-set-facebook-feed-worker");
-      const _prevEnabled = appState.settings.facebookAutoDraftEnabled;
-      const _prevUrl = appState.settings.facebookFeedWorkerUrl;
+      const _typedEnabled = toggle ? !!toggle.checked : undefined;
       const _typedUrl = workerInput ? workerInput.value.trim().replace(/\/+$/, "") : "";
       if (_typedUrl && !/^https:\/\/[^\s]+$/.test(_typedUrl)) {
         showToast("رابط Worker فيسبوك لازم يبدأ بـ https:// — ما اتغيرش حاجة", "error");
         return { ok: false, error: "invalid_worker_url" };
       }
-      if (toggle) appState.settings.facebookAutoDraftEnabled = !!toggle.checked;
-      if (_typedUrl) appState.settings.facebookFeedWorkerUrl = _typedUrl;
-      appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
-      const _res = await syncFacebookDrafts({ manual: true, force: true });
-      if (!_res || !_res.ok) {
-        appState.settings.facebookAutoDraftEnabled = _prevEnabled;
-        appState.settings.facebookFeedWorkerUrl = _prevUrl;
-      }
-      persistData();
-      return _res;
+      _syncFacebookDraftsNowRunning = true;
+      try {
+        if (_facebookDraftSyncPromise) { try { await _facebookDraftSyncPromise; } catch (_) {} }
+        const _prevEnabled = appState.settings.facebookAutoDraftEnabled;
+        const _prevUrl = appState.settings.facebookFeedWorkerUrl;
+        if (toggle) appState.settings.facebookAutoDraftEnabled = _typedEnabled;
+        if (_typedUrl) appState.settings.facebookFeedWorkerUrl = _typedUrl;
+        appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+        const _res = await syncFacebookDrafts({ manual: true, force: true });
+        // v55: partial draft failure keeps settings; rollback only no-progress hard fail
+        if (!_res || _res.disabled || (_res.error && !_res.created && !_res.existing)) {
+          appState.settings.facebookAutoDraftEnabled = _prevEnabled;
+          appState.settings.facebookFeedWorkerUrl = _prevUrl;
+        }
+        persistData();
+        return _res;
+      } finally { _syncFacebookDraftsNowRunning = false; }
     };
 
     window.publishAdminProduct = async function (id) {
@@ -4785,6 +4850,7 @@
       prod.publishedAt = Date.now();
       persistData();
       let saved = false;
+      let _specificToast = false;
       try {
         // v52: the extra admin re-check is only needed for the Facebook
         // create-only path; a plain field update must not fail on it.
@@ -4800,7 +4866,7 @@
           } else if (result.exists) {
             const cloud = mergeCloudFacebookProduct(prod, result.data, result.docId);
             saved = !isDraftProduct(cloud);
-            if (!saved) showToast("المنتج موجود في Firestore كمسودة من أدمن تاني، فما كتبناش فوقه. راجعي بياناته وانشريه تاني.", "error");
+            if (!saved) { _specificToast = true; showToast("المنتج موجود في Firestore كمسودة من أدمن تاني، فما كتبناش فوقه. راجعي بياناته وانشريه تاني.", "error"); }
           } else {
             _pendingProductIds.delete(prod.id);
             savePendingProductIds();
@@ -4830,7 +4896,7 @@
         persistData();
         renderAfterFacebookDraftSync();
         if (appState.adminTab === "products") renderAdminProductsList();
-        if (current) showToast("المنتج ما اتنشرش لأن Firestore ما أكدش الحفظ — جربي تاني", "error");
+        if (current && !_specificToast) showToast("المنتج ما اتنشرش لأن Firestore ما أكدش الحفظ — جربي تاني", "error");
         return;
       }
       sortProductsNewestFirst(appState.products);
@@ -5057,7 +5123,7 @@
       renderCartDrawer();
       const backdrop = document.getElementById("cart-backdrop");
       const drawer = document.getElementById("cart-drawer");
-      backdrop.classList.remove("hidden");
+      backdrop.classList.remove("hidden"); drawer.inert = false; focusModal(drawer);
       requestAnimationFrame(() => {
         drawer.classList.remove("-translate-x-full");
       });
@@ -5066,7 +5132,7 @@
     window.closeCartDrawer = function () {
       const backdrop = document.getElementById("cart-backdrop");
       const drawer = document.getElementById("cart-drawer");
-      drawer.classList.add("-translate-x-full");
+      restoreModalFocus(); drawer.inert = true; drawer.classList.add("-translate-x-full");
       setTimeout(() => {
         backdrop.classList.add("hidden");
       }, 280);
@@ -5075,9 +5141,9 @@
     // =========================================================================
     // 10. WHATSAPP CHECKOUT, ORDER SAVE & DEPOSIT REMINDER MODAL
     // =========================================================================
-    function formatEgyptianWhatsAppNumber(rawNumber) {
+    function formatEgyptianWhatsAppNumber(rawNumber, fallback = "201008485337") {
       const d = normalizePhoneEG(rawNumber || "01008485337");
-      return /^01[0125][0-9]{8}$/.test(d) ? "2" + d : "201008485337";
+      return /^01[0125][0-9]{8}$/.test(d) ? "2" + d : fallback;
     }
 
     // Double-submit guard for the checkout (see handleWhatsAppCheckout).
@@ -5382,6 +5448,7 @@
         if (!_t.promoCode || (_t.discount <= 0 && _t.subtotal > 0)) {
           appState.appliedPromoCode = "";
           persistCart();
+          renderPromoState();
           showToast("كود الخصم لم يعد صالحاً لهذا الطلب", "error");
         }
       }
@@ -5389,6 +5456,7 @@
 
       let orderRef = "#RZ-" + Math.floor(100000 + Math.random() * 900000);
       let _viaWorker = false;
+      let _workerItems = null;
       let _depositPctShown = getDepositPercent();
       // Always true since v42 (hardcoded default URL): the direct
       // Firestore order/tracking/stock writes below are unreachable.
@@ -5431,12 +5499,23 @@
         if (_rawPct != null && typeof _rawPct !== "boolean" && !(typeof _rawPct === "string" && !_rawPct.trim()) && Number.isFinite(Number(_rawPct))) {
           _depositPctShown = Math.min(50, Math.max(0, Number(_rawPct)));
         }
-        if (Array.isArray(_workerRes.items) && _workerRes.items.length === appState.cart.length) {
-          appState.cart = appState.cart.map((c, _idx) => {
-            const w = _workerRes.items[_idx];
-            return (w && String(w.productId) === String(c.productId))
-              ? { ...c, name: w.name || c.name, price: Number(w.price) > 0 ? Number(w.price) : c.price }
-              : c;
+        // v55: Worker items are the invoice truth whenever usable (any length);
+        // key/image are preserved from the matching cart line (not in response).
+        if (Array.isArray(_workerRes.items) && _workerRes.items.length &&
+            _workerRes.items.every(w => w && w.productId && Number.isFinite(Number(w.price)) && Number(w.qty) > 0)) {
+          _workerItems = _workerRes.items.map(w => {
+            const _match = appState.cart.find(c => String(c.productId) === String(w.productId) && String(c.variant || "") === String(w.variant || ""))
+              || appState.cart.find(c => String(c.productId) === String(w.productId));
+            return {
+              key: _match?.key || `${w.productId}__${w.variant || ""}`,
+              productId: w.productId,
+              name: w.name || _match?.name || "",
+              category: w.category || _match?.category || "",
+              price: Number(w.price),
+              variant: w.variant || "",
+              qty: Number(w.qty),
+              image: _match?.image || ""
+            };
           });
         } else if (Math.abs(appState.cart.reduce((a,c)=>a+(Number(c.price)||0)*(Number(c.qty)||0),0) - subtotal) > 0.01) {
           showToast("ملحوظة: أسعار بعض المنتجات اتحدثت، والإجمالي النهائي هو اللي في الطلب", "error");
@@ -5467,7 +5546,7 @@
         address,
         depositMethod,
         notes,
-        items: appState.cart.map(c => ({ ...c, image: smallStoredImage(c.image) })),
+        items: (_workerItems || appState.cart).map(c => ({ ...c, image: smallStoredImage(c.image) })),
         subtotal,
         promoCode: promoCode || null,
         discount,
@@ -5476,6 +5555,7 @@
         depositRequired,
         remainingOnDelivery,
         depositPercent: _depositPctShown,
+        createdAtTs: Date.now(),
         createdAt: nowStr
       };
 
@@ -5601,7 +5681,7 @@
       const _noDeposit = !(Number(order.depositRequired) > 0);
       document.getElementById("modal-deposit-reminder").innerHTML = _noDeposit
         ? `طلبك من غير ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong>. ابعتي الطلب عبر زر واتساب بالأسفل للتأكيد.`
-        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${order.depositRequired} ج.م (${(order.depositPercent != null && order.depositPercent !== "" && Number.isFinite(Number(order.depositPercent))) ? Number(order.depositPercent) : getDepositPercent()}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
+        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${order.depositRequired} ج.م (${(typeof order.depositPercent === "number" && Number.isFinite(order.depositPercent)) ? Number(order.depositPercent) : getDepositPercent()}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
       const _chip = document.getElementById("modal-order-status-chip");
       if (_chip) _chip.textContent = _noDeposit ? "قيد المراجعة — الدفع عند الاستلام" : "قيد المراجعة — بانتظار الديبوزت";
       const _note = document.getElementById("modal-order-status-note");
@@ -5617,8 +5697,9 @@
       // Second WhatsApp number: same receipt, sent as a copy (wa.me takes one recipient per link)
       const linkEl2 = document.getElementById("modal-whatsapp-launch-link-2");
       if (linkEl2) {
-        if (appState.settings.whatsapp2 && appState.lastWhatsAppReceiptText) {
-          const waPhone2 = formatEgyptianWhatsAppNumber(appState.settings.whatsapp2);
+        const waPhone2 = appState.settings.whatsapp2
+          ? formatEgyptianWhatsAppNumber(appState.settings.whatsapp2, "") : "";
+        if (waPhone2 && appState.lastWhatsAppReceiptText) {
           linkEl2.href = `https://wa.me/${waPhone2}?text=${encodeURIComponent(appState.lastWhatsAppReceiptText)}`;
           linkEl2.classList.remove("hidden");
           linkEl2.classList.add("flex");
@@ -5657,7 +5738,7 @@
             <div><strong>المحافظة:</strong> ${escapeHtml(order.governorate)}</div>
             <div><strong>الحالة:</strong> ${escapeHtml((ORDER_STATUSES[orderStatusOf(order)] || ORDER_STATUSES.pending).label)}</div>
             <div><strong>العنوان:</strong> ${escapeHtml(order.address)}</div>
-            ${order.notes ? `<div><strong>ملاحظات:</strong> ${escapeHtml(order.notes)}</div>` : ""}
+            ${order.notes ? `<div style="white-space:pre-line"><strong>ملاحظات:</strong> ${escapeHtml(order.notes)}</div>` : ""}
           </div>
           <table style="width:100%; border-collapse:collapse; font-size:13px;">
             <thead><tr style="background:#FDF0F4;"><th style="border:1px solid #ccc; padding:8px;">#</th><th style="border:1px solid #ccc; padding:8px;">المنتج</th><th style="border:1px solid #ccc; padding:8px;">الكمية</th><th style="border:1px solid #ccc; padding:8px;">سعر القطعة</th><th style="border:1px solid #ccc; padding:8px;">الإجمالي</th></tr></thead>
@@ -5831,12 +5912,12 @@
           items_text: itemsText,
           subtotal: order.subtotal,
           discount: order.discount || 0,
-          promo_code: order.promoCode || "",
+          promo_code: escapeHtml(order.promoCode || ""),
           shipping: order.shipping,
           grand_total: order.grandTotal,
           deposit_required: order.depositRequired,
           remaining: order.remainingOnDelivery,
-          deposit_method: order.depositMethod,
+          deposit_method: escapeHtml(order.depositMethod || ""),
           created_at: order.createdAt
         });
         return true;
@@ -5883,8 +5964,9 @@
     };
 
     window.openDirectWhatsAppChat2 = function () {
-      if (!appState.settings.whatsapp2) return;
-      const waPhone = formatEgyptianWhatsAppNumber(appState.settings.whatsapp2);
+      const waPhone = appState.settings.whatsapp2
+        ? formatEgyptianWhatsAppNumber(appState.settings.whatsapp2, "") : "";
+      if (!waPhone) return;
       const msg = "أهلاً متجر رزان 🌸 حابة أستفسر عن المنتجات المتاحة وطريقة الحجز.";
       window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     };
@@ -5934,6 +6016,7 @@
     }
 
     window.copySettingValue = function (type) {
+      if (!String(appState.settings[type] || "").trim()) { showToast("القيمة فاضية — مفيش حاجة تتنسخ", "error"); return; }
       if (type === "vodafone") {
         copyTextWithExecCommand(appState.settings.vodafone, `تم نسخ رقم فودافون كاش: ${appState.settings.vodafone}`);
       } else if (type === "instapay") {
@@ -6659,10 +6742,10 @@
           const product = parseFirestoreRestDocument(doc, { light: true });
           // v52: a draft may carry a blank/non-numeric price; coerce, don't drop it.
           // v53: a price stored as a numeric string ("550") counts too.
-          if (product.id && product.name && (typeof product.price === "number" ||
-              (product.price !== null && product.price !== "" && Number.isFinite(Number(product.price))) ||
+          if (product.id && product.name && ((typeof product.price === "number" && Number.isFinite(product.price)) ||
+              (typeof product.price === "string" && product.price.trim() !== "" && Number.isFinite(Number(product.price))) ||
               product.status === "draft")) {
-            product.price = Number(product.price) || 0;
+            product.price = (typeof product.price === "number" || typeof product.price === "string") ? Number(product.price) || 0 : 0;
             products.push(product);
           }
         });
@@ -6720,10 +6803,10 @@
           const chunk = [];
           snapshot.forEach(d => {
             const p = d.data();
-            if (p && p.name && (typeof p.price === "number" ||
-                (p.price !== null && p.price !== "" && Number.isFinite(Number(p.price))) ||
+            if (p && p.name && ((typeof p.price === "number" && Number.isFinite(p.price)) ||
+                (typeof p.price === "string" && p.price.trim() !== "" && Number.isFinite(Number(p.price))) ||
                 p.status === "draft") && !seen.has(d.id)) {
-              p.price = Number(p.price) || 0;
+              p.price = (typeof p.price === "number" || typeof p.price === "string") ? Number(p.price) || 0 : 0;
               seen.add(d.id);
               const full = { ...p, id: p.id || d.id, _docId: d.id, _fullLoaded: true };
               cloudProducts.push(full);
@@ -6777,7 +6860,7 @@
           const missingThumbs = appState.products.filter(p =>
             p._fullLoaded === false && p.imageCount !== 0 && (!p.thumbnail || p.imageCount == null)
           );
-          Promise.allSettled(missingThumbs.map(p => ensureFullProduct(p.id))).then(() => {
+          (async () => { for (let i = 0; i < missingThumbs.length; i += 3) await Promise.allSettled(missingThumbs.slice(i, i + 3).map(p => ensureFullProduct(p.id))); })().then(() => {
           sortProductsNewestFirst(appState.products);
           renderOffersShowcase(); renderCategoryTabs(); renderProductsGrid();
         });
@@ -6975,14 +7058,17 @@
               // (not counted as migrated, base64 thumbnail not left behind).
               if (!newThumbnail) throw new Error("رفع الصورة المصغرة للـ Worker فشل (" + (_lastImageWorkerError || "سبب غير معروف") + ")");
             } else if (!newThumbnail && newImages.length && /^https:\/\//.test(newImages[0])) {
-              newThumbnail = newImages[0];
+              const _madeThumb = await makeProductThumbnail(images[0] || newImages[0]);
+              newThumbnail = (_madeThumb && _madeThumb.startsWith("data:image/") && !_madeThumb.startsWith("data:image/svg"))
+                ? ((await uploadImageDataUrlToWorker(_madeThumb, product.id + "-thumb", true)) || newImages[0])
+                : newImages[0];
             }
             const oldImages = product.images, oldImage = product.image, oldThumb = product.thumbnail, oldCount = product.imageCount;
             product.images = newImages;
             product.image = newImages[0] || product.image;
             product.thumbnail = newThumbnail;
             product.imageCount = newImages.length;
-            const saved = await syncProductToFirestore(product);
+            const saved = await saveProductWithTimeout(product) === true;
             if (!saved) {
               product.images = oldImages; product.image = oldImage; product.thumbnail = oldThumb; product.imageCount = oldCount;
               if (_wasPendingMig) _pendingProductIds.add(product.id); else _pendingProductIds.delete(product.id);
@@ -7173,7 +7259,7 @@
               const _rk = lo.id + ":" + (lo.updatedAt || 0);
               if (!_orderResyncAttempted.has(_rk)) {
                 _orderResyncAttempted.add(_rk);
-                saveOrderToFirestore(lo);
+                saveOrderToFirestore(lo).then(res => { if (res === "ok") saveTrackingDoc(lo); else _orderResyncAttempted.delete(_rk); });
               }
               return lo;
             }
@@ -7201,6 +7287,8 @@
         });
       } catch (e) {
         console.warn("Orders listener not started:", e?.message || e);
+        _ordersListenerStarted = false;
+        _ordersUnsubscribe = null;
       }
     }
 
@@ -7224,8 +7312,7 @@
             .filter(Boolean),
         };
       } catch (_) {
-          _ordersListenerStarted = false; _ordersUnsubscribe = null;
-        return null;
+        return null; // v55: a failed admin-doc read must not orphan the orders listener
       }
     }
 
@@ -7302,7 +7389,7 @@
       try {
         const fb = await getFirebaseAuth();
         if (!fb) {
-          errEl.textContent = "يرجى ضبط FIREBASE_AUTH_CONFIG وقائمة الإيميلات المصرح لها داخل الكود أولاً لتفعيل تسجيل الدخول عبر Google.";
+          errEl.textContent = "تعذر تحميل تسجيل الدخول بجوجل — اتأكدي من النت وحاولي تاني. (صلاحيات الأدمن بتتظبط من مستند admin_access في Firebase، مش من الكود.)";
           errEl.classList.remove("hidden");
           return;
         }
@@ -7500,24 +7587,35 @@
 
     function readSettingsFromForm() {
       const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
-      const _clearInput = id => { const el = document.getElementById(id); if (el) el.value = ""; };
-      appState.settings.whatsapp = g("admin-set-whatsapp") || "01008485337";
-      appState.settings.whatsapp2 = g("admin-set-whatsapp2");
+      let _warnings = 0;
+      const _contact = (id, label, fallback) => { const raw = g(id); if (raw) return raw; _warnings++; const el = document.getElementById(id); if (el) el.value = fallback; showToast("خانة " + label + " فاضية — رجعنا القيمة الافتراضية " + fallback, "error"); return fallback; };
+      appState.settings.whatsapp = _contact("admin-set-whatsapp", "واتساب", "01008485337");
+      const _wa2Raw = g("admin-set-whatsapp2");
+      const _wa2Norm = normalizePhoneEG(_wa2Raw);
+      if (_wa2Raw && !/^01[0125][0-9]{8}$/.test(_wa2Norm)) {
+        _warnings++;
+        const _wa2El = document.getElementById("admin-set-whatsapp2");
+        if (_wa2El) _wa2El.value = appState.settings.whatsapp2 || "";
+        showToast("رقم واتساب الثاني مش رقم موبايل مصري صحيح — فضل الرقم القديم زي ما هو", "error");
+      } else {
+        appState.settings.whatsapp2 = _wa2Raw ? _wa2Norm : "";
+      }
       // v52: parseArabicNumber("") is 0, so an emptied deposit field used
       // to silently become 0% (no deposit). Empty/invalid keeps previous.
       const _depText = g("admin-set-deposit");
       const _depRaw = parseArabicNumber(_depText);
       if (!_depText || isNaN(_depRaw)) {
         appState.settings.depositPercent = getDepositPercent(); // v54: empty/null prev -> 25, explicit 0 kept
-        showToast("خانة الديبوزت فاضية أو مش رقم — فضلت النسبة زي ما كانت (" + appState.settings.depositPercent + "%)", "error");
+        _warnings++; showToast("خانة الديبوزت فاضية أو مش رقم — فضلت النسبة زي ما كانت (" + appState.settings.depositPercent + "%)", "error");
       } else {
         appState.settings.depositPercent = Math.min(50, Math.max(0, _depRaw));
       }
-      appState.settings.vodafone = g("admin-set-vodafone") || "01008485337";
-      appState.settings.instapay = g("admin-set-instapay") || "aymanelshorbagi@instapay";
-      appState.settings.facebookUrl = g("admin-set-facebook");
-      appState.settings.instagramUrl = g("admin-set-instagram");
-      appState.settings.tiktokUrl = g("admin-set-tiktok");
+      appState.settings.vodafone = _contact("admin-set-vodafone", "فودافون كاش", "01008485337");
+      appState.settings.instapay = _contact("admin-set-instapay", "إنستاباي", "aymanelshorbagi@instapay");
+      const _socialUrl = (id, label, prev) => { const raw = g(id); if (raw && !/^https:\/\/[^\s]+$/.test(raw)) { _warnings++; const keep = /^https:\/\/[^\s]+$/.test(prev || "") ? prev : ""; const el = document.getElementById(id); if (el) el.value = keep; showToast("رابط " + label + " لازم يبدأ بـ https:// — فضل الرابط القديم زي ما هو", "error"); return keep; } return raw; };
+      appState.settings.facebookUrl = _socialUrl("admin-set-facebook", "فيسبوك", appState.settings.facebookUrl);
+      appState.settings.instagramUrl = _socialUrl("admin-set-instagram", "إنستجرام", appState.settings.instagramUrl);
+      appState.settings.tiktokUrl = _socialUrl("admin-set-tiktok", "تيك توك", appState.settings.tiktokUrl);
       // v52 (2/37): every Worker URL is https-validated the same way, and
       // a rejected value is cleared from its input so it can't be re-saved.
       const _workerUrl = (inputId, label, fallbackNote, prev) => {
@@ -7525,7 +7623,7 @@
         if (raw && !/^https:\/\/[^\s]+$/.test(raw)) {
           const keep = /^https:\/\/[^\s]+$/.test(prev || "") ? prev : "";
           const el = document.getElementById(inputId); if (el) el.value = keep;
-          showToast("رابط " + label + " لازم يبدأ بـ https:// — فضل الرابط القديم زي ما هو" + (keep ? "" : fallbackNote), "error");
+          _warnings++; showToast("رابط " + label + " لازم يبدأ بـ https:// — فضل الرابط القديم زي ما هو" + (keep ? "" : fallbackNote), "error");
           return keep;
         }
         return raw;
@@ -7542,20 +7640,23 @@
       appState.settings.emailjsPublicKey = g("admin-set-emailjs-key");
       appState.settings.emailjsServiceId = g("admin-set-emailjs-service");
       appState.settings.emailjsTemplateId = g("admin-set-emailjs-template");
+      return _warnings;
     }
 
     window.saveAdminSettings = async function (event) {
       event.preventDefault();
-      readSettingsFromForm();
+      const _prevFbEnabled = appState.settings.facebookAutoDraftEnabled;
+      const _prevFbUrl = appState.settings.facebookFeedWorkerUrl;
+      const _settingsWarnings = readSettingsFromForm();
       const _fbToggleSaved = document.getElementById("admin-set-facebook-auto-drafts");
       if (_fbToggleSaved) delete _fbToggleSaved.dataset.dirty;
       persistData();
       const saved = await syncSettingsToFirestore();
       syncSettingsToUI();
-      showToast(saved ? "تم حفظ إعدادات المتجر والديبوزت بنجاح" : "الإعدادات اتحفظت على الجهاز، وFirestore ما أكدش الحفظ", saved ? undefined : "error");
-      if (appState.settings.facebookAutoDraftEnabled !== false) {
+      showToast(!saved ? "الإعدادات اتحفظت على الجهاز، وFirestore ما أكدش الحفظ" : _settingsWarnings ? "اتحفظت باقي الإعدادات — راجعي التنبيهات اللي فوق" : "تم حفظ إعدادات المتجر والديبوزت بنجاح", (!saved || _settingsWarnings) ? "error" : undefined);
+      if (appState.settings.facebookAutoDraftEnabled !== false && (_prevFbEnabled === false || _prevFbUrl !== appState.settings.facebookFeedWorkerUrl)) {
         syncFacebookDrafts({ source: "settings-save", force: true }).catch(() => {});
-      } else {
+      } else if (appState.settings.facebookAutoDraftEnabled === false) {
         setFacebookAutoDraftStatus("استيراد مسودات فيسبوك متوقف من الإعدادات.");
       }
     };
@@ -7779,6 +7880,7 @@
             urls.forEach(u => arr.push(u));
             renderPickedImages(kind);
             if (!urls.length) showToast("تعذر قراءة الصور، جربي صوراً أخرى", "error");
+            else if (queue.length > urls.length) showToast(`تم تجهيز ${urls.length} صورة، و${queue.length - urls.length} صورة ما اتقرتش`, "error");
             else if (comboIdx === 0) showToast(`تم تجهيز ${urls.length} صورة`);
             else showToast(`تم ضغط الصور تلقائياً لتناسب حجم المنتج — ${urls.length} صورة جاهزة`);
           } else if (comboIdx < PHOTO_FIT_COMBOS.length - 1) {
@@ -7794,9 +7896,10 @@
               if (arr.length < MAX_PRODUCT_IMAGES && pickedImagesTotalChars(arr) + u.length <= MAX_PRODUCT_IMAGES_CHARS) { arr.push(u); added++; }
               else skipped++;
             });
-            skipped += queue.length - urls.length;
             renderPickedImages(kind);
-            if (skipped) showToast("بعض الصور حجمها كبير ولم تُضف — قلّلي عدد الصور أو اختاري صوراً أصغر", "error");
+            if (skipped && queue.length > urls.length) showToast("بعض الصور حجمها كبير وبعضها ما اتقراش — اللي اتجهز اتضاف", "error");
+            else if (skipped) showToast("بعض الصور حجمها كبير ولم تُضف — قلّلي عدد الصور أو اختاري صوراً أصغر", "error");
+            else if (queue.length > urls.length) showToast(`تم تجهيز ${added} صورة، و${queue.length - urls.length} صورة ما اتقرتش`, "error");
             else showToast(added ? `تم تجهيز ${added} صورة` : "تعذر قراءة الصور، جربي صوراً أخرى");
           }
         });
@@ -8261,6 +8364,7 @@
       appState.cart = appState.cart.filter(c => c.productId !== id);
       persistData();
       updateCartBadge();
+      renderCartDrawer();
       updateAdminProductCount();
       renderAdminProductsList();
       renderOffersShowcase();
@@ -8278,6 +8382,7 @@
         saveSyncedDefaultIds(_syncedNow);
         persistData();
         updateCartBadge();
+        renderCartDrawer();
         updateAdminProductCount();
         renderAdminProductsList();
         renderOffersShowcase();
@@ -8445,6 +8550,7 @@
       prod.description = desc;
       prod.fabric = desc;
 
+      if (_newImgs[0] !== (_prodSnapshot.images?.[0] || _prodSnapshot.image)) delete prod.thumbnail;
       const _fastImageReady = await prepareProductFastFields(prod);
 
       // Keep items already in a customer's cart consistent with the new name/image
@@ -8454,6 +8560,7 @@
 
       persistData();
       let savedToCloud = false;
+      let _specificEditToast = false;
       try {
         if (_pendingProductIds.has(prod.id) && prod.source === "facebook") {
           await requireAdminForFacebookDrafts();
@@ -8463,10 +8570,12 @@
           if (result.skippedTombstone) {
             removeLocalFacebookProduct(prod);
             showToast("المسودة اتحذفت من أدمن تاني، فما رجعناهاش للمتجر.", "error");
+            _specificEditToast = true;
             savedToCloud = true;
           } else if (result.exists) {
             mergeCloudFacebookProduct(prod, result.data, result.docId);
             showToast("المنتج موجود في Firestore من أدمن تاني، فما كتبناش فوقه وعرضنا النسخة المحفوظة", "error");
+            _specificEditToast = true;
             savedToCloud = true;
           } else {
             _pendingProductIds.delete(prod.id);
@@ -8506,6 +8615,8 @@
       }
       if (!savedToCloud) {
         showToast("Firestore ما أكدش الحفظ، فرجعنا المنتج زي ما كان — التعديلات لسه قدامك في النافذة، دوسي حفظ تاني", "error");
+      } else if (_specificEditToast) {
+        // v55: tombstone/exists toast already shown — no success toast on top
       } else if (draft) {
         const missing = facebookDraftPublishMissing(prod);
         showToast(missing.length
@@ -8517,7 +8628,7 @@
     };
 
     window.deleteAdminOrder = async function (id) {
-      if (_orderMutating.has(id)) return;
+      if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
       _orderMutating.add(id);
       try { return await _deleteAdminOrderInner(id); }
       finally { _orderMutating.delete(id); }
@@ -8583,6 +8694,8 @@
     const _paidInFullSaving = new Set();
     const _orderMutating = new Set(); // v54: per-order status/delete lock
     const _bostaCreating = new Set(); // v54
+    // v55: one mutation at a time per order across status/delete/paid/Bosta.
+    function _orderBusy(id) { return _orderMutating.has(id) || _paidInFullSaving.has(id) || _bostaCreating.has(id); }
     function isOrderPaidInFull(o) { return !!o && o.paidInFull === true; }
     function orderPaidInFullChip(o) {
       return isOrderPaidInFull(o)
@@ -8632,7 +8745,8 @@
     }
     window.markOrderPaidInFull = async function (id) {
       const order = appState.orders.find(o => o.id === id);
-      if (!order || _paidInFullSaving.has(id) || isOrderPaidInFull(order)) return;
+      if (!order || isOrderPaidInFull(order)) return;
+      if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
       if (orderStatusOf(order) === "cancelled") {
         showToast("الطلب الملغي ما يتعلمش خالص", "error");
         return;
@@ -8666,7 +8780,8 @@
     };
     window.undoOrderPaidInFull = async function (id) {
       const order = appState.orders.find(o => o.id === id);
-      if (!order || _paidInFullSaving.has(id) || !isOrderPaidInFull(order)) return;
+      if (!order || !isOrderPaidInFull(order)) return;
+      if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
       const total = Number(order.grandTotal) || 0;
       const savedRemaining = Number(order.paidInFullPreviousRemaining);
       const remaining = order.paidInFullPreviousRemaining != null && Number.isFinite(savedRemaining) && savedRemaining >= 0
@@ -8789,7 +8904,7 @@
     }
 
     window.setOrderStatus = async function (id, status) {
-      if (_orderMutating.has(id)) return;
+      if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); renderAdminOrdersList(); return; }
       _orderMutating.add(id);
       try { return await _setOrderStatusInner(id, status); }
       finally { _orderMutating.delete(id); renderAdminOrdersList(); }
@@ -8903,7 +9018,7 @@
       showToast(trackingOk
         ? `تم تحديث حالة الطلب إلى "${ORDER_STATUSES[status].label}" وحفظها${stockNote}`
         : `تم حفظ الحالة${stockNote}، لكن التتبع الحي لم يُحفظ — غيّري الحالة مرة تانية بعد ما النت يرجع`,
-        (trackingOk && !stockNote.includes("ما اتأكدش")) ? undefined : "error");
+        (trackingOk && !stockNote.includes("ما اتأكدش") && !stockNote.includes("ما اتحفظتش")) ? undefined : "error");
     };
 
     // Bosta Worker URL from settings (Admin -> Settings). The URL itself is
@@ -8915,8 +9030,8 @@
     }
 
     window.createBostaShipment = async function (orderId) {
-      if (_bostaCreating.has(orderId)) return;
-      _bostaCreating.add(orderId);
+      if (_orderBusy(orderId)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
+      _bostaCreating.add(orderId); renderAdminOrdersList();
       try { return await _createBostaShipmentInner(orderId); }
       finally { _bostaCreating.delete(orderId); renderAdminOrdersList(); }
     };
@@ -8990,11 +9105,11 @@
         console.error("Bosta create-delivery error:", e);
         const code = String((e && e.code) || "");
         if (code === "auth/network-request-failed") {
-          showToast("مشكلة في النت أثناء التحقق من الدخول — جرّبي تاني [v2 | " + code + "]", "error");
+          showToast("مشكلة في النت أثناء التحقق من الدخول — جرّبي تاني", "error");
         } else if (code.indexOf("auth/") === 0) {
-          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة [v2 | " + code.slice(0, 90) + "]", "error");
+          showToast("جلسة الأدمن منتهية — سجّلي دخول تاني من لوحة الإدارة", "error");
         } else {
-          showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني [v2 | " + (code || String((e && e.message) || e)).slice(0, 80) + "]", "error");
+          showToast("تعذر الوصول للـ Worker — اتأكدي من الرابط والنت وحاولي تاني", "error");
         }
       } finally {
         renderAdminOrdersList();
@@ -9145,7 +9260,7 @@
       try {
         const threshold = FREE_SHIPPING_THRESHOLD;
         if (!(threshold > 0)) return;
-        el.textContent = `شحن مجاني فوق ${threshold} ج.م`;
+        el.textContent = `شحن مجاني من ${threshold} ج.م فأكثر`;
         el.classList.remove("hidden");
       } catch (_) { /* keep the bar exactly as it was */ }
     }
