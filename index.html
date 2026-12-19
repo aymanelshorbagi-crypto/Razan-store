@@ -27,8 +27,10 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- EmailJS: sends an order email notification (free tier). Configured in Admin > Settings. -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- EmailJS is loaded on demand (see ensureEmailJs in the script below): it is
+       only needed when an order notification is actually sent, so shoppers never
+       download it and no third-party script is wired before that moment.
+       Configured in Admin > Settings. -->
   <script>
     /* RAZAN dark mode: saved choice wins, otherwise respect device preference */
     (function () { try { var s = localStorage.getItem('razan_theme'); var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; if (dark) document.documentElement.classList.add('dark'); } catch (e) {} })();
@@ -369,6 +371,26 @@
       .fb-post-card { flex:none; }
     }
     @media (min-width:1024px) { .fb-feed-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    /* ================= v22 FIXES ================= */
+    /* Quick-view price: #B76E79 read as pale pink over the glass panel and the
+       product photo behind it. The deeper rose is used on the light theme and
+       the brighter champagne on the dark one, so the price stays readable in
+       both without leaving the store palette. */
+    #quick-view-body .qv-price { color: #9E5662; }
+    html.dark #quick-view-body .qv-price { color: #D49B9E; }
+    /* Photo counter ("1 / 5"): forced LTR + isolated, otherwise bidi renders
+       the pair backwards and a 5-photo product reads "5 / 1". */
+    #quick-view-img-counter { direction: ltr; unicode-bidi: isolate; }
+    /* Mobile nav strip (v22): scrolls by touch, cue painted on the inline end
+       so the hidden links are discoverable. */
+    #mobile-nav-strip { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
+    #mobile-nav-strip::-webkit-scrollbar { display: none; }
+    #mobile-nav-fade {
+      background: linear-gradient(to left, rgba(255,248,250,0) 0%, rgba(255,248,250,.88) 60%, rgba(255,248,250,.98) 100%);
+    }
+    html.dark #mobile-nav-fade {
+      background: linear-gradient(to left, rgba(43,27,31,0) 0%, rgba(43,27,31,.88) 60%, rgba(43,27,31,.98) 100%);
+    }
     /* ================= INVOICE PRINT ================= */
     @media print {
       body * { visibility: hidden !important; }
@@ -390,7 +412,7 @@
   <!-- 1. SLIM ANNOUNCEMENT BAR & STICKY BOUTIQUE HEADER                     -->
   <!-- ===================================================================== -->
   <div class="bg-blush-soft/90 border-b border-blush-border py-1.5 px-3 text-center text-[11px] sm:text-xs font-medium text-plum-muted">
-    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>شحن لجميع المحافظات</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rosegold font-bold">حجز بديبوزت 25%</span></span>
+    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>شحن لجميع المحافظات</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rosegold font-bold">حجز بديبوزت 25%</span><span id="free-shipping-note" class="text-rosegold font-bold hidden"></span></span>
   </div>
 
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blush-border">
@@ -482,27 +504,37 @@
         </div>
       </div>
 
-      <!-- Mobile & Tablet Horizontal Scrollable Navigation Bar -->
-      <nav class="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 pt-0.5">
-        <button type="button" onclick="navigateToStore('الكل')" data-nav="الرئيسية" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-rosegold text-white cursor-pointer">
-          الرئيسية
-        </button>
-        <button type="button" onclick="navigateToStore('بيجامات')" data-nav="بيجامات" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
-          بيجامات
-        </button>
-        <button type="button" onclick="navigateToStore('إكسسوارات')" data-nav="إكسسوارات" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
-          إكسسوارات
-        </button>
-        <button type="button" onclick="navigateToStore('ملابس')" data-nav="ملابس" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
-          ملابس
-        </button>
-        <button type="button" onclick="scrollToOffersSection()" data-nav="العروض" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
-          الأكثر طلباً وعروض
-        </button>
-        <button type="button" onclick="openShippingContactPage()" data-nav="الشحن والتواصل" class="nav-link-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
-          الشحن والتواصل
-        </button>
-      </nav>
+      <!-- Mobile & Tablet Navigation (v22)
+           A swipeable strip with a visible cue: the edge fade shows there is
+           more to the left, and the round arrow pages through the strip, so
+           "الأكثر طلباً وعروض" and "الشحن والتواصل" are reachable by thumb at
+           390px. If the cue script never runs, the strip still scrolls natively. -->
+      <div class="lg:hidden flex items-center gap-1.5 -mx-1">
+        <div class="relative flex-1 min-w-0">
+          <nav id="mobile-nav-strip" aria-label="أقسام المتجر" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 pt-0.5 px-1">
+            <button type="button" onclick="navigateToStore('الكل')" data-nav="الرئيسية" class="nav-link-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-rosegold text-white cursor-pointer">
+              الرئيسية
+            </button>
+            <button type="button" onclick="navigateToStore('بيجامات')" data-nav="بيجامات" class="nav-link-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
+              بيجامات
+            </button>
+            <button type="button" onclick="navigateToStore('إكسسوارات')" data-nav="إكسسوارات" class="nav-link-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
+              إكسسوارات
+            </button>
+            <button type="button" onclick="navigateToStore('ملابس')" data-nav="ملابس" class="nav-link-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
+              ملابس
+            </button>
+            <button type="button" onclick="scrollToOffersSection()" data-nav="العروض" class="nav-link-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
+              الأكثر طلباً وعروض
+            </button>
+            <button type="button" onclick="openShippingContactPage()" data-nav="الشحن والتواصل" class="nav-link-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blush-soft text-plum border border-blush-border cursor-pointer">
+              الشحن والتواصل
+            </button>
+          </nav>
+          <div id="mobile-nav-fade" aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 w-10 transition-opacity duration-200"></div>
+        </div>
+        <button type="button" id="mobile-nav-next" onclick="stepMobileNav()" aria-label="المزيد من الأقسام" class="shrink-0 w-8 h-8 mb-1.5 rounded-full bg-white dark:bg-plum border border-rosegold text-rosegold shadow-sm flex items-center justify-center text-base font-bold leading-none cursor-pointer">‹</button>
+      </div>
     </div>
   </header>
 
@@ -648,7 +680,7 @@
     <!-- Back to Store Breadcrumb & Header -->
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-5 sm:p-7 border border-blush-border shadow-2xs">
       <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-plum">الشحن والتوصيل ونظام حجز الديبوزت</h1>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-plum">الشحن والتوصيل ونظام حجز الديبوزت</h2>
         <p class="text-xs sm:text-sm text-plum-muted mt-1">كل التفاصيل الخاصة بمواعيد الشحن للمحافظات، خطوات تأكيد الطلب، وطرق التواصل المباشر.</p>
       </div>
       <button type="button" onclick="navigateToStore('الكل')" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-xs hover:opacity-95 transition-all cursor-pointer">
@@ -2009,7 +2041,11 @@
       facebookImportedPostIds: [],
       depositPercent: 25,
       glassOpacity: 68,
-      notifyEmail: "aymanelshorbagi@gmail.com",
+      // Order-notification address: kept in Firestore (razan_store/settings →
+      // notifyEmail), not in this file. It is already required there for
+      // EmailJS to work at all (the public key lives in the same document), so
+      // an empty default changes nothing that worked before.
+      notifyEmail: "",
       emailjsPublicKey: "",
       emailjsServiceId: "service_b2il5hq",
       emailjsTemplateId: ""
@@ -2481,6 +2517,11 @@
         heroPill.textContent = `حجز بديبوزت ${depPct}%`;
       }
 
+      // The top bar must never advertise a different free-shipping number than
+      // the cart applies, so the text is built from the cart's own constant.
+      // If that ever fails, the span stays hidden and the bar is unchanged.
+      renderFreeShippingNote();
+
       const heroSub = document.getElementById("hero-subtext");
       if (heroSub) {
         heroSub.textContent = `بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — حجز بديبوزت ${depPct}% والباقي عند الاستلام`;
@@ -2745,6 +2786,65 @@
       }).join("");
     }
 
+    // =========================================================================
+    // 6b. ARABIC-AWARE CATALOG SEARCH (v22)
+    // =========================================================================
+    // "بيجامة" used to return nothing while "بيجامات" worked: the catalog is
+    // written in the plural and the old filter compared raw strings. The query
+    // and the product text are now normalised first (أ/إ/آ -> ا, ة -> ه,
+    // ى -> ي, harakat and tatweel removed), then compared word by word with a
+    // light plural stem, so a singular query finds its plural category too.
+    function normalizeArabicSearch(input) {
+      let s = String(input == null ? "" : input).toLowerCase();
+      s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, "");          // harakat + tatweel
+      s = s.replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627");    // أ إ آ ٱ -> ا
+      s = s.replace(/\u0629/g, "\u0647");                          // ة -> ه
+      s = s.replace(/\u0649/g, "\u064A");                          // ى -> ي
+      s = s.replace(/\u0624/g, "\u0648");                          // ؤ -> و
+      s = s.replace(/\u0626/g, "\u064A");                          // ئ -> ي
+      s = s.replace(/[^\p{L}\p{N}]+/gu, " ");                      // punctuation -> space
+      return s.replace(/\s+/g, " ").trim();
+    }
+
+    // The word itself plus the same word with a common Arabic plural / feminine
+    // ending removed, so "بيجامات" and "بيجامة" both reduce to "بيجام".
+    function arabicWordStems(word) {
+      const stems = [word];
+      ["ات", "ون", "ين", "ه"].forEach(suffix => {
+        if (word.length - suffix.length >= 3 && word.endsWith(suffix)) {
+          stems.push(word.slice(0, -suffix.length));
+        }
+      });
+      return stems;
+    }
+
+    function arabicWordMatches(queryWord, textWord) {
+      if (!queryWord || !textWord) return false;
+      if (textWord === queryWord) return true;
+      if (queryWord.length >= 3 && textWord.startsWith(queryWord)) return true;
+      if (textWord.length >= 3 && queryWord.startsWith(textWord)) return true;
+      const q = arabicWordStems(queryWord);
+      const t = arabicWordStems(textWord);
+      return q.some(a => t.some(b => a === b || (a.length >= 3 && b.startsWith(a)) || (b.length >= 3 && a.startsWith(b))));
+    }
+
+    // Name, category, fabric and description. A plain substring match runs
+    // first (exactly the old behaviour) so nothing that matched before can
+    // stop matching; the Arabic pass runs second.
+    function productMatchesSearch(product, rawQuery) {
+      if (!product) return false;
+      const query = String(rawQuery == null ? "" : rawQuery).trim();
+      if (!query) return true;
+      const fields = [product.name, product.category, product.fabric, product.description]
+        .map(v => (typeof v === "string" ? v : ""));
+      const lowered = query.toLowerCase();
+      if (fields.some(v => v.toLowerCase().includes(lowered))) return true;
+      const queryWords = normalizeArabicSearch(query).split(" ").filter(Boolean);
+      if (!queryWords.length) return false;
+      const textWords = normalizeArabicSearch(fields.join(" ")).split(" ").filter(Boolean);
+      return queryWords.every(qw => textWords.some(tw => arabicWordMatches(qw, tw)));
+    }
+
     function getFilteredCatalogProducts() {
       let list = appState.products.filter(isVisibleCatalogProduct);
 
@@ -2755,13 +2855,7 @@
       }
 
       if (appState.searchQuery.trim() !== "") {
-        const q = appState.searchQuery.trim().toLowerCase();
-        list = list.filter(p =>
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          (p.fabric && p.fabric.toLowerCase().includes(q)) ||
-          (p.description && p.description.toLowerCase().includes(q))
-        );
+        list = list.filter(p => productMatchesSearch(p, appState.searchQuery));
       }
 
       if (appState.sortBy === "price-asc") {
@@ -3080,7 +3174,7 @@
             ${_qvImgs.length > 1 ? `
             <button type="button" onclick="stepQuickViewImage(1)" aria-label="الصورة التالية" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">‹</button>
             <button type="button" onclick="stepQuickViewImage(-1)" aria-label="الصورة السابقة" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">›</button>
-            <span id="quick-view-img-counter" class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold">${_quickViewImgIdx + 1} / ${_qvImgs.length}</span>` : ""}
+            <span id="quick-view-img-counter" dir="ltr" class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold">${_quickViewImgIdx + 1} / ${_qvImgs.length}</span>` : ""}
           </div>
           ${_qvImgs.length > 1 ? `<div class="flex gap-2 p-2 overflow-x-auto no-scrollbar">${_qvImgs.map((im, i) => `
             <button type="button" onclick="switchQuickViewImage(${i})" data-idx="${i}" style="border:2px solid ${i === _quickViewImgIdx ? "#B76E79" : "transparent"}" class="qv-thumb shrink-0 rounded-lg overflow-hidden cursor-pointer">
@@ -3093,7 +3187,7 @@
             <span class="inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-blush-tint text-rosegold">${escapeHtml(product.category)}</span>
             <h3 class="text-lg sm:text-xl font-extrabold text-plum leading-snug">${escapeHtml(product.name)}</h3>
             <div class="flex items-baseline gap-2">
-              <span class="text-xl font-extrabold text-rosegold">${product.price} ج.م</span>
+              <span class="qv-price text-xl font-extrabold">${product.price} ج.م</span>
               ${product.oldPrice ? `<span class="text-xs text-plum-muted line-through">${product.oldPrice} ج.م</span>` : ""}
             </div>
             <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">${escapeHtml(product.description || product.fabric)}</p>
@@ -3768,7 +3862,7 @@
           setTimeout(finish, 3000);
         });
       }
-      if (!fb || !fb.auth.currentUser || !isEmailAuthorized(fb.auth.currentUser.email)) {
+      if (!fb || !fb.auth.currentUser || !(await isEmailAuthorized(fb.auth.currentUser.email))) {
         throw Object.assign(new Error("admin-required"), { code: "permission-denied" });
       }
       _verifiedAdminEmail = fb.auth.currentUser.email;
@@ -4857,10 +4951,36 @@
     // ORDER EMAIL NOTIFICATION (EmailJS, free tier). Sends one email per order
     // to settings.notifyEmail. Never blocks checkout: failures are silent.
     // =========================================================================
+    // EmailJS is fetched the first time an order email is actually sent (or the
+    // admin sends a test one). Until then the library is not loaded at all.
+    // Any failure resolves false and the caller keeps its old behaviour: the
+    // order still goes through WhatsApp, only the email is skipped.
+    let _emailJsPromise = null;
+    function ensureEmailJs() {
+      if (typeof emailjs !== "undefined") return Promise.resolve(true);
+      if (_emailJsPromise) return _emailJsPromise;
+      _emailJsPromise = new Promise((resolve) => {
+        let settled = false;
+        const finish = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+        try {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
+          script.async = true;
+          script.onload = () => finish(typeof emailjs !== "undefined");
+          script.onerror = () => finish(false);
+          document.head.appendChild(script);
+          setTimeout(() => finish(typeof emailjs !== "undefined"), 8000);
+        } catch (_) {
+          finish(false);
+        }
+      });
+      return _emailJsPromise;
+    }
+
     async function sendOrderEmail(order) {
       const s = appState.settings;
       if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId || !s.notifyEmail) return false;
-      if (typeof emailjs === "undefined") { console.warn("EmailJS library not loaded"); return false; }
+      if (!(await ensureEmailJs())) { console.warn("EmailJS library not loaded"); return false; }
       const itemsText = (order.items || []).map(i => `${i.name} (${i.variant}) × ${i.qty} = ${i.price * i.qty} ج.م`).join("<br>");
       try {
         emailjs.init({ publicKey: s.emailjsPublicKey });
@@ -5014,11 +5134,21 @@
     // =========================================================================
     // 12b. GOOGLE AUTHENTICATION FOR ADMIN ACCESS
     // =========================================================================
-    // البريد الإلكتروني المسموح له بدخول لوحة الإدارة
-    const ALLOWED_ADMIN_EMAILS = [
-      "aymanelshorbagi@gmail.com",
-      "ymnyabrahym752@gmail.com"
+    // =========================================================================
+    // ADMIN ALLOWLIST (v22) — the two owner addresses are no longer printed in
+    // this file. They live in Firestore at razan_store/admin_access as
+    // `emails: ["…", "…"]` (one document, read with the same public REST path
+    // the catalog already uses). If that document is missing or unreadable,
+    // the SHA-256 digests below keep both owners signing in with no backend.
+    // To drop the digests entirely: create the document, then set
+    // ADMIN_EMAIL_SHA256 = []. An empty list with no document = nobody.
+    // =========================================================================
+    const ADMIN_EMAIL_SHA256 = [
+      "b73f6dc031024e92354949b4175807f1e3e6e293a6c7464d997c6a36036ef530",
+      "b92a63063193a1ce03564a6037dafd7702754338eb23ca9a990c6bf43c041866"
     ];
+    const ADMIN_ACCESS_DOC_PATH = "razan_store/admin_access";
+    let _adminEmailListPromise = null;
 
     // إعدادات مشروع Firebase لمتجر رزان (razan-store-7585a)
     const FIREBASE_AUTH_CONFIG = {
@@ -5033,23 +5163,41 @@
     let _authModulePromise = null;
     let _authInstance = null;
     let _verifiedAdminEmail = null;
+    let _adminAccessGranted = false;
+    let _ordersListenerStarted = false;
     let _firestoreModulePromise = null;
     let _firestoreInstance = null;
     let _firestoreListenersStarted = false;
+    let _firebaseApp = null;
+    let _appModulePromise = null;
+
+    // The app is created without the Auth module (v22), so a shopper never
+    // downloads Firebase Auth: it is imported only when the admin panel is
+    // opened. Both paths share the same app instance through getApps().
+    async function getFirebaseApp() {
+      if (_firebaseApp) return _firebaseApp;
+      if (!FIREBASE_AUTH_CONFIG.apiKey || !FIREBASE_AUTH_CONFIG.authDomain) {
+        return null;
+      }
+      if (!_appModulePromise) {
+        _appModulePromise = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      }
+      const [{ initializeApp, getApps }] = await Promise.all([_appModulePromise]);
+      _firebaseApp = getApps().length ? getApps()[0] : initializeApp(FIREBASE_AUTH_CONFIG);
+      return _firebaseApp;
+    }
 
     async function getFirebaseAuth() {
       if (_authInstance) return _authInstance;
       if (!FIREBASE_AUTH_CONFIG.apiKey || !FIREBASE_AUTH_CONFIG.authDomain) {
         return null;
       }
+      const app = await getFirebaseApp();
+      if (!app) return null;
       if (!_authModulePromise) {
-        _authModulePromise = Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js")
-        ]);
+        _authModulePromise = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
       }
-      const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }] = await _authModulePromise;
-      const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_AUTH_CONFIG);
+      const [{ getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }] = await Promise.all([_authModulePromise]);
       const auth = getAuth(app);
       _authInstance = { app, auth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut };
       return _authInstance;
@@ -5060,11 +5208,12 @@
       if (!_firestoreModulePromise) {
         _firestoreModulePromise = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       }
-      // Download Firestore at the same time as App/Auth instead of waiting
-      // for them first; the catalog listener can start sooner.
-      const [fb, fs] = await Promise.all([getFirebaseAuth(), _firestoreModulePromise]);
-      if (!fb) return null;
-      const db = fs.getFirestore(fb.app);
+      // Download Firestore at the same time as the app instead of waiting for
+      // it first; the catalog listener can start sooner. Auth is not part of
+      // this path any more.
+      const [app, fs] = await Promise.all([getFirebaseApp(), _firestoreModulePromise]);
+      if (!app) return null;
+      const db = fs.getFirestore(app);
       _firestoreInstance = { db, ...fs };
       return _firestoreInstance;
     }
@@ -5257,8 +5406,14 @@
     }
     async function syncMissingDefaultProducts() {
       try {
+        // Public-path guard (v22): this is an admin write. Asking Firebase Auth
+        // who is signed in on every catalog load was what pulled the Auth SDK
+        // into every shopper's page, so it now runs only once the admin panel
+        // has verified an owner. Anonymous visitors lose nothing: Firestore
+        // rules already refused those writes.
+        if (!_adminAccessGranted) return;
         const fb = await getFirebaseAuth();
-        if (!fb || !fb.auth.currentUser || !isEmailAuthorized(fb.auth.currentUser.email)) return;
+        if (!fb || !fb.auth.currentUser || !(await isEmailAuthorized(fb.auth.currentUser.email))) return;
         const have = new Set(appState.products.map(p => p.id));
         const synced = loadSyncedDefaultIds();
         let changed = false;
@@ -5792,7 +5947,7 @@
       if (btn) btn.disabled = true;
       try {
         const fb = await getFirebaseAuth();
-        if (!fb || !fb.auth.currentUser || !isEmailAuthorized(fb.auth.currentUser.email)) {
+        if (!fb || !fb.auth.currentUser || !(await isEmailAuthorized(fb.auth.currentUser.email))) {
           throw new Error("سجّلي دخول الإدارة الأول، وبعدين اضغطي الزر تاني.");
         }
         setStatus("جاري تحميل المنتجات الكاملة على دفعات...");
@@ -5945,44 +6100,104 @@
         }
       }, (err) => console.warn("Reviews snapshot error:", err.message));
 
-      // 3. Orders listener (ordered newest first)
-      const ordersQuery = query(collection(db, "razan_orders"), orderBy("createdAtTs", "desc"));
-      onSnapshot(ordersQuery, (snapshot) => {
-        const cloudOrders = [];
-        snapshot.forEach((d) => {
-          const o = d.data();
-          if (o) cloudOrders.push(o);
-        });
-        // Merge: if an order was changed on this device more recently than
-        // the cloud copy (e.g. status just updated but the cloud write
-        // failed), keep the local version and retry syncing it instead of
-        // silently reverting to the stale cloud status on refresh.
-        const localById = new Map(appState.orders.map(o => [o.id, o]));
-        appState.orders = cloudOrders.map(co => {
-          const lo = localById.get(co.id);
-          if (lo && (lo.updatedAt || 0) > (co.updatedAt || 0)) {
-            saveOrderToFirestore(lo);
-            return lo;
-          }
-          return co;
-        });
-        appState.orders.forEach(normalizeOrderStatus);
-        try {
-          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
-        } catch (_) {}
-        const orderCountEl = document.getElementById("admin-order-count");
-        if (orderCountEl) orderCountEl.textContent = appState.orders.length;
-        if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "orders") {
-          renderAdminOrdersList();
-        }
-      }, (err) => console.warn("Orders snapshot error:", err.message));
+      // 3. Orders are private (customer names, phones, addresses). Their
+      // listener is NOT started here any more: every anonymous visitor used to
+      // subscribe to razan_orders and log "Missing or insufficient
+      // permissions". It now starts from showAdminModalContent(), i.e. only
+      // after Google sign-in and the allowlist check have both passed. See
+      // startOrdersRealtimeListener() below.
     }
 
-    function isEmailAuthorized(email) {
-      if (!email) return false;
-      const normalized = email.trim().toLowerCase();
-      if (!ALLOWED_ADMIN_EMAILS.length) return false; // قائمة فاضية = ممنوع الكل (مش مسموح الكل)
-      return ALLOWED_ADMIN_EMAILS.map(e => e.trim().toLowerCase()).includes(normalized);
+    // Starts the private orders listener exactly once, and only for a verified
+    // admin. Anything unexpected simply leaves orders on their local cache.
+    async function startOrdersRealtimeListener() {
+      try {
+        if (_ordersListenerStarted) return;
+        if (!_adminAccessGranted || !_verifiedAdminEmail) return;
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx) return;
+        if (_ordersListenerStarted) return;
+        _ordersListenerStarted = true;
+        const { db, collection, query, orderBy, onSnapshot } = fsCtx;
+
+        const ordersQuery = query(collection(db, "razan_orders"), orderBy("createdAtTs", "desc"));
+        onSnapshot(ordersQuery, (snapshot) => {
+          const cloudOrders = [];
+          snapshot.forEach((d) => {
+            const o = d.data();
+            if (o) cloudOrders.push(o);
+          });
+          // Merge: if an order was changed on this device more recently than
+          // the cloud copy (e.g. status just updated but the cloud write
+          // failed), keep the local version and retry syncing it instead of
+          // silently reverting to the stale cloud status on refresh.
+          const localById = new Map(appState.orders.map(o => [o.id, o]));
+          appState.orders = cloudOrders.map(co => {
+            const lo = localById.get(co.id);
+            if (lo && (lo.updatedAt || 0) > (co.updatedAt || 0)) {
+              saveOrderToFirestore(lo);
+              return lo;
+            }
+            return co;
+          });
+          appState.orders.forEach(normalizeOrderStatus);
+          try {
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
+          } catch (_) {}
+          const orderCountEl = document.getElementById("admin-order-count");
+          if (orderCountEl) orderCountEl.textContent = appState.orders.length;
+          if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "orders") {
+            renderAdminOrdersList();
+          }
+        }, (err) => console.warn("Orders snapshot error:", err.message));
+      } catch (e) {
+        console.warn("Orders listener not started:", e?.message || e);
+      }
+    }
+
+    async function sha256Hex(text) {
+      const bytes = new TextEncoder().encode(String(text || "").trim().toLowerCase());
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // The allowlist document, read once and cached for the session. Any error
+    // (missing document, rules, offline) returns [] so the digests decide —
+    // a Firestore problem can never lock the owner out.
+    async function loadAdminEmailList() {
+      if (_adminEmailListPromise) return _adminEmailListPromise;
+      _adminEmailListPromise = (async () => {
+        try {
+          const params = new URLSearchParams();
+          addFirestoreRestKey(params);
+          const query = params.toString();
+          const url = firestoreRestBaseUrl() + "/" + ADMIN_ACCESS_DOC_PATH + (query ? "?" + query : "");
+          const res = await fetchFirestoreRestJson(url, 6000);
+          const list = parseFirestoreRestValue(res?.fields?.emails);
+          return (Array.isArray(list) ? list : [])
+            .map(v => String(v || "").trim().toLowerCase())
+            .filter(Boolean);
+        } catch (_) {
+          return [];
+        }
+      })();
+      return _adminEmailListPromise;
+    }
+
+    async function isEmailAuthorized(email) {
+      const normalized = String(email == null ? "" : email).trim().toLowerCase();
+      if (!normalized) return false;
+      // 1. Firestore allowlist first: nothing about it sits in this file.
+      const listed = await loadAdminEmailList();
+      if (listed.length) return listed.includes(normalized);
+      // 2. Digest fallback (empty list = nobody allowed, as before).
+      if (!ADMIN_EMAIL_SHA256.length) return false;
+      try {
+        const digest = await sha256Hex(normalized);
+        return ADMIN_EMAIL_SHA256.includes(digest);
+      } catch (_) {
+        return false;
+      }
     }
 
     window.closeGoogleAuthModal = function () {
@@ -6017,7 +6232,7 @@
       try {
         const fb = await getFirebaseAuth();
         if (!fb) {
-          errEl.textContent = "يرجى ضبط FIREBASE_AUTH_CONFIG و ALLOWED_ADMIN_EMAILS داخل الكود أولاً لتفعيل تسجيل الدخول عبر Google.";
+          errEl.textContent = "يرجى ضبط FIREBASE_AUTH_CONFIG وقائمة الإيميلات المصرح لها داخل الكود أولاً لتفعيل تسجيل الدخول عبر Google.";
           errEl.classList.remove("hidden");
           return;
         }
@@ -6027,7 +6242,7 @@
         const result = await fb.signInWithPopup(fb.auth, provider);
         const userEmail = result?.user?.email || "";
 
-        if (!isEmailAuthorized(userEmail)) {
+        if (!(await isEmailAuthorized(userEmail))) {
           await fb.signOut(fb.auth);
           _verifiedAdminEmail = null;
           errEl.textContent = `الحساب (${userEmail}) غير مصرح له بدخول لوحة الإدارة.`;
@@ -6070,14 +6285,14 @@
     window.openAdminModal = async function () {
       try {
         const fb = await getFirebaseAuth();
-        if (fb && fb.auth.currentUser && isEmailAuthorized(fb.auth.currentUser.email)) {
+        if (fb && fb.auth.currentUser && (await isEmailAuthorized(fb.auth.currentUser.email))) {
           _verifiedAdminEmail = fb.auth.currentUser.email;
           showAdminModalContent();
           return;
         }
       } catch (_) {}
 
-      if (_verifiedAdminEmail && isEmailAuthorized(_verifiedAdminEmail)) {
+      if (_verifiedAdminEmail && (await isEmailAuthorized(_verifiedAdminEmail))) {
         showAdminModalContent();
         return;
       }
@@ -6086,6 +6301,10 @@
     };
 
     function showAdminModalContent() {
+      // Reached only after Google sign-in AND the allowlist check passed, so
+      // this is the first moment the private orders listener is allowed to run.
+      _adminAccessGranted = true;
+      startOrdersRealtimeListener();
       syncMissingDefaultProducts();
       document.getElementById("admin-set-whatsapp").value = appState.settings.whatsapp;
       document.getElementById("admin-set-whatsapp2").value = appState.settings.whatsapp2 || "";
@@ -6178,7 +6397,7 @@
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
       const _glassEl = document.getElementById("admin-set-glass");
       appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
-      appState.settings.notifyEmail = g("admin-set-notify-email") || "aymanelshorbagi@gmail.com";
+      appState.settings.notifyEmail = g("admin-set-notify-email") || appState.settings.notifyEmail || "";
       appState.settings.emailjsPublicKey = g("admin-set-emailjs-key");
       appState.settings.emailjsServiceId = g("admin-set-emailjs-service");
       appState.settings.emailjsTemplateId = g("admin-set-emailjs-template");
@@ -7356,6 +7575,58 @@
       }
     });
 
+    // =========================================================================
+    // 18b. v22: FREE-SHIPPING NOTE + MOBILE NAV CUE
+    // =========================================================================
+    // One threshold, one number: the announcement bar reads the same
+    // FREE_SHIPPING_THRESHOLD the cart maths uses, so the two can never
+    // disagree. Wrapped in try/catch: on any failure the bar stays as it was.
+    function renderFreeShippingNote() {
+      const el = document.getElementById("free-shipping-note");
+      if (!el) return;
+      try {
+        const threshold = FREE_SHIPPING_THRESHOLD;
+        if (!(threshold > 0)) return;
+        el.textContent = `شحن مجاني فوق ${threshold} ج.م`;
+        el.classList.remove("hidden");
+      } catch (_) { /* keep the bar exactly as it was */ }
+    }
+
+    // The phone nav is a swipeable strip; at 390px the last two links start
+    // off-screen. The arrow pages through it and the edge fade shows there is
+    // more to the left. Without this script the strip still scrolls natively.
+    window.stepMobileNav = function () {
+      const nav = document.getElementById("mobile-nav-strip");
+      if (!nav) return;
+      const maxScroll = nav.scrollWidth - nav.clientWidth;
+      if (maxScroll <= 0) return;
+      const atEnd = Math.abs(nav.scrollLeft) >= maxScroll - 4;
+      const step = Math.max(160, Math.round(nav.clientWidth * 0.8));
+      try {
+        nav.scrollBy({ left: atEnd ? step : -step, behavior: "smooth" });
+      } catch (_) {
+        nav.scrollLeft = atEnd ? 0 : -maxScroll;
+      }
+      setTimeout(updateMobileNavCue, 400);
+    };
+
+    function updateMobileNavCue() {
+      const nav = document.getElementById("mobile-nav-strip");
+      const btn = document.getElementById("mobile-nav-next");
+      const fade = document.getElementById("mobile-nav-fade");
+      if (!nav) return;
+      const maxScroll = nav.scrollWidth - nav.clientWidth;
+      const overflow = maxScroll > 4;
+      // RTL: scrollLeft is 0 at the start (right edge) and -maxScroll at the end.
+      const atEnd = Math.abs(nav.scrollLeft) >= maxScroll - 4;
+      if (btn) {
+        btn.classList.toggle("hidden", !overflow);
+        btn.textContent = atEnd ? "›" : "‹";
+        btn.setAttribute("aria-label", atEnd ? "رجوع لأول الأقسام" : "المزيد من الأقسام");
+      }
+      if (fade) fade.classList.toggle("opacity-0", !overflow || atEnd);
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       loadPersistedData();
       renderReviews();
@@ -7383,6 +7654,14 @@
       updateCartBadge();
       scheduleFacebookPostsLoad();
       initFirestoreRealtimeSync();
+      try {
+        const _navStrip = document.getElementById("mobile-nav-strip");
+        if (_navStrip) {
+          _navStrip.addEventListener("scroll", updateMobileNavCue, { passive: true });
+          window.addEventListener("resize", updateMobileNavCue);
+          updateMobileNavCue();
+        }
+      } catch (_) {}
       if (new URLSearchParams(window.location.search).get("admin") === "1") {
         openAdminModal();
       }

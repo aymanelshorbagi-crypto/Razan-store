@@ -1,0 +1,12 @@
+# Cloudflare Pages headers for razan-store.pages.dev
+# Response headers only: nothing in index.html was changed to make these work.
+# The Content-Security-Policy is deliberately permissive on the origins the
+# single-file app already loads; every origin is listed in the change report.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://wa.me https://api.whatsapp.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.firebaseapp.com https://*.workers.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self' https://razan-store-7585a.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'

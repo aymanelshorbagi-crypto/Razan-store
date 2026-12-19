@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /404.html
+
+# The admin panel opens from /?admin=1 — a query string, which robots.txt
+# cannot block. It is behind Google sign-in and an allowlist check instead.
+
+Sitemap: https://razan-store.pages.dev/sitemap.xml
