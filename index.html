@@ -584,7 +584,7 @@
               type="text"
               id="catalog-search-input"
               oninput="handleCatalogSearch(this.value)"
-              placeholder="ابحثي عن موديل، قطعة ملابس، أو إكسسوار..."
+              placeholder="ابحثي عن منتج..."
               class="w-full bg-white border border-blush-border rounded-full py-2 pr-9 pl-8 text-xs text-plum placeholder:text-plum-muted focus:outline-none focus:border-rosegold focus:ring-2 focus:ring-rosegold/15 transition-all"
             />
             <svg class="w-4 h-4 text-rosegold absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1310,7 +1310,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v31</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v32</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2153,6 +2153,14 @@
       const permalink = String(post?.permalink || "").toLowerCase();
       return permalink.includes("/reel/") || permalink.includes("/reels/") ||
         permalink.includes("/videos/") || permalink.includes("/watch");
+    }
+
+    function encodeCanvasDataUrl(canvas, quality) {
+      try {
+        const webp = canvas.toDataURL("image/webp", quality);
+        if (webp && webp.startsWith("data:image/webp")) return webp;
+      } catch (_) { /* fall through to JPEG */ }
+      return canvas.toDataURL("image/jpeg", quality);
     }
 
     function isDraftProduct(product) {
@@ -3807,7 +3815,7 @@
       _facebookPostsAttemptAt = now;
       _facebookPostsRequest = (async () => {
         try {
-          const result = await fetchFacebookPostsFromWorker(6);
+          const result = await fetchFacebookPostsFromWorker(12);
           if (!result.ok) return { ...result, posts: appState.facebookPosts };
           appState.facebookPosts = result.posts;
           renderFacebookPosts();
@@ -4029,7 +4037,7 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const dataUrl = encodeCanvasDataUrl(canvas, quality);
           if (dataUrl && dataUrl.length <= budget) return dataUrl;
         }
         return "";
@@ -5436,7 +5444,7 @@
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            finish(canvas.toDataURL("image/jpeg", 0.72));
+            finish(encodeCanvasDataUrl(canvas, 0.72));
           } catch (_) {
             // A cross-origin https photo without CORS taints the canvas.
             // Report failure honestly instead of storing a broken thumbnail.
@@ -6660,12 +6668,8 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          canvas.toBlob(function (blob) {
-            if (!blob) { done(""); return; }
-            const r2 = new FileReader();
-            r2.onload = function (ev) { done(String(ev.target.result || "")); };
-            r2.readAsDataURL(blob);
-          }, "image/jpeg", (quality == null ? 0.82 : quality));
+          try { done(encodeCanvasDataUrl(canvas, (quality == null ? 0.82 : quality))); }
+          catch (_) { done(""); }
         };
         img.onerror = function () { done(""); };
         img.src = String(e.target.result || "");
