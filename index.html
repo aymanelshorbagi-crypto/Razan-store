@@ -1322,7 +1322,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v44</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v45</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2923,31 +2923,43 @@
 
     // The word itself plus the same word with a common Arabic plural / feminine
     // ending removed, so "بيجامات" and "بيجامة" both reduce to "بيجام".
+    // v45: stems are expanded iteratively (suffix stems also get their spelling
+    // variants, e.g. بجامه -> بجام -> بيجام) so singular/plural meet on an
+    // equal stem and matching never needs a reverse-prefix rule. That rule
+    // ("query starts with the text word") made the colour بيج match the query
+    // بيجامه, so beige clothing flooded pajama searches. Partial typing is
+    // mapped explicitly instead: بج / بجا -> بيجا, a prefix of بيجام only.
     function arabicWordStems(word) {
-      const stems = [word];
-      if (word.length > 4 && word.startsWith("ال")) stems.push(word.slice(2));
+      const stems = new Set([word]);
+      if (word.length > 4 && word.startsWith("ال")) stems.add(word.slice(2));
       const variants = { "بجام": "بيجام", "بجامه": "بيجامه", "اكسسوار": "اكسسوارات", "اكسسوارات": "اكسسوار" };
-      stems.slice().forEach(w => {
-        if (variants[w]) stems.push(variants[w]);
-        if (w.startsWith("بجا")) stems.push("بيجا" + w.slice(3));
-        if (w === "بج") stems.push("بيج");
-      });
-      ["ات", "ون", "ين", "ه"].forEach(suffix => {
-        if (word.length - suffix.length >= 3 && word.endsWith(suffix)) {
-          stems.push(word.slice(0, -suffix.length));
-        }
-      });
-      return stems;
+      for (let round = 0; round < 3; round++) {
+        const before = stems.size;
+        [...stems].forEach(w => {
+          if (variants[w]) stems.add(variants[w]);
+          if (w.startsWith("بجا")) stems.add("بيجا" + w.slice(3));
+          if (w === "بج") stems.add("بيجا");
+          ["ات", "ون", "ين", "ه"].forEach(suffix => {
+            if (w.length - suffix.length >= 3 && w.endsWith(suffix)) {
+              stems.add(w.slice(0, -suffix.length));
+            }
+          });
+        });
+        if (stems.size === before) break;
+      }
+      return [...stems];
     }
 
     function arabicWordMatches(queryWord, textWord) {
       if (!queryWord || !textWord) return false;
       if (textWord === queryWord) return true;
+      // Partial typing only: the query may be a prefix of the product word,
+      // never the other way round (a short product word like the colour بيج
+      // must not match a longer query like بيجامه).
       if (queryWord.length >= 3 && textWord.startsWith(queryWord)) return true;
-      if (textWord.length >= 3 && queryWord.startsWith(textWord)) return true;
       const q = arabicWordStems(queryWord);
       const t = arabicWordStems(textWord);
-      return q.some(a => t.some(b => a === b || (a.length >= 3 && b.startsWith(a)) || (b.length >= 3 && a.startsWith(b))));
+      return q.some(a => t.some(b => a === b || (a.length >= 3 && b.startsWith(a))));
     }
 
     // Name, category, fabric and description. A plain substring match runs
