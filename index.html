@@ -156,6 +156,16 @@
     html.dark .bg-blush-tint { background-color: #3a2530 !important; }
     html.dark .text-plum { color: #f7e8ec !important; }
     html.dark .text-plum-muted { color: #c9a8b2 !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/70 { background-color: rgba(120,72,20,.28) !important; }
+    html.dark .bg-emerald-50 { background-color: rgba(20,90,60,.30) !important; }
+    html.dark .bg-rose-50 { background-color: rgba(120,40,60,.30) !important; }
+    html.dark .border-amber-200, html.dark .border-amber-300 { border-color: rgba(217,164,65,.45) !important; }
+    html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: rgba(52,180,120,.45) !important; }
+    html.dark .border-rose-200 { border-color: rgba(220,110,140,.45) !important; }
+    html.dark .text-amber-800, html.dark .text-amber-700 { color: #f2c879 !important; }
+    html.dark .text-emerald-800 { color: #8fe3bb !important; }
+    html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color: #f3a8bc !important; }
+    html.dark .bg-plum { background-color: #6b4350 !important; }
     html.dark .border-blush-border { border-color: #4a2f39 !important; }
     html.dark .rose-gold-soft-gradient { background: linear-gradient(135deg, #2b1b1f 0%, #33222a 55%, #3a2530 100%) !important; }
     html.dark header, html.dark footer { background-color: rgba(43,27,31,.95) !important; }
@@ -469,7 +479,7 @@
 
         <!-- Center Navigation Links (Desktop) -->
         <nav class="hidden lg:flex items-center gap-1 bg-blush-soft/80 p-1 rounded-full border border-blush-border">
-          <button type="button" onclick="navigateToStore('الكل')" data-nav="الرئيسية" class="nav-link-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-rosegold text-white shadow-2xs cursor-pointer">
+          <button type="button" onclick="navigateToStore('الكل')" data-nav="الرئيسية" class="nav-link-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-rosegold text-white shadow-sm cursor-pointer">
             الرئيسية
           </button>
           <button type="button" onclick="navigateToStore('بيجامات')" data-nav="بيجامات" class="nav-link-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-plum hover:text-rosegold cursor-pointer">
@@ -510,7 +520,7 @@
           <button
             type="button"
             onclick="openCartDrawer()"
-            class="relative inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold rose-gold-gradient text-white shadow-2xs hover:opacity-95 active:scale-95 transition-all cursor-pointer"
+            class="relative inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold rose-gold-gradient text-white shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer"
             aria-label="سلة التسوق"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -639,7 +649,7 @@
         </div>
         <h3 class="text-base font-extrabold text-plum">لم نجد منتجات مطابقة لبحثك</h3>
         <p class="text-xs text-plum-muted mt-1">جربي البحث بكلمة أخرى أو استعرضي كل أقسام تشكيلة رزان.</p>
-        <button type="button" onclick="navigateToStore('الكل')" class="mt-4 px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">
+        <button type="button" onclick="navigateToStore('الكل')" class="mt-4 px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">
           عرض كل المنتجات
         </button>
       </div>
@@ -696,12 +706,12 @@
   <div id="shipping-contact-view" class="hidden flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
     
     <!-- Back to Store Breadcrumb & Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-5 sm:p-7 border border-blush-border shadow-2xs">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-5 sm:p-7 border border-blush-border shadow-sm">
       <div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-plum">الشحن والتوصيل ونظام حجز الديبوزت</h2>
         <p class="text-xs sm:text-sm text-plum-muted mt-1">كل التفاصيل الخاصة بمواعيد الشحن للمحافظات، خطوات تأكيد الطلب، وطرق التواصل المباشر.</p>
       </div>
-      <button type="button" onclick="navigateToStore('الكل')" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-xs hover:opacity-95 transition-all cursor-pointer">
+      <button type="button" onclick="navigateToStore('الكل')" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm hover:opacity-95 transition-all cursor-pointer">
         ← العودة للتسوق
       </button>
     </div>
@@ -713,21 +723,21 @@
         <span>خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)</span>
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">1</div>
           <h3 class="text-sm font-extrabold text-plum">اختاري منتجاتك وأكدي على واتساب</h3>
           <p class="text-xs text-plum-muted mt-1.5 leading-relaxed">
             أضيفي البيجامات أو الإكسسوارات أو الملابس للسلة، أدخلي عنوانك واضغطي على "تأكيد الطلب على واتساب" ليتم تسجيل فاتورتك برقم مرجعي.
           </p>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">2</div>
           <h3 class="text-sm font-extrabold text-plum" id="step2-deposit-title">حولي ديبوزت 25% وابعتي الإيصال</h3>
           <p class="text-xs text-plum-muted mt-1.5 leading-relaxed" id="step2-deposit-desc">
             يتم تحويل ديبوزت 25% من إجمالي الطلب على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.
           </p>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">3</div>
           <h3 class="text-sm font-extrabold text-plum">استلمي شحنتك وادفعي الباقي عند الاستلام</h3>
           <p class="text-xs text-plum-muted mt-1.5 leading-relaxed">
@@ -739,7 +749,7 @@
 
     <!-- Shipping Rates Table & Return Policy -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
         <h2 class="text-base sm:text-lg font-extrabold text-plum mb-4 flex items-center gap-2">
           <svg class="w-5 h-5 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
           <span>أسعار ومواعيد الشحن للمحافظات</span>
@@ -779,7 +789,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs space-y-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm space-y-4">
         <h2 class="text-base sm:text-lg font-extrabold text-plum flex items-center gap-2">
           <svg class="w-5 h-5 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
           <span>سياسة المعاينة والاستبدال</span>
@@ -803,7 +813,7 @@
 
     <!-- Direct Contact Section + Quick WhatsApp Message Form -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs space-y-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm space-y-4">
         <h2 class="text-base sm:text-lg font-extrabold text-plum">بيانات التحويل والتواصل المباشر</h2>
         <p class="text-xs text-plum-muted">اضغطي على زر النسخ بجوار أي رقم لنسخه مباشرة:</p>
 
@@ -854,7 +864,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
         <h2 class="text-base sm:text-lg font-extrabold text-plum mb-1">تتبعي طلبك</h2>
         <p class="text-xs text-plum-muted mb-4">اكتبي رقم الطلب ورقم الموبايل اللي طلبتي بيه عشان تشوفي حالة الطلب لحظياً من أي جهاز.</p>
         <div class="space-y-3">
@@ -865,7 +875,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
         <h2 class="text-base sm:text-lg font-extrabold text-plum mb-1">أرسلي استفسارك مباشرة على واتساب</h2>
         <p class="text-xs text-plum-muted mb-4">عندك سؤال عن مقاس معين أو ترشيح قطعة؟ اكتبي رسالتك وهنرد عليكِ فوراً.</p>
         <form onsubmit="submitQuickContactWhatsApp(event)" class="space-y-3">
@@ -959,7 +969,7 @@
   <!-- ===================================================================== -->
   <!-- PRODUCT QUICK-VIEW MODAL                                              -->
   <!-- ===================================================================== -->
-  <div id="quick-view-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="عرض المنتج" onclick="if(event.target===this) closeQuickViewModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-plum/50 backdrop-blur-xs">
+  <div id="quick-view-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="عرض المنتج" onclick="if(event.target===this) closeQuickViewModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-plum/50 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-blush-border relative">
       <button type="button" onclick="closeQuickViewModal()" class="absolute top-3.5 left-3.5 z-10 w-10 h-10 rounded-full bg-white border border-blush-border shadow-md flex items-center justify-center text-plum hover:bg-blush-tint hover:text-rosegold transition-colors cursor-pointer" aria-label="إغلاق">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -971,7 +981,7 @@
   <!-- ===================================================================== -->
   <!-- 5. SLIDE-OVER CART DRAWER, DEPOSIT BOX & WHATSAPP CHECKOUT            -->
   <!-- ===================================================================== -->
-  <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 z-50 hidden bg-plum/45 backdrop-blur-xs transition-opacity"></div>
+  <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 z-50 hidden bg-plum/45 backdrop-blur-sm transition-opacity"></div>
   <aside id="cart-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-full sm:w-[470px] bg-blush shadow-2xl border-r border-blush-border transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
     
     <!-- Drawer Top Header -->
@@ -1005,7 +1015,7 @@
         </div>
         <h3 class="text-base font-extrabold text-plum">سلتك فارغة حالياً</h3>
         <p class="text-xs text-plum-muted mt-1 max-w-xs mx-auto">اختاري قطعك المفضلة من بيجامات، إكسسوارات، أو ملابس رزان لتأكيد طلبك عبر واتساب.</p>
-        <button type="button" onclick="closeCartDrawer()" class="mt-5 px-6 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">
+        <button type="button" onclick="closeCartDrawer()" class="mt-5 px-6 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">
           تصفحي التشكيلة الآن
         </button>
       </div>
@@ -1016,7 +1026,7 @@
         <div id="cart-items-container" class="space-y-2.5"></div>
 
         <!-- Deposit Payment System Box -->
-        <div class="rounded-2xl rose-gold-soft-gradient border border-rosegold/40 p-4 space-y-3 shadow-2xs">
+        <div class="rounded-2xl rose-gold-soft-gradient border border-rosegold/40 p-4 space-y-3 shadow-sm">
           <div class="flex items-center gap-2">
             <span class="w-7 h-7 rounded-full rose-gold-gradient text-white flex items-center justify-center text-xs font-extrabold shrink-0">!</span>
             <h3 class="text-xs sm:text-sm font-extrabold text-plum">نظام الدفع بالديبوزت (عربون جدية الحجز)</h3>
@@ -1049,7 +1059,7 @@
         </div>
 
         <!-- Integrated Arabic Checkout Form -->
-        <form id="whatsapp-checkout-form" onsubmit="handleWhatsAppCheckout(event)" novalidate class="bg-white rounded-2xl p-4 border border-blush-border space-y-3 shadow-2xs">
+        <form id="whatsapp-checkout-form" onsubmit="handleWhatsAppCheckout(event)" novalidate class="bg-white rounded-2xl p-4 border border-blush-border space-y-3 shadow-sm">
           <h3 class="text-xs sm:text-sm font-extrabold text-plum pb-2 border-b border-blush-border flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-rosegold"></span>
             <span>بيانات الشحن وتأكيد الحجز</span>
@@ -1063,7 +1073,7 @@
 
           <div>
             <label for="checkout-phone" class="block text-xs font-bold text-plum mb-1">رقم الموبايل (11 رقم) <span class="text-rose-500">*</span></label>
-            <input type="tel" id="checkout-phone" maxlength="11" dir="ltr" placeholder="01012345678" class="w-full text-right rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-xs sm:text-sm text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+            <input type="tel" id="checkout-phone" maxlength="16" dir="ltr" placeholder="01012345678" class="w-full text-right rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-xs sm:text-sm text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
             <p id="err-checkout-phone" class="hidden text-[11px] text-rose-600 font-semibold mt-1">يرجى إدخال رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).</p>
           </div>
 
@@ -1177,7 +1187,7 @@
 
           <button
             type="submit"
-            class="w-full py-3.5 px-4 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white font-extrabold text-xs sm:text-sm shadow-md border-2 border-rosegold/35 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            class="w-full py-3.5 px-4 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white font-extrabold text-xs sm:text-sm shadow-md border-2 border-rosegold/35 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
             <span>تأكيد الطلب</span>
@@ -1190,7 +1200,7 @@
   <!-- ===================================================================== -->
   <!-- ORDER CONFIRMATION & DEPOSIT REMINDER MODAL                           -->
   <!-- ===================================================================== -->
-  <div id="order-success-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="تم استلام طلبك" onclick="if(event.target===this) closeOrderSuccessModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum/55 backdrop-blur-xs">
+  <div id="order-success-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="تم استلام طلبك" onclick="if(event.target===this) closeOrderSuccessModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum/55 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-blush-border text-center space-y-4">
       <div class="w-16 h-16 mx-auto rounded-full bg-[#25D366]/15 text-[#178d43] flex items-center justify-center">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
@@ -1243,7 +1253,7 @@
           <span>إرسال نسخة من الطلب للرقم الثاني</span>
         </a>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="printLastOrderInvoice()" class="py-2.5 rounded-full bg-plum text-white text-xs font-bold shadow-xs hover:opacity-95 cursor-pointer">
+          <button type="button" onclick="printLastOrderInvoice()" class="py-2.5 rounded-full bg-plum text-white text-xs font-bold shadow-sm hover:opacity-95 cursor-pointer">
             طباعة الفاتورة
           </button>
           <button type="button" onclick="downloadLastOrderInvoice()" class="py-2.5 rounded-full bg-white hover:bg-blush-soft text-plum text-xs font-bold border border-blush-border cursor-pointer">
@@ -1265,7 +1275,7 @@
   <!-- ===================================================================== -->
   <!-- GOOGLE AUTH ADMIN LOGIN MODAL                                         -->
   <!-- ===================================================================== -->
-  <div id="google-auth-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="تسجيل دخول الإدارة" onclick="if(event.target===this) closeGoogleAuthModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum/55 backdrop-blur-xs">
+  <div id="google-auth-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="تسجيل دخول الإدارة" onclick="if(event.target===this) closeGoogleAuthModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum/55 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-blush-border text-center space-y-4">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-blush-tint text-rosegold flex items-center justify-center">
         <svg class="w-7 h-7" viewBox="0 0 24 24">
@@ -1286,7 +1296,7 @@
         type="button"
         id="google-signin-btn"
         onclick="signInAdminWithGoogle()"
-        class="w-full py-3 px-4 rounded-full bg-white hover:bg-blush-soft text-plum font-extrabold text-xs sm:text-sm border border-blush-border hover:border-rosegold shadow-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+        class="w-full py-3 px-4 rounded-full bg-white hover:bg-blush-soft text-plum font-extrabold text-xs sm:text-sm border border-blush-border hover:border-rosegold shadow-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer"
       >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
@@ -1312,15 +1322,15 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v39</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v40</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span id="low-stock-badge" class="hidden px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold border border-amber-200"></span>
-          <button type="button" onclick="signOutAdmin()" class="px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold shadow-2xs cursor-pointer">
+          <button type="button" onclick="signOutAdmin()" class="px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold shadow-sm cursor-pointer">
             تسجيل الخروج
           </button>
-          <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-2xs cursor-pointer">
+          <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">
             العودة للمتجر
           </button>
         </div>
@@ -1349,7 +1359,7 @@
       </div>
 
       <!-- TAB 1: PAYMENT & WHATSAPP SETTINGS -->
-      <div id="admin-panel-settings" class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl space-y-6">
+      <div id="admin-panel-settings" class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-6">
         <div>
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-4">تحديث بيانات الاستلام والديبوزت</h3>
           <form onsubmit="saveAdminSettings(event)" class="space-y-4">
@@ -1418,7 +1428,7 @@
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">كل ما الرقم يزيد الزجاج يبقى أتقل وأوضح، وكل ما يقل يبقى شفاف أكتر. التغيير بيبان فوراً على المتجر، وبيتحفظ لما تدوسي "حفظ الإعدادات".</p>
               </div>
             </div>
-            <button type="submit" class="px-6 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer">
+            <button type="submit" class="px-6 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
               حفظ الإعدادات وتطبيقها فوراً
             </button>
           </form>
@@ -1446,7 +1456,7 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" onclick="sendTestOrderEmail()" class="px-5 py-2.5 rounded-full bg-plum text-white text-xs font-bold shadow-xs cursor-pointer">إرسال إيميل تجريبي</button>
+            <button type="button" onclick="sendTestOrderEmail()" class="px-5 py-2.5 rounded-full bg-plum text-white text-xs font-bold shadow-sm cursor-pointer">إرسال إيميل تجريبي</button>
             <span class="text-[11px] text-plum-muted self-center">الزرار ده بيحفظ الإعدادات الأول وبعدين يبعت إيميل تجريبي بطلب وهمي.</span>
           </div>
         </div>
@@ -1455,21 +1465,21 @@
 
       <!-- TAB 2: MANAGE PRODUCTS & ADD NEW -->
       <div id="admin-panel-products" class="hidden space-y-6">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">مسودات منتجات فيسبوك</h3>
           <p class="text-[11px] text-plum-muted leading-relaxed mb-3">أي بوست جديد على صفحة فيسبوك بيتحول هنا لمسودة مخفية عن العملاء أول ما الأدمن يفتح، والسعر بيفضل فاضي لحد ما تكمليه. كاش فيسبوك ممكن يأخر ظهور البوست لحد دقيقتين.</p>
-          <button type="button" onclick="syncFacebookDraftsNow()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">مزامنة بوستات فيسبوك الآن</button>
+          <button type="button" onclick="syncFacebookDraftsNow()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-60">مزامنة بوستات فيسبوك الآن</button>
           <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-3"></p>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ الصور السريعة للمتجر</h3>
           <p class="text-[11px] text-plum-muted leading-relaxed mb-3">بيعمل صورة مصغرة خفيفة لكل منتج حالي من غير ما يغيّر الصور الأصلية. اضغطي الزر مرة واحدة لو لسه ما اتعملش، وسيبي الصفحة لحد ما يخلص.</p>
-          <button type="button" id="fast-images-btn" onclick="prepareFastProductImages()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">تجهيز الصور السريعة</button>
+          <button type="button" id="fast-images-btn" onclick="prepareFastProductImages()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-60">تجهيز الصور السريعة</button>
           <div id="fast-images-status" class="mt-3 text-[11px] leading-relaxed text-plum-muted"></div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-1">⚡ إضافة جماعية (كذا منتج مرة واحدة)</h3>
           <p class="text-[11px] text-plum-muted leading-relaxed mb-3">اكتبي أو الصقي منتج في كل سطر، والأجزاء بينها <strong>|</strong> بالشكل ده:<br />
             <span dir="rtl" class="font-bold text-plum">الاسم | السعر | القسم | المخزون | السعر قبل الخصم | المقاسات</span><br />
@@ -1484,12 +1494,12 @@
               <option value="مكياج">مكياج</option>
               <option value="العروض">العروض</option>
             </select>
-            <button type="button" id="bulk-prod-btn" onclick="handleBulkAddProducts()" class="ms-auto px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-60">إضافة الكل للمتجر</button>
+            <button type="button" id="bulk-prod-btn" onclick="handleBulkAddProducts()" class="ms-auto px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60">إضافة الكل للمتجر</button>
           </div>
           <div id="bulk-prod-result" class="mt-3 text-[11px] leading-relaxed"></div>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
           <h3 class="text-sm sm:text-base font-extrabold text-plum mb-4">+ إضافة منتج جديد</h3>
           <form onsubmit="handleAdminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div>
@@ -1556,14 +1566,14 @@
               <input type="text" id="add-prod-desc" placeholder="خامة ناعمة ومريحة..." class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">
+              <button type="submit" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">
                 إضافة المنتج للمتجر
               </button>
             </div>
           </form>
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs space-y-3">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm space-y-3">
           <div id="low-stock-alerts" class="hidden"></div>
           <h3 class="text-sm sm:text-base font-extrabold text-plum">تعديل المنتجات</h3>
           <p class="text-[11px] text-plum-muted">عدّلي السعر والمخزون من هنا مباشرة، أو اضغطي زر القلم لتعديل الاسم والقسم والمقاسات والصورة والوصف.</p>
@@ -1578,7 +1588,7 @@
 
       <!-- TAB 4: PROMO CODES (أكواد الخصم) -->
       <div id="admin-panel-promos" class="hidden space-y-6">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-4">
           <h3 class="text-sm font-extrabold text-plum">إضافة كود خصم جديد</h3>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -1605,17 +1615,17 @@
           <label class="flex items-center gap-2 text-xs font-bold text-plum cursor-pointer">
             <input type="checkbox" id="promo-new-active" checked class="accent-[#B76E79]" /> الكود مفعّل
           </label>
-          <button type="button" onclick="addAdminPromo()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">إضافة الكود</button>
+          <button type="button" onclick="addAdminPromo()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة الكود</button>
           <p class="text-[11px] text-plum-muted leading-relaxed">العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. الديبوزت 25% بيتحسب بعد الخصم، والشحن المجاني (فوق 1200 ج.م) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.</p>
         </div>
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">أكواد الخصم الحالية</h3>
           <div id="admin-promos-list" class="space-y-2"></div>
         </div>
       </div>
 
       <div id="admin-panel-reviews" class="hidden space-y-6">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-4">
           <h3 class="text-sm font-extrabold text-plum">إضافة تقييم عميلة</h3>
           <p class="text-[11px] text-plum-muted leading-relaxed">بعد ما العميلة تستلم طلبها، اطلبي منها تقييم على واتساب، وبعدين ضيفيه هنا — الاسم والتقييم والكلام زي ما قالته بالظبط، من غير تعديل.</p>
           <div class="grid grid-cols-2 gap-2">
@@ -1640,9 +1650,9 @@
               <input type="text" id="review-new-product" placeholder="مثال: طقم شتوي أنيق" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
           </div>
-          <button type="button" onclick="addAdminReview()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">إضافة التقييم</button>
+          <button type="button" onclick="addAdminReview()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة التقييم</button>
         </div>
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-2xs max-w-2xl">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">التقييمات الحالية</h3>
           <div id="admin-reviews-list" class="space-y-2"></div>
         </div>
@@ -1652,7 +1662,7 @@
   </div>
 
   <!-- EDIT PRODUCT MODAL (تعديل منتج بعد إضافته) -->
-  <div id="edit-product-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="تعديل المنتج" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-plum/55 backdrop-blur-xs">
+  <div id="edit-product-modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="تعديل المنتج" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-plum/55 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-blush-border max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base sm:text-lg font-extrabold text-plum">تعديل المنتج</h3>
@@ -1725,7 +1735,7 @@
         </div>
         <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-1">
           <button type="button" onclick="closeEditProductModal()" class="px-5 py-2.5 rounded-full bg-white hover:bg-blush-soft text-plum-muted text-xs font-bold border border-blush-border cursor-pointer">إلغاء</button>
-          <button type="submit" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-xs cursor-pointer">حفظ التعديلات</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">حفظ التعديلات</button>
         </div>
       </form>
     </div>
@@ -1818,18 +1828,32 @@
       const existingHasFullImages = isFullProduct(existing) &&
         !!((Array.isArray(existing.images) && existing.images.length) || existing.image);
       if (incoming._fullLoaded === false && existingHasFullImages) {
+        const photosChanged =
+          (incoming.thumbnail && existing.thumbnail && incoming.thumbnail !== existing.thumbnail) ||
+          (incoming.imageCount != null && existing.imageCount != null && incoming.imageCount !== existing.imageCount);
         const merged = {
           ...existing,
           ...incoming,
           image: existing.image,
           images: existing.images,
-          _fullLoaded: true
+          // Photos changed on another device: keep old ones as placeholder
+          // but mark not-full so QuickView refetches the new photos.
+          _fullLoaded: !photosChanged
         };
         if (incoming.imageCount == null) merged.imageCount = existing.imageCount;
         if (!incoming.thumbnail && existing.thumbnail) merged.thumbnail = existing.thumbnail;
         return merged;
       }
-      if (isFullProduct(incoming)) return { ...existing, ...incoming, _fullLoaded: true };
+      if (isFullProduct(incoming)) {
+        const mergedFull = { ...existing, ...incoming, _fullLoaded: true };
+        // productForFirestore drops image when it duplicates images[0]; the
+        // incoming record then has no image field and the stale existing one
+        // would stick and be re-stored. Restore it from images[0].
+        if (!incoming.image && Array.isArray(incoming.images) && incoming.images.length) {
+          mergedFull.image = incoming.images[0];
+        }
+        return mergedFull;
+      }
       return { ...existing, ...incoming };
     }
 
@@ -1943,9 +1967,12 @@
     // order would be rejected. Thumbnail (small) or an https URL only.
     function cartItemImage(prod) {
       if (!prod) return "";
-      if (prod.thumbnail && String(prod.thumbnail).length <= 80000) return prod.thumbnail;
       const img = displayImage(prod);
-      return /^https?:\/\//.test(img || "") ? img : "";
+      if (/^https?:\/\//.test(img || "")) return img;
+      if (colorImageIndex(prod) === 0 && prod.thumbnail && String(prod.thumbnail).length <= 80000) return prod.thumbnail;
+      if (img && String(img).length <= 80000) return img;
+      if (prod.thumbnail && String(prod.thumbnail).length <= 80000) return prod.thumbnail;
+      return "";
     }
     function smallStoredImage(img) {
       const v = String(img || "");
@@ -2455,6 +2482,7 @@
     }
 
     function reconcileCartWithProducts(pruneUnknown) {
+      const remainingStock = {};
       appState.cart = (appState.cart || []).filter(item => {
         if (!item || !(item.qty > 0) || !(Number(item.price) > 0)) return false;
         const prod = appState.products.find(p => p.id === item.productId);
@@ -2463,8 +2491,16 @@
         return !pruneUnknown || prod.stock > 0;
       }).map(item => {
         const prod = appState.products.find(p => p.id === item.productId);
-        return prod && prod.stock > 0 ? { ...item, qty: Math.min(item.qty, prod.stock) } : item;
-      });
+        if (!prod) return item;
+        // Always bill the current price/name, never a stale saved cart price.
+        const fresh = { ...item, price: prod.price, name: prod.name };
+        if (!(prod.stock > 0)) return fresh;
+        // Cap the TOTAL across sizes/colors of the same product, not per line.
+        if (remainingStock[prod.id] == null) remainingStock[prod.id] = prod.stock;
+        fresh.qty = Math.min(fresh.qty, remainingStock[prod.id]);
+        remainingStock[prod.id] -= fresh.qty;
+        return fresh;
+      }).filter(item => item.qty > 0);
     }
 
     async function loadProductsCache() {
@@ -2577,7 +2613,7 @@
 
       const heroPill = document.getElementById("hero-deposit-pill");
       if (heroPill) {
-        heroPill.textContent = `حجز بديبوزت ${depPct}%`;
+        heroPill.textContent = depPct > 0 ? `حجز بديبوزت ${depPct}%` : "الدفع عند الاستلام";
       }
 
       // The top bar must never advertise a different free-shipping number than
@@ -2587,7 +2623,9 @@
 
       const heroSub = document.getElementById("hero-subtext");
       if (heroSub) {
-        heroSub.textContent = `بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — حجز بديبوزت ${depPct}% والباقي عند الاستلام`;
+        heroSub.textContent = depPct > 0
+          ? `بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — حجز بديبوزت ${depPct}% والباقي عند الاستلام`
+          : "بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — الدفع عند الاستلام مع المعاينة";
       }
 
       const cartExp = document.getElementById("cart-deposit-explanation");
@@ -2624,9 +2662,10 @@
         ["footer-social-tiktok", appState.settings.tiktokUrl],
         ["footer-social-facebook", appState.settings.facebookUrl],
       ];
-      socialLinks.forEach(([id, url]) => { const el = document.getElementById(id); if (el && url) el.href = url; });
+      const _safeSocialUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+      socialLinks.forEach(([id, url]) => { const el = document.getElementById(id); const safe = _safeSocialUrl(url); if (el && safe) el.href = safe; });
       const fbFeedPageLink = document.getElementById("facebook-feed-page-link");
-      if (fbFeedPageLink && appState.settings.facebookUrl) fbFeedPageLink.href = appState.settings.facebookUrl;
+      if (fbFeedPageLink && _safeSocialUrl(appState.settings.facebookUrl)) fbFeedPageLink.href = _safeSocialUrl(appState.settings.facebookUrl);
       scheduleFacebookPostsLoad();
 
       const footerNote = document.getElementById("footer-deposit-note");
@@ -2668,7 +2707,7 @@
       document.querySelectorAll(".nav-link-btn").forEach(btn => {
         const target = btn.getAttribute("data-nav");
         if (target === activeLabel) {
-          btn.className = "nav-link-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-rosegold text-white shadow-2xs cursor-pointer";
+          btn.className = "nav-link-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-rosegold text-white shadow-sm cursor-pointer";
         } else {
           btn.className = "nav-link-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-blush-soft/80 text-plum hover:text-rosegold border border-blush-border lg:border-transparent cursor-pointer";
         }
@@ -2753,7 +2792,7 @@
         const safeIdHtml = escapeHtml(item.id);
 
         return `
-          <div class="snap-start shrink-0 w-[82%] sm:w-[60%] md:w-auto bg-white rounded-2xl border border-blush-border p-3 flex flex-col justify-between shadow-2xs hover:border-rosegold transition-all">
+          <div class="snap-start shrink-0 w-[82%] sm:w-[60%] md:w-auto bg-white rounded-2xl border border-blush-border p-3 flex flex-col justify-between shadow-sm hover:border-rosegold transition-all">
             <div class="flex gap-3">
               <div onclick="openQuickViewModal('${safeIdJs}')" class="relative w-24 h-28 sm:w-28 sm:h-32 rounded-xl overflow-hidden bg-blush-soft shrink-0 cursor-pointer">
                 <img
@@ -2762,7 +2801,7 @@
                   onerror="this.onerror=null; this.src='${fallbackSvg}';"
                   class="w-full h-full object-cover"
                 />
-                ${item.badge ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold rose-gold-gradient text-white shadow-2xs">${escapeHtml(item.badge)}</span>` : ""}
+                ${item.badge ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold rose-gold-gradient text-white shadow-sm">${escapeHtml(item.badge)}</span>` : ""}
                 ${_imageCount > 1 ? `<span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/70 text-white">${_imageCount} صور</span>` : ""}
               </div>
 
@@ -2806,7 +2845,7 @@
                 class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition-all cursor-pointer ${
                   isOut
                     ? "bg-blush-soft text-plum-muted cursor-not-allowed"
-                    : "rose-gold-gradient text-white shadow-2xs hover:opacity-95"
+                    : "rose-gold-gradient text-white shadow-sm hover:opacity-95"
                 }"
               >
                 ${isOut ? "نفدت" : "أضف العرض للسلة"}
@@ -2845,7 +2884,7 @@
             onclick="setCatalogCategory('${escapeJsStr(tab)}')"
             class="shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
               isActive
-                ? "rose-gold-gradient text-white shadow-2xs"
+                ? "rose-gold-gradient text-white shadow-sm"
                 : "bg-white text-plum hover:text-rosegold border border-blush-border"
             }"
           >
@@ -2912,7 +2951,9 @@
       if (!product) return false;
       const query = String(rawQuery == null ? "" : rawQuery).trim();
       if (!query) return true;
-      const fields = [product.name, product.category, product.fabric, product.description,
+      const fields = [product.name, product.category, product.fabric, product.description, product.badge,
+        (Array.isArray(product.colors) ? product.colors.join(" ") : ""),
+        (Array.isArray(product.sizes) ? product.sizes.join(" ") : ""),
         (product.isOffer || product.oldPrice) ? "عروض العروض خصم تخفيض" : ""]
         .map(v => (typeof v === "string" ? v : ""));
       const lowered = query.toLowerCase();
@@ -3043,14 +3084,14 @@
 
         let topBadgeHtml = "";
         if (product.badge) {
-          topBadgeHtml = `<span class="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold rose-gold-gradient text-white shadow-2xs">${escapeHtml(product.badge)}</span>`;
+          topBadgeHtml = `<span class="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold rose-gold-gradient text-white shadow-sm">${escapeHtml(product.badge)}</span>`;
         }
 
         let stockWarningHtml = "";
         if (isOut) {
           stockWarningHtml = `<span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-plum/85 text-white">نفدت الكمية</span>`;
         } else if (isLow) {
-          stockWarningHtml = `<span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/95 text-rosegold border border-rosegold/40 shadow-2xs">متبقي ${product.stock} ${product.stock === 1 ? "قطعة واحدة" : product.stock === 2 ? "قطعتين" : "قطع"}</span>`;
+          stockWarningHtml = `<span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/95 text-rosegold border border-rosegold/40 shadow-sm">متبقي ${product.stock} ${product.stock === 1 ? "قطعة واحدة" : product.stock === 2 ? "قطعتين" : "قطع"}</span>`;
         }
 
         const variantPills = getProductSizes(product).map(v => {
@@ -3061,7 +3102,7 @@
               onclick="selectVariant('${safeIdJs}', '${escapeJsStr(v)}')"
               class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition-all cursor-pointer ${
                 active
-                  ? "bg-blush-tint border-rosegold text-plum shadow-2xs"
+                  ? "bg-blush-tint border-rosegold text-plum shadow-sm"
                   : "bg-blush/60 border-blush-border text-plum-muted hover:border-rosegold hover:text-plum"
               }"
             >
@@ -3115,7 +3156,7 @@
                 class="w-full py-2.5 px-3 rounded-full text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   isOut
                     ? "bg-blush-soft text-plum-muted cursor-not-allowed"
-                    : "rose-gold-gradient text-white shadow-xs hover:opacity-95 active:scale-95"
+                    : "rose-gold-gradient text-white shadow-sm hover:opacity-95 active:scale-95"
                 }"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3148,7 +3189,7 @@
       }
       const numBtn = (p) => p === "…"
         ? `<span class="px-2 py-2 text-xs font-bold text-plum-muted">…</span>`
-        : `<button type="button" onclick="goProductsPage(${p})" class="min-w-9 px-3 py-2 rounded-full text-xs font-bold cursor-pointer ${p === cur ? "rose-gold-gradient text-white shadow-2xs" : "bg-white text-plum border border-blush-border hover:border-rosegold"}">${p}</button>`;
+        : `<button type="button" onclick="goProductsPage(${p})" class="min-w-9 px-3 py-2 rounded-full text-xs font-bold cursor-pointer ${p === cur ? "rose-gold-gradient text-white shadow-sm" : "bg-white text-plum border border-blush-border hover:border-rosegold"}">${p}</button>`;
       pg.innerHTML = `
         <button type="button" onclick="goProductsPage(${cur - 1})" ${cur <= 1 ? "disabled" : ""} class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${cur <= 1 ? "bg-blush/60 text-plum-muted/60 border border-blush-border cursor-not-allowed" : "bg-white text-plum border border-blush-border hover:border-rosegold"}">السابق</button>
         ${pages.map(numBtn).join("")}
@@ -3189,6 +3230,7 @@
 
     window.handleCatalogSort = function (val) {
       appState.sortBy = val;
+      appState.productsPage = 1;
       renderProductsGrid();
     };
 
@@ -3216,6 +3258,7 @@
     // selected color name and ring update (same pattern as selectVariant).
     window.selectColorQV = function (productId, color) {
       appState.selectedColors[productId] = color;
+      _quickViewProductId = null; // force gallery to the color's photo
       openQuickViewModal(productId, true);
     };
 
@@ -3236,8 +3279,11 @@
       const _qvImgs = getProductImages(product);
       const isOut = product.stock <= 0;
       const safeIdJs = escapeJsStr(product.id);
+      const _sameQvProduct = _rerender && _quickViewProductId === product.id;
       _quickViewProductId = product.id;
-      _quickViewImgIdx = colorImageIndex(product);
+      _quickViewImgIdx = _sameQvProduct && _quickViewImgIdx < _qvImgs.length
+        ? _quickViewImgIdx
+        : colorImageIndex(product);
       const safeImg = sanitizeImageUrl(_qvImgs[_quickViewImgIdx] || primaryImage(product), fallbackSvg);
 
       body.innerHTML = `
@@ -3251,7 +3297,7 @@
               class="w-full h-full object-cover select-none"
               draggable="false"
             />
-            ${product.badge ? `<span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold rose-gold-gradient text-white shadow-xs">${escapeHtml(product.badge)}</span>` : ""}
+            ${product.badge ? `<span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold rose-gold-gradient text-white shadow-sm">${escapeHtml(product.badge)}</span>` : ""}
             ${_qvImgs.length > 1 ? `
             <button type="button" onclick="stepQuickViewImage(1)" aria-label="الصورة التالية" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">‹</button>
             <button type="button" onclick="stepQuickViewImage(-1)" aria-label="الصورة السابقة" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-plum text-xl font-bold shadow flex items-center justify-center cursor-pointer">›</button>
@@ -3289,7 +3335,7 @@
                     onclick="selectVariant('${safeIdJs}', '${escapeJsStr(v)}'); openQuickViewModal('${safeIdJs}', true)"
                     class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
                       selectedVar === v
-                        ? "rose-gold-gradient text-white border-transparent shadow-2xs"
+                        ? "rose-gold-gradient text-white border-transparent shadow-sm"
                         : "bg-blush border-blush-border text-plum hover:border-rosegold"
                     }"
                   >${escapeHtml(v)}</button>
@@ -3392,13 +3438,15 @@
       if (!added) return;
 
       const btn = document.getElementById(btnId);
-      if (btn) {
+      if (btn && !btn.dataset.addFeedback) {
+        btn.dataset.addFeedback = "1";
         const originalHtml = btn.innerHTML;
         btn.classList.add("animate-pop");
         btn.innerHTML = `<span>✓ تمت الإضافة</span>`;
         setTimeout(() => {
           btn.classList.remove("animate-pop");
           btn.innerHTML = originalHtml;
+          delete btn.dataset.addFeedback;
         }, 950);
       }
     };
@@ -3632,24 +3680,28 @@
     async function syncPromoToFirestore(promo) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !promo?.id) return;
+        if (!fsCtx || !promo?.id) return false;
         await fsCtx.setDoc(fsCtx.doc(fsCtx.db, "razan_promos", promo.id), promo);
+        return true;
       } catch (e) {
         console.warn("Firestore promo sync error:", e.message);
+        return false;
       }
     }
 
     async function deletePromoFromFirestore(promo) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !promo?.id) return;
+        if (!fsCtx || !promo?.id) return false;
         await fsCtx.deleteDoc(fsCtx.doc(fsCtx.db, "razan_promos", promo.id));
+        return true;
       } catch (e) {
         console.warn("Firestore promo delete error:", e.message);
+        return false;
       }
     }
 
-    window.addAdminPromo = function () {
+    window.addAdminPromo = async function () {
       const code = normalizePromoCode(document.getElementById("promo-new-code")?.value);
       const type = document.getElementById("promo-new-type")?.value === "fixed" ? "fixed" : "percent";
       const value = parseArabicNumber(document.getElementById("promo-new-value")?.value);
@@ -3663,7 +3715,13 @@
       const promo = { id: "promo-" + code.toLowerCase(), code, type, value, minOrder, active, createdAt: Date.now() };
       appState.promos.unshift(promo);
       persistPromos();
-      syncPromoToFirestore(promo);
+      const _promoSaved = await syncPromoToFirestore(promo);
+      if (!_promoSaved) {
+        appState.promos = appState.promos.filter(p => p.id !== promo.id);
+        persistPromos(); renderAdminPromosList();
+        showToast("تعذر حفظ كود الخصم في Firestore — ما اتضافش، جربي تاني", "error");
+        return;
+      }
       ["promo-new-code", "promo-new-value"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       const minEl = document.getElementById("promo-new-min");
       if (minEl) minEl.value = "0";
@@ -3671,24 +3729,36 @@
       showToast(`تمت إضافة كود الخصم ${code}`);
     };
 
-    window.deleteAdminPromo = function (id) {
+    window.deleteAdminPromo = async function (id) {
+      const removed = appState.promos.find(p => p.id === id);
       appState.promos = appState.promos.filter(p => p.id !== id);
       if (appState.appliedPromoCode && !findPromo(appState.appliedPromoCode)) appState.appliedPromoCode = "";
       persistPromos();
       persistData();
-      deletePromoFromFirestore({ id });
+      const _delSaved = await deletePromoFromFirestore({ id });
+      if (!_delSaved && removed) {
+        appState.promos.unshift(removed);
+        persistPromos(); renderAdminPromosList(); updateCartFinancials();
+        showToast("تعذر حذف كود الخصم من Firestore — لسه موجود، جربي تاني", "error");
+        return;
+      }
       renderAdminPromosList();
       updateCartFinancials();
       showToast("تم حذف كود الخصم");
     };
 
-    window.toggleAdminPromo = function (id) {
+    window.toggleAdminPromo = async function (id) {
       const promo = appState.promos.find(p => p.id === id);
       if (!promo) return;
       promo.active = !promo.active;
       persistPromos();
-      syncPromoToFirestore(promo);
       renderAdminPromosList();
+      const _togSaved = await syncPromoToFirestore(promo);
+      if (!_togSaved) {
+        promo.active = !promo.active;
+        persistPromos(); renderAdminPromosList();
+        showToast("تعذر حفظ حالة كود الخصم في Firestore — جربي تاني", "error");
+      }
       updateCartFinancials();
     };
 
@@ -3716,7 +3786,7 @@
       section.classList.toggle("hidden", reviews.length === 0);
       if (!reviews.length) { list.innerHTML = ""; return; }
       list.innerHTML = reviews.map(r => `
-        <div class="bg-white rounded-3xl p-5 border border-blush-border shadow-2xs">
+        <div class="bg-white rounded-3xl p-5 border border-blush-border shadow-sm">
           <div class="text-rosegold text-sm tracking-wide mb-1" dir="ltr">${reviewStarsHtml(r.stars)}</div>
           <p class="text-xs sm:text-sm text-plum leading-relaxed">"${escapeHtml(String(r.text || "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim())}"</p>
           <div class="text-[11px] font-bold text-plum-muted mt-3">${escapeHtml(r.name)}${r.product ? " • " + escapeHtml(r.product) : ""}</div>
@@ -3800,7 +3870,7 @@
         <article class="fb-post-card">
           <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على فيسبوك">
             ${post.image
-              ? `<img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على فيسبوك" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />`
+              ? `<img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على فيسبوك" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML='<div class=&quot;fb-post-placeholder&quot;>ر</div>'" />`
               : `<span class="fb-post-placeholder" aria-hidden="true">ر</span>`}
           </a>
           <div class="fb-post-body">
@@ -3884,9 +3954,11 @@
     window.testFacebookFeed = async function () {
       const input = document.getElementById("admin-set-facebook-feed-worker");
       const status = document.getElementById("facebook-feed-admin-status");
+      const _prevFeedUrl = appState.settings.facebookFeedWorkerUrl;
       if (input) appState.settings.facebookFeedWorkerUrl = input.value.trim();
       if (status) status.textContent = "جاري اختبار الاتصال بفيسبوك...";
       const result = await loadFacebookPosts({ force: true });
+      if (!result.ok) appState.settings.facebookFeedWorkerUrl = _prevFeedUrl;
       if (status) {
         status.textContent = result.ok
           ? `تمام: وصل ${result.posts.length} بوست، وقسم «جديدنا على فيسبوك» هيظهر في المتجر.`
@@ -4483,24 +4555,28 @@
     async function syncReviewToFirestore(review) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !review?.id) return;
+        if (!fsCtx || !review?.id) return false;
         await fsCtx.setDoc(fsCtx.doc(fsCtx.db, "razan_reviews", review.id), review);
+        return true;
       } catch (e) {
         console.warn("Firestore review sync error:", e.message);
+        return false;
       }
     }
 
     async function deleteReviewFromFirestore(review) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !review?.id) return;
+        if (!fsCtx || !review?.id) return false;
         await fsCtx.deleteDoc(fsCtx.doc(fsCtx.db, "razan_reviews", review.id));
+        return true;
       } catch (e) {
         console.warn("Firestore review delete error:", e.message);
+        return false;
       }
     }
 
-    window.addAdminReview = function () {
+    window.addAdminReview = async function () {
       const name = document.getElementById("review-new-name")?.value.trim();
       const text = document.getElementById("review-new-text")?.value.trim();
       const product = document.getElementById("review-new-product")?.value.trim();
@@ -4510,17 +4586,30 @@
       const review = { id: "review-" + Date.now(), name, stars, text, product: product || "", createdAt: Date.now() };
       appState.reviews.unshift(review);
       persistReviews();
-      syncReviewToFirestore(review);
+      const _revSaved = await syncReviewToFirestore(review);
+      if (!_revSaved) {
+        appState.reviews = appState.reviews.filter(r => r.id !== review.id);
+        persistReviews(); renderReviews(); renderAdminReviewsList();
+        showToast("تعذر حفظ التقييم في Firestore — ما اتضافش، جربي تاني", "error");
+        return;
+      }
       renderReviews();
       ["review-new-name", "review-new-text", "review-new-product"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       renderAdminReviewsList();
       showToast("تمت إضافة التقييم");
     };
 
-    window.deleteAdminReview = function (id) {
+    window.deleteAdminReview = async function (id) {
+      const removedReview = appState.reviews.find(r => r.id === id);
       appState.reviews = appState.reviews.filter(r => r.id !== id);
       persistReviews();
-      deleteReviewFromFirestore({ id });
+      const _revDelSaved = await deleteReviewFromFirestore({ id });
+      if (!_revDelSaved && removedReview) {
+        appState.reviews.unshift(removedReview);
+        persistReviews(); renderReviews(); renderAdminReviewsList();
+        showToast("تعذر حذف التقييم من Firestore — لسه موجود، جربي تاني", "error");
+        return;
+      }
       renderReviews();
       renderAdminReviewsList();
       showToast("تم حذف التقييم");
@@ -4565,12 +4654,17 @@
         </div>`).join("");
     }
 
+    let _promosLoaded = false;
     window.updateCartFinancials = function () {
       const gov = document.getElementById("checkout-gov")?.value || "";
       let t = calculateCartTotals(gov);
       // A code that no longer qualifies (deactivated, or the cart dropped
       // below its minimum) is cleared instead of silently giving 0 discount.
-      if (appState.appliedPromoCode && (!t.promoCode || (t.discount <= 0 && t.subtotal > 0))) {
+      if (appState.appliedPromoCode && t.subtotal <= 0) {
+        appState.appliedPromoCode = "";
+        persistData();
+        t = calculateCartTotals(gov);
+      } else if (_promosLoaded && appState.appliedPromoCode && (!t.promoCode || (t.discount <= 0 && t.subtotal > 0))) {
         appState.appliedPromoCode = "";
         persistData();
         showToast("كود الخصم لم يعد صالحاً لهذا الطلب", "error");
@@ -4639,7 +4733,7 @@
         const safeImg = sanitizeImageUrl(primaryImage(item), fallbackSvg);
         const safeKeyJs = escapeJsStr(item.key);
         return `
-          <div class="bg-white rounded-2xl p-3 border border-blush-border flex items-center gap-3 shadow-2xs">
+          <div class="bg-white rounded-2xl p-3 border border-blush-border flex items-center gap-3 shadow-sm">
             <img
               src="${escapeHtml(safeImg)}"
               alt="${escapeHtml(item.name)}"
@@ -4712,15 +4806,18 @@
       if (appState.cart.length === 0) return;
 
       const name = document.getElementById("checkout-name").value.trim();
-      const phone = normalizeArabicDigits(document.getElementById("checkout-phone").value).replace(/\s+/g, "");
+      let phone = normalizeArabicDigits(document.getElementById("checkout-phone").value).replace(/[\s\-()]/g, "");
+      if (phone.startsWith("+20")) phone = "0" + phone.slice(3);
+      else if (phone.startsWith("20") && phone.length === 12) phone = "0" + phone.slice(2);
       const gov = document.getElementById("checkout-gov").value;
       const address = document.getElementById("checkout-address").value.trim();
       const notes = document.getElementById("checkout-notes").value.trim();
       const depositMethod = document.querySelector('input[name="deposit-method"]:checked')?.value || "فودافون كاش";
 
+      reconcileCartWithProducts(appState.products.length > 0);
       const invalidCartItems = appState.cart.filter(item => {
         const prod = appState.products.find(p => p.id === item.productId);
-        return !(Number(item.price) > 0) || (prod && !isPurchasableProduct(prod));
+        return !(Number(item.price) > 0) || !prod || !isPurchasableProduct(prod);
       });
       if (invalidCartItems.length) {
         const invalidIds = new Set(invalidCartItems.map(item => item.productId));
@@ -4997,12 +5094,12 @@
           <div style="font-size:13px; line-height:2; margin-top:14px; border-top:1px solid #ccc; padding-top:10px;">
             <div>إجمالي المنتجات: <strong>${order.subtotal} ج.م</strong></div>
             ${order.discount > 0 ? `<div>خصم كود ${escapeHtml(order.promoCode || "")}: <strong>-${order.discount} ج.م</strong></div>` : ""}
-            <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${order.shipping} ج.م</strong></div>
+            <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${Number(order.shipping) > 0 ? order.shipping + " ج.م" : "مجاني"}</strong></div>
             <div>الإجمالي الكلي: <strong>${order.grandTotal} ج.م</strong></div>
             ${isOrderPaidInFull(order)
               ? `<div>✅ خالص — مدفوع بالكامل: <strong>${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م</strong></div>
             <div>المتبقي: <strong>0 ج.م</strong></div>`
-              : `<div>الديبوزت المدفوع (${getDepositPercent()}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
+              : `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? order.depositPercent : (Number(order.grandTotal) > 0 ? Math.round((Number(order.depositRequired) || 0) * 100 / Number(order.grandTotal)) : getDepositPercent())}% — ${escapeHtml(order.depositMethod)}): <strong>${order.depositRequired} ج.م</strong></div>
             <div>المتبقي عند الاستلام: <strong>${order.remainingOnDelivery} ج.م</strong></div>`}
             <div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>
           </div>
@@ -5153,11 +5250,11 @@
         await emailjs.send(s.emailjsServiceId, s.emailjsTemplateId, {
           to_email: s.notifyEmail,
           order_id: order.id,
-          customer_name: order.customerName,
+          customer_name: escapeHtml(order.customerName || ""),
           customer_phone: order.phone,
-          governorate: order.governorate,
-          address: order.address,
-          notes: order.notes || "",
+          governorate: escapeHtml(order.governorate || ""),
+          address: escapeHtml(order.address || ""),
+          notes: escapeHtml(order.notes || ""),
           items_text: itemsText,
           subtotal: order.subtotal,
           discount: order.discount || 0,
@@ -5190,8 +5287,9 @@
         id: "#RZ-TEST", customerName: "عميلة تجريبية", phone: "01012345678",
         governorate: "الشرقية", address: "عنوان تجريبي", notes: "إيميل تجريبي من لوحة الإدارة",
         items: [{ name: "بيجامة تجريبية", variant: "M", qty: 1, price: 100 }],
-        subtotal: 100, shipping: 50, grandTotal: 150, depositRequired: 30,
-        remainingOnDelivery: 120, depositMethod: "فودافون كاش", createdAt: new Date().toLocaleString("ar-EG")
+        subtotal: 100, shipping: 50, grandTotal: 150,
+        depositRequired: Math.round(150 * getDepositPercent() / 100),
+        remainingOnDelivery: 150 - Math.round(150 * getDepositPercent() / 100), depositMethod: "فودافون كاش", createdAt: new Date().toLocaleString("ar-EG")
       };
       showToast("جاري إرسال الإيميل التجريبي...");
       sendOrderEmail(testOrder).then(sent => {
@@ -5331,6 +5429,7 @@
     let _verifiedAdminEmail = null;
     let _adminAccessGranted = false;
     let _ordersListenerStarted = false;
+    let _ordersUnsubscribe = null;
     let _firestoreModulePromise = null;
     let _firestoreInstance = null;
     let _firestoreListenersStarted = false;
@@ -5420,7 +5519,7 @@
         const fsCtx = await getFirestoreDb();
         if (!fsCtx) return false;
         const payload = productForFirestore(product);
-        const payloadChars = JSON.stringify(payload).length;
+        const payloadChars = new TextEncoder().encode(JSON.stringify(payload)).length;
         if (payloadChars > 980000) {
           showToast("صور المنتج كبيرة قوي على Firestore (" + Math.round(payloadChars / 1024) + " كيلو من 1024). قللي عدد الصور أو حجمها وحاولي تاني.", "error");
           _pendingProductIds.add(product.id);
@@ -6047,7 +6146,12 @@
       _lightCatalogInFlight = (async () => {
         try {
           const products = await fetchLightProductCatalog();
-          if (!products.length) throw Object.assign(new Error("products-empty"), { code: "not-found" });
+          if (!products.length) {
+            // An empty store is a valid state, not a load error.
+            applyCloudProducts([], true);
+            _lastLightCatalogAt = Date.now();
+            return products;
+          }
           applyCloudProducts(products, true);
           _lastLightCatalogAt = Date.now();
           const needsFullPhotos = appState.products.some(p =>
@@ -6256,6 +6360,7 @@
           if (p && p.code) cloudPromos.push({ ...p, id: p.id || d.id });
         });
         appState.promos = cloudPromos;
+        _promosLoaded = true;
         try {
           localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(appState.promos));
         } catch (_) {}
@@ -6304,7 +6409,8 @@
         const { db, collection, query, orderBy, onSnapshot } = fsCtx;
 
         const ordersQuery = query(collection(db, "razan_orders"), orderBy("createdAtTs", "desc"));
-        onSnapshot(ordersQuery, (snapshot) => {
+        _ordersUnsubscribe = onSnapshot(ordersQuery, (snapshot) => {
+          if (!_adminAccessGranted) return;
           const cloudOrders = [];
           snapshot.forEach((d) => {
             const o = d.data();
@@ -6361,6 +6467,7 @@
             .map(v => String(v || "").trim().toLowerCase())
             .filter(Boolean);
         } catch (_) {
+          _adminEmailListPromise = null; // transient failure: allow retry next time
           return [];
         }
       })();
@@ -6536,6 +6643,14 @@
         if (fb && fb.auth) await fb.signOut(fb.auth);
       } catch (_) {}
       _verifiedAdminEmail = null;
+      _adminAccessGranted = false;
+      if (_ordersUnsubscribe) { try { _ordersUnsubscribe(); } catch (_) {} _ordersUnsubscribe = null; }
+      _ordersListenerStarted = false;
+      appState.orders = [];
+      try { localStorage.removeItem(STORAGE_KEYS.ORDERS); } catch (_) {}
+      const _oc = document.getElementById("admin-order-count");
+      if (_oc) _oc.textContent = "0";
+      renderAdminOrdersList();
       closeAdminModal();
       showToast("تم تسجيل الخروج من لوحة الإدارة");
     };
@@ -6608,7 +6723,7 @@
       if (!inp) return;
       if (cat === "بيجامات") inp.value = "S, M, L, XL";
       else if (cat === "إكسسوارات") inp.value = "مقاس موحد";
-      else if (cat === "مكياج") inp.value = "";
+      else if (cat === "مكياج" || cat === "العروض") inp.value = "مقاس موحد";
       else inp.value = "S, M, L, XL";
     };
 
@@ -6657,6 +6772,7 @@
     // Picked images for the add form / edit modal. First image = primary.
     let _addProdImages = [];
     let _editProdImages = [];
+    const _pickedImagesGen = { add: 0, edit: 0 };
 
     // v22: product photos belong in Firebase Storage, not inside the product
     // document (Firestore allows 1 MB per document and the biggest product was
@@ -6723,7 +6839,10 @@
           const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const _ctx = canvas.getContext("2d");
+          _ctx.fillStyle = "#ffffff";
+          _ctx.fillRect(0, 0, w, h);
+          _ctx.drawImage(img, 0, 0, w, h);
           try { done(encodeCanvasDataUrl(canvas, (quality == null ? 0.82 : quality))); }
           catch (_) { done(""); }
         };
@@ -6770,6 +6889,8 @@
       const queue = files.slice(0, slotsLeft);
       input.value = "";
       const baseChars = pickedImagesTotalChars(targetArr);
+      const gen = _pickedImagesGen[kind];
+      const uploadedByIndex = {};
       let comboIdx = 0;
       const tryCombo = () => {
         const [dim, q] = PHOTO_FIT_COMBOS[comboIdx];
@@ -6777,7 +6898,15 @@
           const compressed = results.filter(Boolean);
           // Prefer Storage URLs (short strings) and fall back to the compressed
           // base64 per photo, so a Storage problem can never block adding one.
-          const urls = await Promise.all(compressed.map(async (src) => (await uploadImageDataUrlToStorage(src)) || src));
+          if (gen !== _pickedImagesGen[kind]) return; // modal closed / another product opened
+          const urls = [];
+          for (let _i = 0; _i < compressed.length; _i++) {
+            if (uploadedByIndex[_i]) { urls.push(uploadedByIndex[_i]); continue; }
+            const _u = await uploadImageDataUrlToStorage(compressed[_i]);
+            if (_u) uploadedByIndex[_i] = _u;
+            urls.push(_u || compressed[_i]);
+          }
+          if (gen !== _pickedImagesGen[kind]) return;
           const total = baseChars + urls.reduce((n, s) => n + s.length, 0);
           if (total <= MAX_PRODUCT_IMAGES_CHARS) {
             // Fits: keep the whole batch.
@@ -6837,6 +6966,7 @@
     };
 
     function resetProductImagePicker(kind) {
+      _pickedImagesGen[kind]++;
       if (kind === "edit") _editProdImages = [];
       else _addProdImages = [];
       const fileInput = document.getElementById(kind === "edit" ? "edit-prod-img-file" : "add-prod-img-file");
@@ -7122,7 +7252,7 @@
                 <span class="text-[11px] text-plum-muted">المخزون:</span>
                 <input type="number" value="${p.stock}" min="0" onchange="updateAdminProduct('${safeIdJs}', 'stock', this.value)" class="w-12 text-xs font-extrabold text-center text-plum focus:outline-none" />
               </div>
-              ${draft ? `<button type="button" onclick="publishAdminProduct('${safeIdJs}')" class="px-3.5 py-2 rounded-full rose-gold-gradient text-white text-[11px] font-extrabold shadow-xs cursor-pointer">نشر المنتج</button>` : ""}
+              ${draft ? `<button type="button" onclick="publishAdminProduct('${safeIdJs}')" class="px-3.5 py-2 rounded-full rose-gold-gradient text-white text-[11px] font-extrabold shadow-sm cursor-pointer">نشر المنتج</button>` : ""}
               <button type="button" onclick="openEditProductModal('${safeIdJs}')" class="p-2 rounded-xl bg-white border border-blush-border text-plum-muted hover:text-rosegold hover:border-rosegold transition-colors cursor-pointer" title="تعديل المنتج">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
               </button>
@@ -7278,6 +7408,7 @@
       _editProdColors = getProductColors(prod).slice();
       renderColorPicker("edit");
       document.getElementById("edit-prod-img").value = "";
+      _pickedImagesGen.edit++;
       _editProdImages = getProductImages(prod).slice();
       const _editFileInput = document.getElementById("edit-prod-img-file");
       if (_editFileInput) _editFileInput.value = "";
@@ -7459,7 +7590,7 @@
             <button type="button" ${saving ? "disabled" : ""} onclick="undoOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-white border border-blush-border text-plum-muted text-[11px] font-extrabold cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "إلغاء خالص"}</button>`;
       }
       const button = orderStatusOf(o) === "cancelled" ? "" :
-        `<button type="button" ${saving ? "disabled" : ""} onclick="markOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[44px] px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "✅ خالص"}</button>`;
+        `<button type="button" ${saving ? "disabled" : ""} onclick="markOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[44px] px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "✅ خالص"}</button>`;
       return `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>
             <span class="text-plum">المتبقي عند الاستلام: ${o.remainingOnDelivery} ج.م</span>
             ${button}`;
@@ -7592,7 +7723,7 @@
         ? `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs font-extrabold text-amber-800">لديك ${pendingCount} طلب بانتظار تأكيد الديبوزت</div>`
         : "";
       container.innerHTML = summaryHtml + appState.orders.map(o => `
-        <div class="bg-white rounded-2xl p-4 border border-blush-border shadow-2xs space-y-2 text-xs">
+        <div class="bg-white rounded-2xl p-4 border border-blush-border shadow-sm space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-blush-border">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-blush-tint text-rosegold font-extrabold">${escapeHtml(o.id)}</span>
