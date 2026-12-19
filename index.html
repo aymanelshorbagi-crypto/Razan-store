@@ -1310,7 +1310,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v33</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v34</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2850,7 +2850,11 @@
       const stems = [word];
       if (word.length > 4 && word.startsWith("ال")) stems.push(word.slice(2));
       const variants = { "بجام": "بيجام", "بجامه": "بيجامه", "اكسسوار": "اكسسوارات", "اكسسوارات": "اكسسوار" };
-      stems.slice().forEach(w => { if (variants[w]) stems.push(variants[w]); });
+      stems.slice().forEach(w => {
+        if (variants[w]) stems.push(variants[w]);
+        if (w.startsWith("بجا")) stems.push("بيجا" + w.slice(3));
+        if (w === "بج") stems.push("بيج");
+      });
       ["ات", "ون", "ين", "ه"].forEach(suffix => {
         if (word.length - suffix.length >= 3 && word.endsWith(suffix)) {
           stems.push(word.slice(0, -suffix.length));
@@ -6477,6 +6481,7 @@
       if (!m || m.classList.contains("hidden")) return;
       m.classList.add("hidden");
       restoreModalFocus();
+      window.scrollTo({ top: 0, behavior: "instant" });
     };
 
     window.signOutAdmin = async function () {
