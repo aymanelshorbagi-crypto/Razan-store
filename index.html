@@ -1312,7 +1312,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v36</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v38</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2712,7 +2712,7 @@
       const section = document.getElementById("offers-section");
       if (!container) return;
 
-      const showcaseItems = appState.products.filter(p => isVisibleCatalogProduct(p) && p.isOffer).slice(0, 3);
+      const showcaseItems = appState.products.filter(p => isVisibleCatalogProduct(p) && (p.isOffer || p.oldPrice)).slice(0, 3);
       if (section) {
         section.classList.toggle("hidden", showcaseItems.length === 0);
       }
@@ -3689,7 +3689,7 @@
       list.innerHTML = reviews.map(r => `
         <div class="bg-white rounded-3xl p-5 border border-blush-border shadow-2xs">
           <div class="text-rosegold text-sm tracking-wide mb-1" dir="ltr">${reviewStarsHtml(r.stars)}</div>
-          <p class="text-xs sm:text-sm text-plum leading-relaxed">"${escapeHtml(r.text)}"</p>
+          <p class="text-xs sm:text-sm text-plum leading-relaxed">"${escapeHtml(String(r.text || "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim())}"</p>
           <div class="text-[11px] font-bold text-plum-muted mt-3">${escapeHtml(r.name)}${r.product ? " • " + escapeHtml(r.product) : ""}</div>
         </div>`).join("");
     }
