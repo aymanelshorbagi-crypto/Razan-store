@@ -752,6 +752,19 @@
         <div id="facebook-posts-list" class="fb-feed-grid"></div>
       </div>
     </section>
+
+    <section id="instagram-posts-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="آخر بوستات رزان على إنستجرام">
+      <div class="border-t border-blush-border pt-7">
+        <div class="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">جديدنا على إنستجرام</h2>
+            <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">آخر بوستات وريلز رزان، بتتحدث تلقائيًا</p>
+          </div>
+          <a href="https://www.instagram.com/razan.store.eg/" target="_blank" rel="noopener" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4 shrink-0">افتحي الحساب ←</a>
+        </div>
+        <div id="instagram-posts-list" class="fb-feed-grid"></div>
+      </div>
+    </section>
   </div> <!-- end #storefront-view: the shipping view and the footer must be
             siblings of it, not children — hiding the storefront (when the
             contact page opens) must not hide them too. -->
@@ -1380,7 +1393,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v58</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v59</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1474,6 +1487,13 @@
                 </label>
                 <button type="button" onclick="syncFacebookDraftsNow()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">مزامنة بوستات فيسبوك الآن</button>
                 <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-2"></p>
+              </div>
+              <div>
+                <label for="admin-set-instagram-feed-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker بوستات إنستجرام</label>
+                <input type="url" id="admin-set-instagram-feed-worker" dir="ltr" placeholder="https://razan-instagram-feed.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات وريلز إنستجرام ويعرضها في قسم «جديدنا على إنستجرام» — عرض بس، من غير مسودات منتجات. التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
+                <button type="button" onclick="testInstagramFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات إنستجرام</button>
+                <p id="instagram-feed-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div>
                 <label for="admin-set-order-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker الطلبات</label>
@@ -2174,7 +2194,8 @@
       REVIEWS: "razan_store_reviews_v1",
       SYNCED_DEFAULTS: "razan_synced_defaults_v1",
       PENDING_PRODUCTS: "razan_pending_products_v1",
-      FACEBOOK_POSTS: "razan_facebook_posts_v1"
+      FACEBOOK_POSTS: "razan_facebook_posts_v1",
+      INSTAGRAM_POSTS: "razan_instagram_posts_v1"
     };
 
     const DEFAULT_SETTINGS = {
@@ -2189,6 +2210,7 @@
       orderWorkerUrl: "",
       imageWorkerUrl: "",
       facebookFeedWorkerUrl: "https://razan-facebook-feed.aymanelshorbagi.workers.dev",
+      instagramFeedWorkerUrl: "https://razan-instagram-feed.aymanelshorbagi.workers.dev",
       facebookAutoDraftEnabled: true,
       facebookAutoDraftSince: "2026-12-18T02:03:50.000Z",
       facebookImportedPostIds: [],
@@ -2367,7 +2389,8 @@
       promos: [],
       appliedPromoCode: "",
       reviews: [],
-      facebookPosts: []
+      facebookPosts: [],
+      instagramPosts: []
     };
 
     // Pagination: 12 products per page on the storefront grid.
@@ -2796,6 +2819,7 @@
       const fbFeedPageLink = document.getElementById("facebook-feed-page-link");
       if (fbFeedPageLink) { const _fbSafe = _safeSocialUrl(appState.settings.facebookUrl); if (_fbSafe) fbFeedPageLink.href = _fbSafe; else fbFeedPageLink.removeAttribute("href"); }
       scheduleFacebookPostsLoad();
+      scheduleInstagramPostsLoad();
 
       const footerNote = document.getElementById("footer-deposit-note");
       if (footerNote) {
@@ -4338,6 +4362,151 @@
         }
         showToast(result.ok ? (result.posts.length ? "بوستات فيسبوك وصلت" : "الاتصال شغال بس مفيش بوستات") : "اختبار بوستات فيسبوك لم ينجح بعد", result.ok ? undefined : "error");
       } finally { _testFacebookFeedBusy = false; }
+    };
+
+
+    // =========================================================================
+    // INSTAGRAM POSTS v59 — display only (no auto-drafts).
+    // Browser talks only to the RAZAN Instagram Worker; token stays in
+    // Cloudflare secrets, same as Facebook.
+    // =========================================================================
+    let _instagramPostsRequest = null;
+    let _instagramPostsAttemptUrl = "";
+    let _instagramPostsAttemptAt = 0;
+    let _instagramPostsTimer = null;
+    const INSTAGRAM_POSTS_CACHE_MS = 2 * 60 * 1000;
+
+    function instagramFeedWorkerBase() {
+      const raw = String(appState.settings.instagramFeedWorkerUrl || DEFAULT_SETTINGS.instagramFeedWorkerUrl).trim().replace(/\/+$/, "");
+      try {
+        const url = new URL(raw);
+        const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+        if (url.protocol !== "https:" && !(local && url.protocol === "http:")) return "";
+        return url.origin + url.pathname.replace(/\/+$/, "");
+      } catch (_) { return ""; }
+    }
+    function normalizeInstagramPostsForStore(rows, limit = 6) {
+      if (!Array.isArray(rows)) return [];
+      const seen = new Set(); const posts = [];
+      for (const row of rows) {
+        if (!row || typeof row !== "object") continue;
+        const id = String(row.id || "");
+        let permalink = "", image = "";
+        try { const u = new URL(String(row.permalink || "")); if (u.protocol === "https:" && (u.hostname === "instagram.com" || u.hostname.endsWith(".instagram.com"))) permalink = u.href; } catch (_) {}
+        try { const u = new URL(String(row.image || "")); if (u.protocol === "https:") image = u.href; } catch (_) {}
+        if (!id || !permalink || !image || seen.has(id)) continue;
+        seen.add(id);
+        posts.push({ id, caption: String(row.caption || "").trim().slice(0, 1200),
+          isVideo: row.isVideo === true || /VIDEO|REELS/.test(String(row.mediaType || "")),
+          image, permalink, timestamp: String(row.timestamp || "") });
+        if (posts.length >= Math.max(1, Math.min(12, Number(limit) || 6))) break;
+      }
+      return posts;
+    }
+    function renderInstagramPosts() {
+      const section = document.getElementById("instagram-posts-section");
+      const list = document.getElementById("instagram-posts-list");
+      if (!section || !list) return;
+      const visiblePosts = normalizeInstagramPostsForStore(appState.instagramPosts, 12).slice(0, 6);
+      section.classList.toggle("hidden", visiblePosts.length === 0);
+      if (!visiblePosts.length) { list.innerHTML = ""; return; }
+      list.innerHTML = visiblePosts.map(post => `
+        <article class="fb-post-card">
+          <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على إنستجرام" style="position:relative;display:block">
+            <img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على إنستجرام" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML='<div class=&quot;fb-post-placeholder&quot;>ر</div>'" />
+            ${post.isVideo ? `<span aria-hidden="true" style="position:absolute;inset-inline-start:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700">▶ ريل</span>` : ""}
+          </a>
+          <div class="fb-post-body">
+            <div class="fb-post-meta"><span>إنستجرام</span><time datetime="${escapeHtml(post.timestamp)}">${escapeHtml(facebookPostDateLabel(post.timestamp))}</time></div>
+            <p class="fb-post-text">${escapeHtml(post.caption || "شوفي البوست كامل على إنستجرام رزان")}</p>
+            <a class="fb-post-link" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener">شوفي البوست على إنستجرام ←</a>
+          </div>
+        </article>`).join("");
+    }
+    function loadCachedInstagramPosts() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.INSTAGRAM_POSTS) || "null");
+        if (cached && Array.isArray(cached.posts)) {
+          appState.instagramPosts = normalizeInstagramPostsForStore(cached.posts, 12);
+          renderInstagramPosts();
+        }
+      } catch (_) {}
+    }
+    async function fetchInstagramPostsFromWorker(limit = 6, baseOverride) {
+      const base = baseOverride !== undefined ? baseOverride : instagramFeedWorkerBase();
+      if (!base) return { ok: false, error: "missing_worker_url", posts: [] };
+      const safeLimit = Math.max(1, Math.min(12, Math.floor(Number(limit) || 6)));
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+      try {
+        const response = await fetch(`${base}/posts?limit=${safeLimit}`, { headers: { Accept: "application/json" }, signal: controller ? controller.signal : undefined });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.ok) return { ok: false, error: data?.error || `http_${response.status}`, posts: [] };
+        return { ok: true, posts: normalizeInstagramPostsForStore(data.posts, safeLimit) };
+      } catch (e) {
+        return { ok: false, error: e?.name === "AbortError" ? "timeout" : "network_error", posts: [] };
+      } finally { if (timer) clearTimeout(timer); }
+    }
+    async function loadInstagramPosts(options = {}) {
+      const base = instagramFeedWorkerBase();
+      if (!base) return { ok: false, error: "missing_worker_url", posts: [] };
+      const now = Date.now();
+      if (!options.force && _instagramPostsAttemptUrl === base && now - _instagramPostsAttemptAt < INSTAGRAM_POSTS_CACHE_MS) {
+        return { ok: appState.instagramPosts.length > 0, cached: true, posts: appState.instagramPosts };
+      }
+      if (_instagramPostsRequest) return _instagramPostsRequest;
+      _instagramPostsAttemptUrl = base; _instagramPostsAttemptAt = now;
+      _instagramPostsRequest = (async () => {
+        try {
+          const result = await fetchInstagramPostsFromWorker(12);
+          if (!result.ok) return { ...result, posts: appState.instagramPosts };
+          appState.instagramPosts = result.posts;
+          renderInstagramPosts();
+          try { localStorage.setItem(STORAGE_KEYS.INSTAGRAM_POSTS, JSON.stringify({ savedAt: Date.now(), posts: result.posts })); } catch (_) {}
+          return result;
+        } finally { _instagramPostsRequest = null; }
+      })();
+      return _instagramPostsRequest;
+    }
+    function scheduleInstagramPostsLoad() {
+      if (_instagramPostsTimer) return;
+      _instagramPostsTimer = setTimeout(() => { _instagramPostsTimer = null; loadInstagramPosts().catch(() => {}); }, 1100);
+    }
+    let _testInstagramFeedBusy = false;
+    window.testInstagramFeed = async function () {
+      if (_testInstagramFeedBusy) return;
+      const input = document.getElementById("admin-set-instagram-feed-worker");
+      const status = document.getElementById("instagram-feed-admin-status");
+      const _typed = input ? input.value.trim().replace(/\/+$/, "") : "";
+      if (_typed && !/^https:\/\/[^\s]+$/.test(_typed)) {
+        if (status) status.textContent = "رابط Worker بوستات إنستجرام لازم يبدأ بـ https:// — ما اتغيرش حاجة.";
+        showToast("رابط Worker إنستجرام لازم يبدأ بـ https://", "error");
+        return;
+      }
+      _testInstagramFeedBusy = true;
+      try {
+        const _testBase = _typed || instagramFeedWorkerBase();
+        if (!_testBase) {
+          if (status) status.textContent = "مفيش رابط Worker محفوظ ولا مكتوب — اكتبي الرابط الأول وبعدين اختبري.";
+          showToast("اكتبي رابط Worker إنستجرام الأول", "error");
+          return;
+        }
+        if (status) status.textContent = "جاري اختبار الاتصال بإنستجرام..." + (_typed ? "" : " (بالرابط المحفوظ)");
+        const result = await fetchInstagramPostsFromWorker(12, _testBase);
+        if (result.ok && _testBase === instagramFeedWorkerBase()) {
+          appState.instagramPosts = result.posts;
+          renderInstagramPosts();
+        }
+        const _errAr = { ig_not_linked: "حساب إنستجرام مش مربوط بصفحة فيسبوك أو مش حساب احترافي", token_expired: "التوكن منتهي أو اتلغى — لازم توكن جديد", permission_missing: "التوكن ناقصه صلاحية instagram_basic", not_configured: "الـ Worker ناقصه FB_PAGE_ID أو التوكن في Cloudflare", rate_limited: "Meta حدّدت الطلبات مؤقتًا — استني شوية" };
+        if (status) {
+          status.textContent = !result.ok
+            ? `لسه مش شغال: ${_errAr[result.error] || result.error || "unknown"}. راجعي دليل الإعداد.`
+            : result.posts.length === 0
+              ? "الاتصال شغال، بس مفيش بوستات وصلت دلوقتي — قسم «جديدنا على إنستجرام» هيبقى مخفي لحد ما يوصل بوست. احفظي الإعدادات لتثبيت الرابط."
+              : `تمام: وصل ${result.posts.length} بوست. احفظي الإعدادات لتثبيت الرابط.`;
+        }
+        showToast(result.ok ? (result.posts.length ? "بوستات إنستجرام وصلت" : "الاتصال شغال بس مفيش بوستات") : "اختبار بوستات إنستجرام لم ينجح بعد", result.ok ? undefined : "error");
+      } finally { _testInstagramFeedBusy = false; }
     };
 
 
@@ -7327,6 +7496,7 @@
             orderWorkerUrl: data.orderWorkerUrl ?? DEFAULT_SETTINGS.orderWorkerUrl,
             imageWorkerUrl: data.imageWorkerUrl ?? DEFAULT_SETTINGS.imageWorkerUrl,
             facebookFeedWorkerUrl: data.facebookFeedWorkerUrl ?? DEFAULT_SETTINGS.facebookFeedWorkerUrl,
+            instagramFeedWorkerUrl: data.instagramFeedWorkerUrl ?? DEFAULT_SETTINGS.instagramFeedWorkerUrl,
             facebookAutoDraftEnabled: typeof data.facebookAutoDraftEnabled === "boolean"
               ? data.facebookAutoDraftEnabled
               : appState.settings.facebookAutoDraftEnabled,
@@ -7722,6 +7892,7 @@
       _setVal("admin-set-order-worker", appState.settings.orderWorkerUrl || "");
       _setVal("admin-set-image-worker", appState.settings.imageWorkerUrl || "");
       _setVal("admin-set-facebook-feed-worker", appState.settings.facebookFeedWorkerUrl || "");
+      _setVal("admin-set-instagram-feed-worker", appState.settings.instagramFeedWorkerUrl || "");
       const _fbToggleEl = document.getElementById("admin-set-facebook-auto-drafts");
       if (_fbToggleEl) { _fbToggleEl.checked = appState.settings.facebookAutoDraftEnabled !== false; delete _fbToggleEl.dataset.dirty; }
       if (_facebookDraftSyncStatus) setFacebookAutoDraftStatus(_facebookDraftSyncStatus);
@@ -7862,6 +8033,7 @@
       appState.settings.orderWorkerUrl = _workerUrl("admin-set-order-worker", "Worker الطلبات", "، وهيُستخدم الرابط الافتراضي", appState.settings.orderWorkerUrl);
       appState.settings.imageWorkerUrl = _workerUrl("admin-set-image-worker", "Worker الصور", "، وهيُستخدم الرابط الافتراضي", appState.settings.imageWorkerUrl);
       appState.settings.facebookFeedWorkerUrl = _workerUrl("admin-set-facebook-feed-worker", "Worker بوستات فيسبوك", "، وقسم فيسبوك مش هيتحدث لحد ما يتحط رابط صح", appState.settings.facebookFeedWorkerUrl);
+      appState.settings.instagramFeedWorkerUrl = _workerUrl("admin-set-instagram-feed-worker", "Worker بوستات إنستجرام", "، وقسم إنستجرام مش هيتحدث لحد ما يتحط رابط صح", appState.settings.instagramFeedWorkerUrl);
       const autoDraftToggle = document.getElementById("admin-set-facebook-auto-drafts");
       if (autoDraftToggle) appState.settings.facebookAutoDraftEnabled = !!autoDraftToggle.checked;
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
@@ -9651,6 +9823,7 @@
       loadPersistedData();
       renderReviews();
       loadCachedFacebookPosts();
+      loadCachedInstagramPosts();
       applyThemeIcon();
       syncSettingsToUI();
       // Start the light REST catalog and IndexedDB together, before the
@@ -9681,6 +9854,7 @@
       }, 10000);
       updateCartBadge();
       scheduleFacebookPostsLoad();
+      scheduleInstagramPostsLoad();
       initFirestoreRealtimeSync();
       try {
         const _navStrip = document.getElementById("mobile-nav-strip");
