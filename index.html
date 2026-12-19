@@ -1294,7 +1294,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v24</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v27</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1387,6 +1387,12 @@
                 </label>
                 <button type="button" onclick="syncFacebookDraftsNow()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">مزامنة بوستات فيسبوك الآن</button>
                 <p data-facebook-auto-draft-status class="text-[11px] font-bold text-plum-muted mt-2"></p>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-plum mb-1">نسخة احتياطية من بيانات المتجر</label>
+                <p class="text-[11px] text-plum-muted leading-relaxed">بينزّل ملف واحد فيه المنتجات والطلبات والإعدادات وأكواد الخصم وآراء العميلات من Firestore. اعملي نسخة كل أسبوع واحفظيها في مكان خاص، لأن الملف فيه بيانات عميلات وماينفعش يتبعت لحد.</p>
+                <button type="button" onclick="downloadStoreBackup()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">تنزيل نسخة احتياطية الآن</button>
+                <p id="store-backup-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-plum mb-1">شفافية الزجاج <span id="admin-set-glass-value" class="text-rosegold">68%</span></label>
@@ -3869,6 +3875,74 @@
       return fb;
     }
 
+    // Store backup (v25): the free Firebase plan has no automatic backups,
+    // so an admin can download one JSON file with every collection. The
+    // file contains customer order data, so it stays private and is never
+    // uploaded anywhere by the site.
+    function refreshStoreBackupStatus() {
+      const el = document.getElementById("store-backup-status");
+      if (!el) return;
+      let last = "";
+      try { last = localStorage.getItem("razan_last_backup_at") || ""; } catch (_) {}
+      el.textContent = last
+        ? "آخر نسخة احتياطية اتعملت من الجهاز ده: " + new Date(last).toLocaleString("ar-EG")
+        : "لسه ما اتعملتش نسخة احتياطية من الجهاز ده.";
+    }
+
+    window.downloadStoreBackup = async function () {
+      const statusEl = document.getElementById("store-backup-status");
+      const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
+      if (!window.confirm("النسخة الاحتياطية فيها بيانات العميلات والطلبات. نزّليها واحفظيها في مكان خاص، وما تبعتيهاش لحد. أكمل؟")) return;
+      setStatus("جاري تجهيز النسخة الاحتياطية...");
+      try {
+        await requireAdminForFacebookDrafts();
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || typeof fsCtx.getDocs !== "function") throw new Error("firestore-unavailable");
+        const readCollection = async (name) => {
+          const snap = await fsCtx.getDocs(fsCtx.collection(fsCtx.db, name));
+          return snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+        };
+        const [products, orders, promos, reviews, settingsSnap] = await Promise.all([
+          readCollection("razan_products"),
+          readCollection("razan_orders"),
+          readCollection("razan_promos"),
+          readCollection("razan_reviews"),
+          fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_store", "settings")),
+        ]);
+        const backup = {
+          backupVersion: 1,
+          store: "RAZAN | رزان",
+          exportedAt: new Date().toISOString(),
+          counts: {
+            products: products.length,
+            orders: orders.length,
+            promos: promos.length,
+            reviews: reviews.length,
+          },
+          settings: settingsSnap.exists() ? settingsSnap.data() : null,
+          products,
+          orders,
+          promos,
+          reviews,
+        };
+        const blob = new Blob([JSON.stringify(backup)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "razan-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        try { localStorage.setItem("razan_last_backup_at", backup.exportedAt); } catch (_) {}
+        refreshStoreBackupStatus();
+        showToast("تم تنزيل النسخة الاحتياطية — احفظيها في مكان خاص");
+      } catch (e) {
+        console.warn("Store backup error:", e?.code || e?.message || e);
+        setStatus("النسخة الاحتياطية ما اتعملتش. اتأكدي إنك داخلة بحساب أدمن وإن النت شغال، وجربي تاني.");
+        showToast("النسخة الاحتياطية ما اتعملتش — جربي تاني", "error");
+      }
+    };
+
     async function refreshFacebookDraftSettingsFromFirestore(fsCtx) {
       const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_store", "settings"));
       if (!snap.exists()) {
@@ -5169,6 +5243,9 @@
     let _firestoreInstance = null;
     let _firestoreListenersStarted = false;
     let _firebaseApp = null;
+    let _storageModulePromise = null;
+    let _storageUploadDisabled = false;
+    let _storageBucketName = "";
     let _appModulePromise = null;
 
     // The app is created without the Auth module (v22), so a shopper never
@@ -6325,6 +6402,7 @@
       else setFacebookAutoDraftStatus(appState.settings.facebookAutoDraftEnabled === false
         ? "استيراد مسودات فيسبوك متوقف من الإعدادات."
         : "المزامنة هتشتغل تلقائيًا عند فتح الأدمن.");
+      refreshStoreBackupStatus();
       document.getElementById("admin-set-glass").value = getGlassOpacity();
       document.getElementById("admin-set-glass-value").textContent = getGlassOpacity() + "%";
       updateAdminProductCount();
@@ -6472,6 +6550,56 @@
     let _addProdImages = [];
     let _editProdImages = [];
 
+    // v22: product photos belong in Firebase Storage, not inside the product
+    // document (Firestore allows 1 MB per document and the biggest product was
+    // already at 993 KB). This uploads one compressed photo and returns its
+    // download URL. Any failure — Storage not enabled, rules refusing, no
+    // network — returns "" and switches uploads off for the rest of the
+    // session, so the caller keeps the compressed base64 exactly as before.
+    async function uploadImageDataUrlToStorage(dataUrl) {
+      if (_storageUploadDisabled) return "";
+      if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return "";
+      try {
+        const app = await getFirebaseApp();
+        if (!app) return "";
+        if (!_storageModulePromise) {
+          _storageModulePromise = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");
+        }
+        const st = await _storageModulePromise;
+        const mime = dataUrl.slice(5, dataUrl.indexOf(";")) || "image/jpeg";
+        const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+        const path = "products/uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+        // Firebase names a project's default bucket either <project>.firebasestorage.app
+        // or <project>.appspot.com; try the configured one, then the other.
+        const buckets = _storageBucketName ? [_storageBucketName] : [
+          FIREBASE_AUTH_CONFIG.storageBucket,
+          FIREBASE_AUTH_CONFIG.projectId + ".appspot.com"
+        ].filter((b, i, a) => b && a.indexOf(b) === i);
+        let lastError = null;
+        for (const bucket of buckets) {
+          try {
+            const storage = st.getStorage(app, "gs://" + bucket);
+            const objRef = st.ref(storage, path);
+            await st.uploadString(objRef, dataUrl, "dataURL", { contentType: mime, cacheControl: "public,max-age=31536000" });
+            const url = await st.getDownloadURL(objRef);
+            if (typeof url === "string" && /^https:\/\//.test(url)) {
+              _storageBucketName = bucket;
+              return url;
+            }
+          } catch (e) {
+            lastError = e;
+            const code = String(e?.code || e?.message || "");
+            if (code.includes("unauthorized") || code.includes("permission")) break;
+          }
+        }
+        throw lastError || new Error("storage-upload-failed");
+      } catch (e) {
+        _storageUploadDisabled = true;
+        console.warn("Storage upload unavailable — keeping base64:", e?.code || e?.message || e);
+        return "";
+      }
+    }
+
     function compressImageFile(file, done, maxDim, quality) {
       const reader = new FileReader();
       reader.onload = function (e) {
@@ -6541,8 +6669,11 @@
       let comboIdx = 0;
       const tryCombo = () => {
         const [dim, q] = PHOTO_FIT_COMBOS[comboIdx];
-        compressFilesAt(queue, dim, q).then(results => {
-          const urls = results.filter(Boolean);
+        compressFilesAt(queue, dim, q).then(async results => {
+          const compressed = results.filter(Boolean);
+          // Prefer Storage URLs (short strings) and fall back to the compressed
+          // base64 per photo, so a Storage problem can never block adding one.
+          const urls = await Promise.all(compressed.map(async (src) => (await uploadImageDataUrlToStorage(src)) || src));
           const total = baseChars + urls.reduce((n, s) => n + s.length, 0);
           if (total <= MAX_PRODUCT_IMAGES_CHARS) {
             // Fits: keep the whole batch.
