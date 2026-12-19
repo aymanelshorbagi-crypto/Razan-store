@@ -205,6 +205,17 @@
     html.dark .text-amber-800, html.dark .text-amber-700 { color: #f2c879 !important; }
     html.dark .text-emerald-800 { color: #8fe3bb !important; }
     html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color: #f3a8bc !important; }
+    /* v53: dark overrides for status-chip classes that had none */
+    html.dark .bg-amber-100 { background-color: rgba(120,72,20,.42) !important; }
+    html.dark .bg-emerald-100 { background-color: rgba(20,90,60,.42) !important; }
+    html.dark .bg-sky-50 { background-color: rgba(20,70,110,.30) !important; }
+    html.dark .bg-sky-100 { background-color: rgba(20,70,110,.42) !important; }
+    html.dark .border-sky-200 { border-color: rgba(90,160,220,.45) !important; }
+    html.dark .text-sky-800 { color: #9fd3f5 !important; }
+    html.dark .bg-gray-100 { background-color: rgba(120,110,115,.28) !important; }
+    html.dark .text-gray-600 { color: #cfc4c9 !important; }
+    html.dark .border-gray-200 { border-color: rgba(180,165,172,.40) !important; }
+    html.dark .bg-rose-100 { background-color: rgba(120,40,60,.42) !important; }
     html.dark .bg-plum { background-color: #6b4350 !important; }
     html.dark .border-blush-border { border-color: #4a2f39 !important; }
     html.dark .rose-gold-soft-gradient { background: linear-gradient(135deg, #2b1b1f 0%, #33222a 55%, #3a2530 100%) !important; }
@@ -435,6 +446,7 @@
     #quick-view-img-counter { direction: ltr; unicode-bidi: isolate; }
     /* Mobile nav strip (v22): scrolls by touch, cue painted on the inline end
        so the hidden links are discoverable. */
+    .nav-link-btn { white-space: nowrap; flex-shrink: 0; }
     #mobile-nav-strip { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
     #mobile-nav-strip::-webkit-scrollbar { display: none; }
     #mobile-nav-fade {
@@ -1362,7 +1374,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v51</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v53</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1449,7 +1461,7 @@
                 <button type="button" onclick="testFacebookFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات فيسبوك</button>
                 <p id="facebook-feed-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
                 <label class="flex items-start gap-2 mt-3 text-xs font-bold text-plum cursor-pointer">
-                  <input type="checkbox" id="admin-set-facebook-auto-drafts" checked class="mt-0.5 accent-[#B76E79]" />
+                  <input type="checkbox" id="admin-set-facebook-auto-drafts" checked onchange="this.dataset.dirty='1'" class="mt-0.5 accent-[#B76E79]" />
                   <span>تحويل بوستات فيسبوك الجديدة تلقائيًا لمسودات منتجات عند فتح الأدمن
                     <span class="block text-[11px] font-semibold text-plum-muted leading-relaxed mt-0.5">المسودة بتتخفى عن العملاء والسعر بيفضل فاضي لحد ما تكمليه وتنشريها بنفسك. البوستات القديمة قبل تفعيل الخاصية مش هتدخل.</span>
                   </span>
@@ -1573,16 +1585,16 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-bold text-plum mb-1">السعر (ج.م) *</label>
-                <input type="number" id="add-prod-price" required min="1" placeholder="550" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+                <input type="number" step="any" id="add-prod-price" required min="1" placeholder="550" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-plum mb-1">المخزون *</label>
-                <input type="number" id="add-prod-stock" required min="0" value="10" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+                <input type="number" step="1" id="add-prod-stock" required min="0" value="10" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
-              <input type="number" id="add-prod-oldprice" min="0" placeholder="مثال: 720 — اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+              <input type="number" step="any" id="add-prod-oldprice" min="0" placeholder="مثال: 720 — اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
               <p class="text-[10px] text-plum-muted mt-1">لو كتبت سعر أعلى من سعر البيع، هيظهر السعر القديم مشطوب وشارة خصم % على المنتج.</p>
             </div>
             <div>
@@ -1744,15 +1756,15 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-plum mb-1">السعر (ج.م) — فاضي للمسودة</label>
-          <input type="number" id="edit-prod-price" min="0" placeholder="اكتبي السعر قبل النشر" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <input type="number" step="any" id="edit-prod-price" min="0" placeholder="اكتبي السعر قبل النشر" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
           <label class="block text-xs font-bold text-plum mb-1">السعر قبل الخصم (اختياري)</label>
-          <input type="number" id="edit-prod-oldprice" min="0" placeholder="اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <input type="number" step="any" id="edit-prod-oldprice" min="0" placeholder="اتركيه فاضياً لو مفيش خصم" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
           <label class="block text-xs font-bold text-plum mb-1">المخزون *</label>
-          <input type="number" id="edit-prod-stock" required min="0" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+          <input type="number" step="1" id="edit-prod-stock" required min="0" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
         </div>
         <div>
           <label class="block text-xs font-bold text-plum mb-1">المقاسات (بفاصلة)</label>
@@ -2121,7 +2133,7 @@
         </svg>
       `.trim();
 
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg).replace(/'/g, "%27");
     }
 
     // =========================================================================
@@ -2374,6 +2386,16 @@
       const s = String(val ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
       const n = Number(s);
       return isNaN(n) ? NaN : n;
+    }
+    // Canonical Egyptian mobile: 01xxxxxxxxx. Accepts Arabic-Indic digits,
+    // +20 / 0020 / 20 prefixes and a missing leading zero, so the same
+    // number typed differently at checkout and in order tracking matches.
+    function normalizePhoneEG(val) {
+      let d = normalizeArabicDigits(val).replace(/[^0-9]/g, "");
+      if (d.startsWith("0020")) d = d.slice(4);
+      else if (d.startsWith("20") && d.length === 12) d = d.slice(2);
+      if (/^1[0125][0-9]{8}$/.test(d)) d = "0" + d;
+      return d;
     }
 
     function loadPersistedData() {
@@ -4726,13 +4748,15 @@
       const oldStatus = prod.status;
       const oldIsOffer = prod.isOffer;
       prod.status = "published";
-      prod.isOffer = prod.category === "العروض";
+      prod.isOffer = prod.category === "العروض" || !!oldIsOffer;
       prod.publishedAt = Date.now();
       persistData();
       let saved = false;
       try {
-        await requireAdminForFacebookDrafts();
+        // v52: the extra admin re-check is only needed for the Facebook
+        // create-only path; a plain field update must not fail on it.
         if (_pendingProductIds.has(prod.id) && isFullProduct(prod) && prod.source === "facebook") {
+          await requireAdminForFacebookDrafts();
           const fsCtx = await getFirestoreDb();
           if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
           const result = await createFacebookProductInFirestore(fsCtx, prod);
@@ -5251,9 +5275,7 @@
       if (appState.cart.length === 0) return;
 
       const name = document.getElementById("checkout-name").value.trim();
-      let phone = normalizeArabicDigits(document.getElementById("checkout-phone").value).replace(/[\s\-()]/g, "");
-      if (phone.startsWith("+20")) phone = "0" + phone.slice(3);
-      else if (phone.startsWith("20") && phone.length === 12) phone = "0" + phone.slice(2);
+      let phone = normalizePhoneEG(document.getElementById("checkout-phone").value);
       const gov = document.getElementById("checkout-gov").value;
       const address = document.getElementById("checkout-address").value.trim();
       const notes = document.getElementById("checkout-notes").value.trim();
@@ -5437,6 +5459,9 @@
       } else if (saveRes === 'ok') {
         saveTrackingDoc(orderRecord);
       } else {
+        // v52: keep this local-only order through orders-listener merges
+        // until a cloud copy exists (flag stripped before any cloud write).
+        orderRecord._pendingSync = true;
         showToast("تعذّر حفظ الطلب في المتجر — من فضلك ابعتي رسالة الواتساب اللي هتظهر دلوقتي، والطلب هيوصلنا منها وهنأكده معاكي", "error");
       }
       sendOrderEmail(orderRecord).then(sent => {
@@ -6119,14 +6144,18 @@
       if (!isFullProduct(product)) return false;
       const images = getProductImages(product);
       product.imageCount = images.length;
-      delete product.thumbnail;
-      if (!images.length) return false;
+      // v53: keep the old thumbnail until a new one exists — deleting it
+      // first lost it whenever generation failed on a data: first image.
+      const _oldThumbnail = product.thumbnail;
+      if (!images.length) { delete product.thumbnail; return false; }
       const thumbnail = await makeProductThumbnail(images[0]);
       if (thumbnail && thumbnail.startsWith("data:image/") && !thumbnail.startsWith("data:image/svg")) {
         const thumbUrl = await uploadImageDataUrlToWorker(thumbnail, (product.id || "p") + "-thumb");
         product.thumbnail = thumbUrl || thumbnail;
       } else if (thumbnail) product.thumbnail = thumbnail;
       else if (/^https:\/\//.test(String(images[0] || ""))) product.thumbnail = images[0];
+      else if (_oldThumbnail) product.thumbnail = _oldThumbnail;
+      else delete product.thumbnail;
       return !!product.thumbnail;
     }
     // Same 8s timeout as checkout (see saveOrderWithTimeout): a Firestore
@@ -6288,9 +6317,10 @@
         const fsCtx = await getFirestoreDb();
         if (!fsCtx || !orderRecord) return 'error';
         const docId = String(orderRecord.id || ("RZ-" + Date.now())).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const { _pendingSync, ...cleanOrder } = orderRecord;
         await fsCtx.setDoc(
           fsCtx.doc(fsCtx.db, "razan_orders", docId),
-          { ...orderRecord, createdAtTs: orderRecord.createdAtTs || Date.now() }
+          { ...cleanOrder, createdAtTs: orderRecord.createdAtTs || Date.now() }
         );
         return 'ok';
       } catch (e) {
@@ -6351,11 +6381,24 @@
     async function deleteOrderFromFirestore(orderId) {
       try {
         const fsCtx = await getFirestoreDb();
-        if (!fsCtx || !orderId) return;
+        if (!fsCtx || !orderId) return false;
         const docId = String(orderId).replace(/[^a-zA-Z0-9_-]/g, "_");
         await fsCtx.deleteDoc(fsCtx.doc(fsCtx.db, "razan_orders", docId));
+        return true;
       } catch (e) {
         console.warn("Firestore order delete error:", e.message);
+        return false;
+      }
+    }
+    async function deleteTrackingDoc(orderId) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || !orderId) return false;
+        await fsCtx.deleteDoc(fsCtx.doc(fsCtx.db, "razan_tracking", trackingDocId(orderId)));
+        return true;
+      } catch (e) {
+        console.warn("Firestore tracking delete error:", e.message);
+        return false;
       }
     }
 
@@ -6505,7 +6548,7 @@
             ? Object.assign(new Error("firestore-rest-timeout"), { code: "deadline-exceeded" })
             : (e && e.code ? e : Object.assign(new Error(e?.message || "Firestore REST unavailable"), { code: "unavailable" }));
           const code = String(lastError.code || "");
-          const noRetry = ["permission-denied", "resource-exhausted", "invalid-argument", "not-found", "unauthenticated"]
+          const noRetry = ["permission-denied", "resource-exhausted", "invalid-argument", "not-found", "unauthenticated", "deadline-exceeded"]
             .some(x => code.includes(x));
           if (noRetry || attempt >= 3 || (code.includes("internal") && attempt >= 2)) break;
           await new Promise(resolve => setTimeout(resolve, 700 * attempt));
@@ -6566,7 +6609,14 @@
         const data = await fetchFirestoreRestJson(buildLightCatalogUrl(pageToken), 8000);
         (data.documents || []).forEach(doc => {
           const product = parseFirestoreRestDocument(doc, { light: true });
-          if (product.id && product.name && typeof product.price === "number") products.push(product);
+          // v52: a draft may carry a blank/non-numeric price; coerce, don't drop it.
+          // v53: a price stored as a numeric string ("550") counts too.
+          if (product.id && product.name && (typeof product.price === "number" ||
+              (product.price !== null && product.price !== "" && Number.isFinite(Number(product.price))) ||
+              product.status === "draft")) {
+            product.price = Number(product.price) || 0;
+            products.push(product);
+          }
         });
         pageToken = data.nextPageToken || "";
         if (!pageToken) break;
@@ -6599,7 +6649,7 @@
         } catch (e) {
           lastError = e;
           const code = String(e?.code || "");
-          if (code.includes("permission-denied") || code.includes("resource-exhausted")) break;
+          if (code.includes("permission-denied") || code.includes("resource-exhausted") || code.includes("deadline-exceeded")) break;
           if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 800 * attempt));
         }
       }
@@ -6616,13 +6666,16 @@
         while (true) {
           const constraints = [orderBy(documentId())];
           if (lastDoc) constraints.push(startAfter(lastDoc));
-          constraints.push(limit(3));
+          constraints.push(limit(15));
           const snapshot = await getProductChunk(fsCtx, query(collection(db, "razan_products"), ...constraints));
           if (snapshot.empty) break;
           const chunk = [];
           snapshot.forEach(d => {
             const p = d.data();
-            if (p && p.name && typeof p.price === "number" && !seen.has(d.id)) {
+            if (p && p.name && (typeof p.price === "number" ||
+                (p.price !== null && p.price !== "" && Number.isFinite(Number(p.price))) ||
+                p.status === "draft") && !seen.has(d.id)) {
+              p.price = Number(p.price) || 0;
               seen.add(d.id);
               const full = { ...p, id: p.id || d.id, _docId: d.id, _fullLoaded: true };
               cloudProducts.push(full);
@@ -6631,9 +6684,9 @@
           });
           lastDoc = snapshot.docs[snapshot.docs.length - 1];
           if (chunk.length) applyCloudProducts(chunk, false);
-          if (snapshot.size < 3) break;
+          if (snapshot.size < 15) break;
         }
-        if (!cloudProducts.length) throw Object.assign(new Error("products-empty"), { code: "not-found" });
+        // v52: an empty collection is a valid store state, not an error.
         applyCloudProducts(cloudProducts, true);
         return cloudProducts;
       })();
@@ -6671,10 +6724,12 @@
           }
           applyCloudProducts(products, true);
           _lastLightCatalogAt = Date.now();
-          const needsFullPhotos = appState.products.some(p =>
+          // v52: fetch full docs only for products actually missing a
+          // thumbnail/count, not the whole catalog in the background.
+          const missingThumbs = appState.products.filter(p =>
             p._fullLoaded === false && p.imageCount !== 0 && (!p.thumbnail || p.imageCount == null)
           );
-          if (needsFullPhotos) loadFullProductsInBackground();
+          missingThumbs.forEach(p => ensureFullProduct(p.id).catch(() => {}));
           return products;
         } catch (e) {
           // REST itself is not retried for quota/permission. One SDK chunk
@@ -6764,7 +6819,8 @@
         for (let i = 0; i < cloudProducts.length; i++) {
           const cloudProduct = cloudProducts[i];
           const product = appState.products.find(p => p.id === cloudProduct.id) || cloudProduct;
-          const oldThumbnail = product.thumbnail;
+          const _snapThumb = product.thumbnail;
+          const _snapCount = product.imageCount;
           setStatus(`جاري تجهيز ${i + 1} من ${cloudProducts.length}: <strong>${escapeHtml(product.name || product.id)}</strong>`);
           try {
             if (!isFullProduct(product)) throw new Error("المنتج الكامل لم يصل");
@@ -6785,7 +6841,10 @@
             }
             succeeded++;
           } catch (e) {
-            if (oldThumbnail && !product.thumbnail) product.thumbnail = oldThumbnail;
+            // v52: unconditional rollback — a half-made thumbnail/count
+            // must not stick when the cloud update was not confirmed.
+            if (_snapThumb === undefined) delete product.thumbnail; else product.thumbnail = _snapThumb;
+            if (_snapCount === undefined) delete product.imageCount; else product.imageCount = _snapCount;
             failed.push(`${product.name || product.id} — ${e?.message || "فشل غير معروف"}`);
           }
         }
@@ -6856,18 +6915,21 @@
             }
             let newThumbnail = product.thumbnail;
             if (thumbIsData) {
-              newThumbnail = (await uploadImageDataUrlToWorker(product.thumbnail, product.id + "-thumb", true)) || product.thumbnail;
+              newThumbnail = await uploadImageDataUrlToWorker(product.thumbnail, product.id + "-thumb", true);
+              // v52: thumbnail upload failure fails the whole product
+              // (not counted as migrated, base64 thumbnail not left behind).
+              if (!newThumbnail) throw new Error("رفع الصورة المصغرة للـ Worker فشل (" + (_lastImageWorkerError || "سبب غير معروف") + ")");
             } else if (!newThumbnail && newImages.length && /^https:\/\//.test(newImages[0])) {
               newThumbnail = newImages[0];
             }
-            const oldImages = product.images, oldImage = product.image, oldThumb = product.thumbnail;
+            const oldImages = product.images, oldImage = product.image, oldThumb = product.thumbnail, oldCount = product.imageCount;
             product.images = newImages;
             product.image = newImages[0] || product.image;
             product.thumbnail = newThumbnail;
             product.imageCount = newImages.length;
             const saved = await syncProductToFirestore(product);
             if (!saved) {
-              product.images = oldImages; product.image = oldImage; product.thumbnail = oldThumb;
+              product.images = oldImages; product.image = oldImage; product.thumbnail = oldThumb; product.imageCount = oldCount;
               throw new Error("Firestore رفض حفظ الروابط");
             }
             migrated++;
@@ -6880,7 +6942,7 @@
         renderOffersShowcase();
         renderProductsGrid();
         setStatus(`خلص الترحيل: اترحّل ${migrated} منتج، واتخطى ${skipped} (صورهم روابط أصلًا)` +
-          (failed.length ? `، وفشل ${failed.length}. أول فشل: ${failed[0]} — ابعتي سبب أول فشل زي ما هو، وباقي الفاشلين: ${failed.join(" | ")}` : "."));
+          (failed.length ? `، وفشل ${failed.length}: ${failed.join(" | ")}` : "."));
         showToast(failed.length ? `اترحّل ${migrated} منتج وفشل ${failed.length}` : `اترحّلت صور ${migrated} منتج لروابط ✅`, failed.length ? "error" : undefined);
       } catch (e) {
         setStatus(e?.message || "تعذّر ترحيل الصور.");
@@ -6903,23 +6965,33 @@
       onSnapshot(doc(db, "razan_store", "settings"), (snap) => {
         if (snap.exists()) {
           const data = snap.data();
+          // v52 (43): remember FB-relevant values so an unrelated settings
+          // change does not retrigger a Facebook draft sync.
+          const _prevFb = {
+            enabled: appState.settings.facebookAutoDraftEnabled,
+            since: appState.settings.facebookAutoDraftSince,
+            url: appState.settings.facebookFeedWorkerUrl,
+            ids: (appState.settings.facebookImportedPostIds || []).join(",")
+          };
           appState.settings = {
             ...DEFAULT_SETTINGS,
-            whatsapp: data.whatsapp ?? appState.settings.whatsapp,
-            whatsapp2: data.whatsapp2 ?? appState.settings.whatsapp2,
-            emailjsPublicKey: data.emailjsPublicKey ?? appState.settings.emailjsPublicKey,
-            emailjsServiceId: data.emailjsServiceId ?? appState.settings.emailjsServiceId,
-            emailjsTemplateId: data.emailjsTemplateId ?? appState.settings.emailjsTemplateId,
-            vodafone: data.vodafone ?? appState.settings.vodafone,
-            instapay: data.instapay ?? appState.settings.instapay,
-            depositPercent: data.depositPercent ?? appState.settings.depositPercent,
-            facebookUrl: data.facebookUrl ?? appState.settings.facebookUrl,
-            instagramUrl: data.instagramUrl ?? appState.settings.instagramUrl,
-            tiktokUrl: data.tiktokUrl ?? appState.settings.tiktokUrl,
-            bostaWorkerUrl: data.bostaWorkerUrl ?? appState.settings.bostaWorkerUrl,
-            orderWorkerUrl: data.orderWorkerUrl ?? appState.settings.orderWorkerUrl,
-            imageWorkerUrl: data.imageWorkerUrl ?? appState.settings.imageWorkerUrl,
-            facebookFeedWorkerUrl: data.facebookFeedWorkerUrl ?? appState.settings.facebookFeedWorkerUrl,
+            // v52 (31): missing cloud fields fall back to DEFAULT_SETTINGS,
+            // not to whatever stale local value this device happens to hold.
+            whatsapp: data.whatsapp ?? DEFAULT_SETTINGS.whatsapp,
+            whatsapp2: data.whatsapp2 ?? DEFAULT_SETTINGS.whatsapp2,
+            emailjsPublicKey: data.emailjsPublicKey ?? DEFAULT_SETTINGS.emailjsPublicKey,
+            emailjsServiceId: data.emailjsServiceId ?? DEFAULT_SETTINGS.emailjsServiceId,
+            emailjsTemplateId: data.emailjsTemplateId ?? DEFAULT_SETTINGS.emailjsTemplateId,
+            vodafone: data.vodafone ?? DEFAULT_SETTINGS.vodafone,
+            instapay: data.instapay ?? DEFAULT_SETTINGS.instapay,
+            depositPercent: data.depositPercent ?? DEFAULT_SETTINGS.depositPercent,
+            facebookUrl: data.facebookUrl ?? DEFAULT_SETTINGS.facebookUrl,
+            instagramUrl: data.instagramUrl ?? DEFAULT_SETTINGS.instagramUrl,
+            tiktokUrl: data.tiktokUrl ?? DEFAULT_SETTINGS.tiktokUrl,
+            bostaWorkerUrl: data.bostaWorkerUrl ?? DEFAULT_SETTINGS.bostaWorkerUrl,
+            orderWorkerUrl: data.orderWorkerUrl ?? DEFAULT_SETTINGS.orderWorkerUrl,
+            imageWorkerUrl: data.imageWorkerUrl ?? DEFAULT_SETTINGS.imageWorkerUrl,
+            facebookFeedWorkerUrl: data.facebookFeedWorkerUrl ?? DEFAULT_SETTINGS.facebookFeedWorkerUrl,
             facebookAutoDraftEnabled: typeof data.facebookAutoDraftEnabled === "boolean"
               ? data.facebookAutoDraftEnabled
               : appState.settings.facebookAutoDraftEnabled,
@@ -6932,7 +7004,7 @@
               data.facebookImportedPostIds,
               appState.settings.facebookImportedPostIds
             ),
-            glassOpacity: data.glassOpacity ?? appState.settings.glassOpacity
+            glassOpacity: data.glassOpacity ?? DEFAULT_SETTINGS.glassOpacity
           };
           appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
           try {
@@ -6940,8 +7012,16 @@
           } catch (_) {}
           syncSettingsToUI();
           const toggle = document.getElementById("admin-set-facebook-auto-drafts");
-          if (toggle) toggle.checked = appState.settings.facebookAutoDraftEnabled !== false;
-          if (!document.getElementById("admin-modal")?.classList.contains("hidden")) {
+          // v53: don't overwrite an unsaved toggle edit in the open admin.
+          if (toggle && !toggle.dataset.dirty && document.activeElement !== toggle) {
+            toggle.checked = appState.settings.facebookAutoDraftEnabled !== false;
+          }
+          const _fbRelevantChanged =
+            _prevFb.enabled !== appState.settings.facebookAutoDraftEnabled ||
+            _prevFb.since !== appState.settings.facebookAutoDraftSince ||
+            _prevFb.url !== appState.settings.facebookFeedWorkerUrl ||
+            _prevFb.ids !== (appState.settings.facebookImportedPostIds || []).join(",");
+          if (_fbRelevantChanged && !document.getElementById("admin-modal")?.classList.contains("hidden")) {
             syncFacebookDrafts({ source: "settings-listener" }).catch(() => {});
           }
         }
@@ -6999,18 +7079,22 @@
 
     // Starts the private orders listener exactly once, and only for a verified
     // admin. Anything unexpected simply leaves orders on their local cache.
+    const _orderResyncAttempted = new Set();
     async function startOrdersRealtimeListener() {
       try {
         if (_ordersListenerStarted) return;
         if (!_adminAccessGranted || !_verifiedAdminEmail) return;
         const fsCtx = await getFirestoreDb();
         if (!fsCtx) return;
-        if (_ordersListenerStarted) return;
+        // v52 (12): recheck admin after the await — sign-out during the
+        // SDK load must not start a private listener.
+        if (_ordersListenerStarted || !_adminAccessGranted || !_verifiedAdminEmail) return;
         _ordersListenerStarted = true;
-        const { db, collection, query, orderBy, onSnapshot } = fsCtx;
+        const { db, collection, onSnapshot } = fsCtx;
 
-        const ordersQuery = query(collection(db, "razan_orders"), orderBy("createdAtTs", "desc"));
-        _ordersUnsubscribe = onSnapshot(ordersQuery, (snapshot) => {
+        // v52 (13): no orderBy(createdAtTs) — orders missing that field
+        // were excluded entirely; sort client-side instead.
+        _ordersUnsubscribe = onSnapshot(collection(db, "razan_orders"), (snapshot) => {
           if (!_adminAccessGranted) return;
           const cloudOrders = [];
           snapshot.forEach((d) => {
@@ -7022,14 +7106,27 @@
           // failed), keep the local version and retry syncing it instead of
           // silently reverting to the stale cloud status on refresh.
           const localById = new Map(appState.orders.map(o => [o.id, o]));
+          const cloudIds = new Set(cloudOrders.map(o => o.id));
           appState.orders = cloudOrders.map(co => {
             const lo = localById.get(co.id);
             if (lo && (lo.updatedAt || 0) > (co.updatedAt || 0)) {
-              saveOrderToFirestore(lo);
+              // v52 (15): resync at most once per id:updatedAt, and keep
+              // the cloud createdAtTs so the order keeps its place.
+              if (co.createdAtTs && !lo.createdAtTs) lo.createdAtTs = co.createdAtTs;
+              const _rk = lo.id + ":" + (lo.updatedAt || 0);
+              if (!_orderResyncAttempted.has(_rk)) {
+                _orderResyncAttempted.add(_rk);
+                saveOrderToFirestore(lo);
+              }
               return lo;
             }
             return co;
           });
+          // v52 (14): local orders whose cloud save never landed survive
+          // the snapshot merge instead of vanishing.
+          appState.orders.push(...[...localById.values()].filter(o => o && o._pendingSync && !cloudIds.has(o.id)));
+          appState.orders.sort((a, b) =>
+            ((b.createdAtTs || b.updatedAt || 0) - (a.createdAtTs || a.updatedAt || 0)));
           appState.orders.forEach(normalizeOrderStatus);
           try {
             localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
@@ -7039,7 +7136,12 @@
           if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "orders") {
             renderAdminOrdersList();
           }
-        }, (err) => console.warn("Orders snapshot error:", err.message));
+        }, (err) => {
+          // v52 (12): reset so a later admin open can retry the listener.
+          console.warn("Orders snapshot error:", err.message);
+          _ordersListenerStarted = false;
+          _ordersUnsubscribe = null;
+        });
       } catch (e) {
         console.warn("Orders listener not started:", e?.message || e);
       }
@@ -7093,11 +7195,19 @@
       const normalized = String(email == null ? "" : email).trim().toLowerCase();
       if (!normalized) return false;
       // Cached per email for the session (sign-out clears it), so opening
-      // the admin repeatedly does not re-read the document.
+      // the admin repeatedly does not re-read the document. v52: only a
+      // SUCCESSFUL check stays cached — a false/rejected result (offline,
+      // doc just fixed in the Console) is evicted so the next try re-reads.
       if (!_adminAuthCheckCache.has(normalized)) {
         _adminAuthCheckCache.set(normalized, checkEmailAuthorized(normalized));
       }
-      const ok = await _adminAuthCheckCache.get(normalized);
+      let ok = false;
+      try {
+        ok = await _adminAuthCheckCache.get(normalized);
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok) _adminAuthCheckCache.delete(normalized);
       if (ok) renderAdminAuthSource();
       return ok;
     }
@@ -7147,6 +7257,9 @@
         if (!(await isEmailAuthorized(userEmail))) {
           await fb.signOut(fb.auth);
           _verifiedAdminEmail = null;
+          _adminAccessGranted = false;
+          _adminAuthSource = null;
+          renderAdminAuthSource();
           errEl.textContent = `الحساب (${userEmail}) غير مصرح له بدخول لوحة الإدارة، أو تعذر قراءة مستند صلاحيات الأدمن. لو ده حساب صاحبة المتجر، راجعي مستند admin_access في Firebase.`;
           errEl.classList.remove("hidden");
           return;
@@ -7156,7 +7269,19 @@
         closeGoogleAuthModal();
         showAdminModalContent();
       } catch (err) {
-        errEl.textContent = "تعذر إتمام تسجيل الدخول عبر جوجل. حاول مرة أخرى.";
+        // v52: name the actual failure (and show err.code) instead of one
+        // generic message for popup-blocked / closed / network / domain.
+        const _code = String(err?.code || "");
+        const _msgs = {
+          "auth/popup-closed-by-user": "اتقفلت نافذة تسجيل الدخول قبل ما تكملي — دوسي الزر تاني واختاري الحساب.",
+          "auth/cancelled-popup-request": "فيه محاولة تسجيل دخول تانية شغالة — استني لحظة ودوسي تاني.",
+          "auth/popup-blocked": "المتصفح منع نافذة تسجيل الدخول — اسمحي بالنوافذ المنبثقة للموقع ده وحاولي تاني.",
+          "auth/network-request-failed": "مشكلة في النت أثناء تسجيل الدخول — اتأكدي من الاتصال وحاولي تاني.",
+          "auth/unauthorized-domain": "الدومين ده مش مضاف في Firebase Authentication ← Authorized domains، فتسجيل الدخول مقفول منه.",
+          "auth/operation-not-allowed": "تسجيل الدخول بجوجل مش مفعّل في Firebase Authentication.",
+          "auth/too-many-requests": "محاولات كتير ورا بعض — استني شوية وحاولي تاني."
+        };
+        errEl.textContent = (_msgs[_code] || "تعذر إتمام تسجيل الدخول عبر جوجل. حاولي مرة أخرى.") + (_code ? " (" + _code + ")" : "");
         errEl.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -7187,18 +7312,32 @@
     window.openAdminModal = async function () {
       try {
         const fb = await getFirebaseAuth();
+        // v52: wait for Firebase to restore the session before deciding —
+        // currentUser is briefly null on a fresh load even when signed in.
+        if (fb && !fb.auth.currentUser && typeof fb.onAuthStateChanged === "function") {
+          await new Promise(resolve => {
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              try { unsubscribe(); } catch (_) {}
+              resolve();
+            };
+            const unsubscribe = fb.onAuthStateChanged(fb.auth, finish);
+            setTimeout(finish, 3000);
+          });
+        }
+        // v52: a LIVE currentUser is required — no verified-email fallback,
+        // so a signed-out/expired session can never reopen the panel.
         if (fb && fb.auth.currentUser && (await isEmailAuthorized(fb.auth.currentUser.email))) {
           _verifiedAdminEmail = fb.auth.currentUser.email;
           showAdminModalContent();
           return;
         }
       } catch (_) {}
-
-      if (_verifiedAdminEmail && (await isEmailAuthorized(_verifiedAdminEmail))) {
-        showAdminModalContent();
-        return;
-      }
-
+      _verifiedAdminEmail = null;
+      _adminAccessGranted = false;
+      _adminAuthSource = null;
       openGoogleAuthModal();
     };
 
@@ -7209,33 +7348,37 @@
       renderAdminAuthSource();
       startOrdersRealtimeListener();
       syncMissingDefaultProducts();
-      document.getElementById("admin-set-whatsapp").value = appState.settings.whatsapp;
-      document.getElementById("admin-set-whatsapp2").value = appState.settings.whatsapp2 || "";
-      document.getElementById("admin-set-emailjs-key").value = appState.settings.emailjsPublicKey || "";
-      document.getElementById("admin-set-emailjs-service").value = appState.settings.emailjsServiceId || "";
-      document.getElementById("admin-set-emailjs-template").value = appState.settings.emailjsTemplateId || "";
-      document.getElementById("admin-set-deposit").value = getDepositPercent();
-      document.getElementById("admin-set-vodafone").value = appState.settings.vodafone;
-      document.getElementById("admin-set-instapay").value = appState.settings.instapay;
-      document.getElementById("admin-set-facebook").value = appState.settings.facebookUrl || "";
-      document.getElementById("admin-set-instagram").value = appState.settings.instagramUrl || "";
-      document.getElementById("admin-set-tiktok").value = appState.settings.tiktokUrl || "";
-      document.getElementById("admin-set-bosta-worker").value = appState.settings.bostaWorkerUrl || "";
-      document.getElementById("admin-set-order-worker").value = appState.settings.orderWorkerUrl || "";
-      document.getElementById("admin-set-image-worker").value = appState.settings.imageWorkerUrl || "";
-      document.getElementById("admin-set-facebook-feed-worker").value = appState.settings.facebookFeedWorkerUrl || "";
-      document.getElementById("admin-set-facebook-auto-drafts").checked = appState.settings.facebookAutoDraftEnabled !== false;
+      const _setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
+      _setVal("admin-set-whatsapp", appState.settings.whatsapp);
+      _setVal("admin-set-whatsapp2", appState.settings.whatsapp2 || "");
+      _setVal("admin-set-emailjs-key", appState.settings.emailjsPublicKey || "");
+      _setVal("admin-set-emailjs-service", appState.settings.emailjsServiceId || "");
+      _setVal("admin-set-emailjs-template", appState.settings.emailjsTemplateId || "");
+      _setVal("admin-set-deposit", getDepositPercent());
+      _setVal("admin-set-vodafone", appState.settings.vodafone);
+      _setVal("admin-set-instapay", appState.settings.instapay);
+      _setVal("admin-set-facebook", appState.settings.facebookUrl || "");
+      _setVal("admin-set-instagram", appState.settings.instagramUrl || "");
+      _setVal("admin-set-tiktok", appState.settings.tiktokUrl || "");
+      _setVal("admin-set-bosta-worker", appState.settings.bostaWorkerUrl || "");
+      _setVal("admin-set-order-worker", appState.settings.orderWorkerUrl || "");
+      _setVal("admin-set-image-worker", appState.settings.imageWorkerUrl || "");
+      _setVal("admin-set-facebook-feed-worker", appState.settings.facebookFeedWorkerUrl || "");
+      const _fbToggleEl = document.getElementById("admin-set-facebook-auto-drafts");
+      if (_fbToggleEl) { _fbToggleEl.checked = appState.settings.facebookAutoDraftEnabled !== false; delete _fbToggleEl.dataset.dirty; }
       if (_facebookDraftSyncStatus) setFacebookAutoDraftStatus(_facebookDraftSyncStatus);
       else setFacebookAutoDraftStatus(appState.settings.facebookAutoDraftEnabled === false
         ? "استيراد مسودات فيسبوك متوقف من الإعدادات."
         : "المزامنة هتشتغل تلقائيًا عند فتح الأدمن.");
       refreshStoreBackupStatus();
-      document.getElementById("admin-set-glass").value = getGlassOpacity();
-      document.getElementById("admin-set-glass-value").textContent = getGlassOpacity() + "%";
+      _setVal("admin-set-glass", getGlassOpacity());
+      const _glassValEl = document.getElementById("admin-set-glass-value");
+      if (_glassValEl) _glassValEl.textContent = getGlassOpacity() + "%";
       updateAdminProductCount();
-      document.getElementById("admin-order-count").textContent = appState.orders.length;
+      const _orderCountEl = document.getElementById("admin-order-count");
+      if (_orderCountEl) _orderCountEl.textContent = appState.orders.length;
 
-      document.getElementById("admin-modal").classList.remove("hidden");
+      document.getElementById("admin-modal")?.classList.remove("hidden");
       focusModal(document.getElementById("admin-modal"));
       switchAdminTab(appState.adminTab);
       syncFacebookDrafts({ source: "admin-open" }).catch(() => {});
@@ -7299,31 +7442,40 @@
 
     function readSettingsFromForm() {
       const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+      const _clearInput = id => { const el = document.getElementById(id); if (el) el.value = ""; };
       appState.settings.whatsapp = g("admin-set-whatsapp") || "01008485337";
       appState.settings.whatsapp2 = g("admin-set-whatsapp2");
-      const _depRaw = parseArabicNumber(g("admin-set-deposit"));
-      appState.settings.depositPercent = isNaN(_depRaw) ? 25 : Math.min(50, Math.max(0, _depRaw));
+      // v52: parseArabicNumber("") is 0, so an emptied deposit field used
+      // to silently become 0% (no deposit). Empty/invalid keeps previous.
+      const _depText = g("admin-set-deposit");
+      const _depRaw = parseArabicNumber(_depText);
+      if (!_depText || isNaN(_depRaw)) {
+        const _prevDep = Number(appState.settings.depositPercent);
+        appState.settings.depositPercent = Number.isFinite(_prevDep) ? _prevDep : 25;
+        showToast("خانة الديبوزت فاضية أو مش رقم — فضلت النسبة زي ما كانت (" + appState.settings.depositPercent + "%)", "error");
+      } else {
+        appState.settings.depositPercent = Math.min(50, Math.max(0, _depRaw));
+      }
       appState.settings.vodafone = g("admin-set-vodafone") || "01008485337";
       appState.settings.instapay = g("admin-set-instapay") || "aymanelshorbagi@instapay";
       appState.settings.facebookUrl = g("admin-set-facebook");
       appState.settings.instagramUrl = g("admin-set-instagram");
       appState.settings.tiktokUrl = g("admin-set-tiktok");
-      appState.settings.bostaWorkerUrl = g("admin-set-bosta-worker");
-      const _orderWorkerRaw = g("admin-set-order-worker").replace(/\/+$/, "");
-      if (_orderWorkerRaw && !/^https:\/\/[^\s]+$/.test(_orderWorkerRaw)) {
-        appState.settings.orderWorkerUrl = "";
-        showToast("رابط Worker الطلبات لازم يبدأ بـ https:// — ما اتحفظش، وهيُستخدم الرابط الافتراضي", "error");
-      } else {
-        appState.settings.orderWorkerUrl = _orderWorkerRaw;
-      }
-      const _imageWorkerRaw = g("admin-set-image-worker").replace(/\/+$/, "");
-      if (_imageWorkerRaw && !/^https:\/\/[^\s]+$/.test(_imageWorkerRaw)) {
-        appState.settings.imageWorkerUrl = "";
-        showToast("رابط Worker الصور لازم يبدأ بـ https:// — ما اتحفظش، وهيُستخدم الرابط الافتراضي", "error");
-      } else {
-        appState.settings.imageWorkerUrl = _imageWorkerRaw;
-      }
-      appState.settings.facebookFeedWorkerUrl = g("admin-set-facebook-feed-worker");
+      // v52 (2/37): every Worker URL is https-validated the same way, and
+      // a rejected value is cleared from its input so it can't be re-saved.
+      const _workerUrl = (inputId, label, fallbackNote) => {
+        const raw = g(inputId).replace(/\/+$/, "");
+        if (raw && !/^https:\/\/[^\s]+$/.test(raw)) {
+          _clearInput(inputId);
+          showToast("رابط " + label + " لازم يبدأ بـ https:// — ما اتحفظش" + fallbackNote, "error");
+          return "";
+        }
+        return raw;
+      };
+      appState.settings.bostaWorkerUrl = _workerUrl("admin-set-bosta-worker", "Worker بوسطة", "، وشحن بوسطة هيقف لحد ما يتحط رابط صح");
+      appState.settings.orderWorkerUrl = _workerUrl("admin-set-order-worker", "Worker الطلبات", "، وهيُستخدم الرابط الافتراضي");
+      appState.settings.imageWorkerUrl = _workerUrl("admin-set-image-worker", "Worker الصور", "، وهيُستخدم الرابط الافتراضي");
+      appState.settings.facebookFeedWorkerUrl = _workerUrl("admin-set-facebook-feed-worker", "Worker بوستات فيسبوك", "، وقسم فيسبوك مش هيتحدث لحد ما يتحط رابط صح");
       const autoDraftToggle = document.getElementById("admin-set-facebook-auto-drafts");
       if (autoDraftToggle) appState.settings.facebookAutoDraftEnabled = !!autoDraftToggle.checked;
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
@@ -7337,6 +7489,8 @@
     window.saveAdminSettings = async function (event) {
       event.preventDefault();
       readSettingsFromForm();
+      const _fbToggleSaved = document.getElementById("admin-set-facebook-auto-drafts");
+      if (_fbToggleSaved) delete _fbToggleSaved.dataset.dirty;
       persistData();
       const saved = await syncSettingsToFirestore();
       syncSettingsToUI();
@@ -7365,13 +7519,21 @@
       const box = document.getElementById(kind === "edit" ? "edit-prod-colors" : "add-prod-colors");
       if (!box) return;
       const arr = kind === "edit" ? _editProdColors : _addProdColors;
-      box.innerHTML = COLORS_PALETTE.map(c => {
+      const paletteHtml = COLORS_PALETTE.map(c => {
         const active = arr.includes(c.name);
         return `<button type="button" onclick="toggleAdminColor('${kind}', '${escapeJsStr(c.name)}')" title="${escapeHtml(c.name)}" aria-label="لون ${escapeHtml(c.name)}" class="flex flex-col items-center gap-1 cursor-pointer">
           <span style="background:${c.hex};${active ? "box-shadow:0 0 0 2px #fff, 0 0 0 4px #B76E79;" : "border:1px solid rgba(0,0,0,.15);"}" class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-extrabold">${active ? "✓" : ""}</span>
           <span class="text-[10px] font-bold ${active ? "text-rosegold" : "text-plum-muted"}">${escapeHtml(c.name)}</span>
         </button>`;
       }).join("");
+      // v52: custom colors (not in the palette) render as removable chips;
+      // before, they were invisible in the picker and could not be removed.
+      const customHtml = arr.filter(name => !COLORS_PALETTE.some(c => c.name === name)).map(name =>
+        `<button type="button" onclick="toggleAdminColor('${kind}', '${escapeJsStr(name)}')" title="حذف اللون ${escapeHtml(name)}" aria-label="حذف اللون ${escapeHtml(name)}" class="flex flex-col items-center gap-1 cursor-pointer">
+          <span class="h-8 px-2.5 rounded-full flex items-center justify-center bg-blush-tint border border-rosegold text-plum text-[11px] font-extrabold">${escapeHtml(name)} ✕</span>
+          <span class="text-[10px] font-bold text-rosegold">مخصص — دوسي للحذف</span>
+        </button>`).join("");
+      box.innerHTML = paletteHtml + customHtml;
     }
     window.toggleAdminColor = function (kind, name) {
       const arr = kind === "edit" ? _editProdColors : _addProdColors;
@@ -7388,7 +7550,10 @@
       if (!arr.includes(name)) arr.push(name);
       inp.value = "";
       renderColorPicker(kind);
-      showToast(`تمت إضافة اللون "${name}" — هيظهر كزر نصي لأنه مش في لوحة الألوان الجاهزة`);
+      // v53: the text-button note only applies to non-palette colors.
+      showToast(COLORS_PALETTE.some(c => c.name === name)
+        ? `تمت إضافة اللون "${name}"`
+        : `تمت إضافة اللون "${name}" — هيظهر كزر نصي لأنه مش في لوحة الألوان الجاهزة`);
     };
     window.setOneSize = function (kind) {
       const inp = document.getElementById(kind === "edit" ? "edit-prod-sizes" : "add-prod-sizes");
@@ -7489,7 +7654,7 @@
 
     // Product photos: up to 8 per product (was 4). Firestore allows 1 MB per
     // product document, so the real limit is total size — picked photos together
-    // must stay under ~900K characters of base64 (~675 KB) or the save fails.
+    // must stay under 650K characters of base64 (~488 KB) or the save fails.
     // Adaptive compression: instead of skipping photos that don't fit, the
     // picked batch is recompressed at lower settings (smaller + lower quality)
     // until the whole batch fits the budget. Only the last resort still skips.
@@ -7506,7 +7671,11 @@
     }
 
     window.handleProductImageFile = function (input, kind) {
-      const files = Array.from(input.files || []).filter(f => f.type && f.type.startsWith("image/"));
+      // v53: some phones hand over files with an empty MIME type; accept
+      // those by image extension instead of rejecting the photo outright.
+      const files = Array.from(input.files || []).filter(f =>
+        (f.type && f.type.startsWith("image/")) ||
+        (!f.type && /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name || "")));
       if (!files.length) {
         showToast("اختاري ملف صورة (JPG أو PNG)", "error");
         input.value = "";
@@ -7536,15 +7705,18 @@
           const urls = [];
           for (let _i = 0; _i < compressed.length; _i++) {
             if (uploadedByIndex[_i]) { urls.push(uploadedByIndex[_i]); continue; }
-            const _u = await uploadImageDataUrlToStorage(compressed[_i]);
+            const _u = await uploadImageDataUrlToStorage(compressed[_i], kind + "-prod");
             if (_u) uploadedByIndex[_i] = _u;
             urls.push(_u || compressed[_i]);
           }
           if (gen !== _pickedImagesGen[kind]) return;
-          const total = baseChars + urls.reduce((n, s) => n + s.length, 0);
-          if (total <= MAX_PRODUCT_IMAGES_CHARS) {
-            // Fits: keep the whole batch.
-            const arr = kind === "edit" ? _editProdImages : _addProdImages;
+          // v52: recompute at push time — the array may have changed
+          // (another pick / a removal) while compression+upload ran, so
+          // the stale baseChars/slotsLeft must not decide the cap.
+          const arrNow = kind === "edit" ? _editProdImages : _addProdImages;
+          const total = pickedImagesTotalChars(arrNow) + urls.reduce((n, s) => n + s.length, 0);
+          if (total <= MAX_PRODUCT_IMAGES_CHARS && arrNow.length + urls.length <= MAX_PRODUCT_IMAGES) {
+            const arr = arrNow;
             urls.forEach(u => arr.push(u));
             renderPickedImages(kind);
             if (!urls.length) showToast("تعذر قراءة الصور، جربي صوراً أخرى", "error");
@@ -7560,7 +7732,7 @@
             const arr = kind === "edit" ? _editProdImages : _addProdImages;
             let added = 0, skipped = 0;
             urls.forEach(u => {
-              if (pickedImagesTotalChars(arr) + u.length <= MAX_PRODUCT_IMAGES_CHARS) { arr.push(u); added++; }
+              if (arr.length < MAX_PRODUCT_IMAGES && pickedImagesTotalChars(arr) + u.length <= MAX_PRODUCT_IMAGES_CHARS) { arr.push(u); added++; }
               else skipped++;
             });
             skipped += queue.length - urls.length;
@@ -7608,16 +7780,27 @@
       renderPickedImages(kind);
     }
 
+    let _addProductSaving = false;
     window.handleAdminAddProduct = async function (event) {
       event.preventDefault();
+      // v52: lock against double-submit while the thumbnail/cloud save runs.
+      if (_addProductSaving) return;
+      _addProductSaving = true;
+      try {
+        await _handleAdminAddProductInner(event);
+      } finally {
+        _addProductSaving = false;
+      }
+    };
+    async function _handleAdminAddProductInner(event) {
       const name = document.getElementById("add-prod-name").value.trim();
       const category = document.getElementById("add-prod-cat").value;
       const price = parseArabicNumber(document.getElementById("add-prod-price").value);
       const oldPriceInput = parseArabicNumber(document.getElementById("add-prod-oldprice")?.value) || 0;
       const oldPrice = oldPriceInput > price ? oldPriceInput : null;
       const stockRaw = parseArabicNumber(document.getElementById("add-prod-stock").value);
-      const stock = isNaN(stockRaw) ? 0 : Math.max(0, stockRaw);
-      const sizes = document.getElementById("add-prod-sizes").value.split(",").map(v => v.trim()).filter(Boolean);
+      const stock = isNaN(stockRaw) ? 0 : Math.max(0, Math.floor(stockRaw));
+      const sizes = document.getElementById("add-prod-sizes").value.split(/[,،]/).map(v => v.trim()).filter(Boolean);
       const sizeNote = document.getElementById("add-prod-sizenote").value.trim();
       const colors = _addProdColors.slice();
       const rawImgUrl = document.getElementById("add-prod-img").value.trim();
@@ -7634,16 +7817,21 @@
         // picker size guard and can push the product document over Firestore's
         // 1 MB limit, which fails the cloud save. Count it in the same guard.
         if (safeUrl.startsWith("data:") && safeUrl !== fallbackSvg && pickedImagesTotalChars(_pickedImgs) + safeUrl.length > MAX_PRODUCT_IMAGES_CHARS) {
-          showToast("رابط الصورة كبير جداً — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
+          // v53: abort — continuing saved the product with a placeholder
+          // SVG (or silently without the pasted photo).
+          showToast("رابط الصورة كبير جداً فما اتضافتش المنتج — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
+          return;
         } else {
           _pickedImgs.push(safeUrl);
         }
       }
       if (!_pickedImgs.length) _pickedImgs.push(fallbackSvg);
+      const _addStamp = Date.now();
       const newProd = {
-        id: "rz-" + Date.now(),
+        id: "rz-" + _addStamp,
         status: "published",
-        publishedAt: Date.now(),
+        publishedAt: _addStamp,
+        createdAtTs: _addStamp,
         name,
         category,
         fabric: fabric || "تصميم راقٍ من تشكيلة رزان",
@@ -7746,7 +7934,7 @@
           const sz = parts[5].split(/[,،\/]/).map(v => v.trim()).filter(Boolean);
           if (sz.length) sizes = sz;
         }
-        const key = name + "|" + category;
+        const key = bulkNormAr(name) + "|" + bulkNormAr(category);
         if (seen.has(key)) return bad("موجود قبل كده بنفس الاسم والقسم");
         seen.add(key);
         items.push({ name, price, category, stock: Math.floor(stock), oldPrice, sizes });
@@ -7760,7 +7948,7 @@
       const out = document.getElementById("bulk-prod-result");
       if (!ta || !out) return;
       const defaultCat = document.getElementById("bulk-prod-cat").value;
-      const existing = appState.products.map(p => String(p.name || "").trim() + "|" + p.category);
+      const existing = appState.products.map(p => bulkNormAr(p.name) + "|" + bulkNormAr(p.category));
       const { items, problems } = parseBulkProducts(ta.value, defaultCat, existing);
 
       const showProblems = () => {
@@ -7780,6 +7968,7 @@
       }
 
       if (btn) btn.disabled = true;
+      try {
       const stamp = Date.now();
       const newProds = items.map((it, i) => {
         const fallback = createRoseGoldIllustrationUrl(it.category, it.name);
@@ -7832,10 +8021,16 @@
       renderProductsGrid();
       showToast(`تمت إضافة ${newProds.length} منتج${problems.length ? ` — و${problems.length} سطر محتاج تصليح` : ""}`);
 
-      const results = await Promise.all(newProds.map(p => saveProductWithTimeout(p)));
+      // v52: save in chunks of 5 instead of firing every write at once.
+      const results = [];
+      for (let _ci = 0; _ci < newProds.length; _ci += 5) {
+        results.push(...await Promise.all(newProds.slice(_ci, _ci + 5).map(p => saveProductWithTimeout(p))));
+      }
       const failed = results.filter(r => r !== true).length;
       if (failed) showToast(`${failed} منتج اتحفظ على جهازك بس ومتحفظش في السحابة — اتأكدي من النت وعدّلي المنتج واحفظيه تاني`, "error");
-      if (btn) btn.disabled = false;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     };
 
     function renderAdminProductsList() {
@@ -7880,11 +8075,11 @@
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-blush-border">
                 <span class="text-[11px] text-plum-muted">السعر:</span>
-                <input type="number" value="${draft && !(Number(p.price) > 0) ? "" : p.price}" min="0" placeholder="فاضي" onchange="updateAdminProduct('${safeIdJs}', 'price', this.value)" class="w-16 text-xs font-extrabold text-center text-plum focus:outline-none" />
+                <input type="number" step="any" value="${draft && !(Number(p.price) > 0) ? "" : p.price}" min="0" placeholder="فاضي" onchange="updateAdminProduct('${safeIdJs}', 'price', this.value)" class="w-16 text-xs font-extrabold text-center text-plum focus:outline-none" />
               </div>
               <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-blush-border">
                 <span class="text-[11px] text-plum-muted">المخزون:</span>
-                <input type="number" value="${p.stock}" min="0" onchange="updateAdminProduct('${safeIdJs}', 'stock', this.value)" class="w-12 text-xs font-extrabold text-center text-plum focus:outline-none" />
+                <input type="number" step="1" value="${p.stock}" min="0" onchange="updateAdminProduct('${safeIdJs}', 'stock', this.value)" class="w-12 text-xs font-extrabold text-center text-plum focus:outline-none" />
               </div>
               ${draft ? `<button type="button" onclick="publishAdminProduct('${safeIdJs}')" class="px-3.5 py-2 rounded-full rose-gold-gradient text-white text-[11px] font-extrabold shadow-sm cursor-pointer">نشر المنتج</button>` : ""}
               <button type="button" onclick="openEditProductModal('${safeIdJs}')" class="p-2 rounded-xl bg-white border border-blush-border text-plum-muted hover:text-rosegold hover:border-rosegold transition-colors cursor-pointer" title="تعديل المنتج">
@@ -7916,13 +8111,14 @@
         return;
       }
       const oldValue = prod[field];
+      const oldIsOffer = prod.isOffer;
       prod[field] = num;
       if (isDraftProduct(prod)) prod.isOffer = false;
       persistData();
       let saved = false;
       try {
-        await requireAdminForFacebookDrafts();
         if (_pendingProductIds.has(prod.id) && isFullProduct(prod) && prod.source === "facebook") {
+          await requireAdminForFacebookDrafts();
           const fsCtx = await getFirestoreDb();
           if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
           const result = await createFacebookProductInFirestore(fsCtx, prod);
@@ -7953,6 +8149,7 @@
       }
       if (!saved) {
         prod[field] = oldValue;
+        prod.isOffer = oldIsOffer;
         persistData();
       }
       renderAdminProductsList();
@@ -7974,13 +8171,22 @@
     window.deleteAdminProduct = async function (id) {
       const prod = appState.products.find(p => p.id === id);
       if (!prod) return;
+      if (!window.confirm(`تأكيد حذف المنتج "${prod.name || id}" نهائيًا من المتجر؟`)) return;
       const _docId = prod._docId || id;
+      // v52: snapshot everything the delete touches so a cloud failure
+      // restores the exact prior state (position, cart lines, pending
+      // flag, synced-default marker) instead of a half-delete.
+      const _snapIdx = appState.products.findIndex(p => p.id === id);
+      const _snapCart = appState.cart.slice();
+      const _snapPending = _pendingProductIds.has(id);
       const syncedIds = loadSyncedDefaultIds();
+      const _snapSynced = syncedIds.has(id);
       syncedIds.add(id);
       saveSyncedDefaultIds(syncedIds);
 
       // Tombstone first: deleting a Facebook draft/non-product must not let
-      // the next admin-open sync recreate it.
+      // the next admin-open sync recreate it. (Kept even if the delete
+      // later fails — re-importing a deleted post is the worse outcome.)
       const tombstoneSaved = await rememberFacebookPostTombstone(prod);
       _pendingProductIds.delete(id);
       savePendingProductIds();
@@ -7996,8 +8202,15 @@
 
       const deleted = await deleteProductFromFirestore(_docId);
       if (!deleted) {
-        appState.products.unshift(prod);
+        appState.products.splice(Math.min(Math.max(_snapIdx, 0), appState.products.length), 0, prod);
+        appState.cart = _snapCart;
+        if (_snapPending) _pendingProductIds.add(id); else _pendingProductIds.delete(id);
+        savePendingProductIds();
+        const _syncedNow = loadSyncedDefaultIds();
+        if (_snapSynced) _syncedNow.add(id); else _syncedNow.delete(id);
+        saveSyncedDefaultIds(_syncedNow);
         persistData();
+        updateCartBadge();
         updateAdminProductCount();
         renderAdminProductsList();
         renderOffersShowcase();
@@ -8010,8 +8223,10 @@
     };
 
     let _editingProductId = null;
+    let _editOpenGen = 0;
 
     window.openEditProductModal = async function (id) {
+      const _gen = ++_editOpenGen;
       let prod = appState.products.find(p => p.id === id);
       if (!prod) return;
       if (!isFullProduct(prod)) {
@@ -8027,6 +8242,9 @@
           showToast("تعذّر تحميل صور المنتج الكاملة، فالتعديل اتوقف عشان الصور ما تتمسحش", "error");
           return;
         }
+        // v52: a newer open/close superseded this load — don't populate
+        // the form with a stale product.
+        if (_gen !== _editOpenGen) return;
       }
       _editingProductId = id;
       // Values are assigned as properties (not innerHTML), so quotes / < > in a
@@ -8055,6 +8273,7 @@
     };
 
     window.closeEditProductModal = function () {
+      _editOpenGen++;
       _editingProductId = null;
       const m = document.getElementById("edit-product-modal");
       if (!m || m.classList.contains("hidden")) return;
@@ -8063,8 +8282,19 @@
       restoreModalFocus();
     };
 
+    let _editProductSaving = false;
     window.saveEditProduct = async function (event) {
       event.preventDefault();
+      // v52 (19): lock against double-submit during thumbnail/cloud save.
+      if (_editProductSaving) return;
+      _editProductSaving = true;
+      try {
+        await _saveEditProductInner(event);
+      } finally {
+        _editProductSaving = false;
+      }
+    };
+    async function _saveEditProductInner(event) {
       const prod = appState.products.find(p => p.id === _editingProductId);
       if (!prod) { closeEditProductModal(); return; }
       if (!isFullProduct(prod)) {
@@ -8087,22 +8317,44 @@
         showToast("المنتج المنشور لازم له سعر أكبر من صفر وقسم حقيقي", "error");
         return;
       }
-      const sizes = document.getElementById("edit-prod-sizes").value.split(",").map(v => v.trim()).filter(Boolean);
+      const sizes = document.getElementById("edit-prod-sizes").value.split(/[,،]/).map(v => v.trim()).filter(Boolean);
       const sizeNote = document.getElementById("edit-prod-sizenote").value.trim();
       const colors = _editProdColors.slice();
       const imgUrl = document.getElementById("edit-prod-img").value.trim();
       const desc = document.getElementById("edit-prod-desc").value.trim();
       const badge = document.getElementById("edit-prod-badge").value.trim();
-      const oldPrice = Number(document.getElementById("edit-prod-oldprice").value);
+      const oldPrice = parseArabicNumber(document.getElementById("edit-prod-oldprice").value) || 0;
+      // v52 (17/18): validate images BEFORE mutating the product — a
+      // pasted oversize data: URL is rejected like in the add form, and
+      // deleting every photo blocks the save instead of keeping old ones.
+      const _newImgs = _editProdImages.slice();
+      if (imgUrl) {
+        const _safeImg = sanitizeImageUrl(imgUrl, createRoseGoldIllustrationUrl(category, name));
+        if (_safeImg.startsWith("data:") && pickedImagesTotalChars(_newImgs) + _safeImg.length > MAX_PRODUCT_IMAGES_CHARS) {
+          showToast("رابط الصورة كبير جداً — استخدمي زر إضافة صور من الجهاز بدل اللصق", "error");
+          return;
+        }
+        _newImgs.push(_safeImg);
+      }
+      if (!_newImgs.length) {
+        showToast("حذفتي كل صور المنتج — ضيفي صورة واحدة على الأقل قبل الحفظ", "error");
+        return;
+      }
+      // v52 (19): snapshot for rollback if the cloud save is not confirmed.
+      const _prodSnapshot = JSON.parse(JSON.stringify(prod));
+      const _cartSnapshot = JSON.parse(JSON.stringify(appState.cart));
+      const _selVarSnapshot = appState.selectedVariants[prod.id];
+      const _selColorSnapshot = appState.selectedColors[prod.id];
 
       prod.name = name;
       prod.category = category;
       prod.price = price;
       prod.stock = Math.max(0, Math.floor(stock));
       prod.oldPrice = price > 0 && oldPrice > price ? oldPrice : null;
-      prod.badge = badge || (draft ? null : prod.badge || null);
+      prod.badge = badge || null; // v53: clearing the field really clears the badge
       prod.status = draft ? "draft" : (prod.status || "published");
-      prod.isOffer = !draft && category === "العروض";
+      // v53: preserve a previous offer flag; only the offers category forces it on.
+      prod.isOffer = !draft && (category === "العروض" || !!prod.isOffer);
       prod.sizes = sizes.length ? sizes : ["مقاس موحد"];
       prod.sizeNote = sizeNote;
       prod.colors = colors;
@@ -8117,12 +8369,8 @@
       } else {
         delete appState.selectedColors[prod.id];
       }
-      const _newImgs = _editProdImages.slice();
-      if (imgUrl) _newImgs.push(sanitizeImageUrl(imgUrl, createRoseGoldIllustrationUrl(category, name)));
-      if (_newImgs.length) {
-        prod.images = _newImgs;
-        prod.image = _newImgs[0];
-      }
+      prod.images = _newImgs;
+      prod.image = _newImgs[0];
       prod.description = desc;
       prod.fabric = desc;
 
@@ -8136,8 +8384,8 @@
       persistData();
       let savedToCloud = false;
       try {
-        await requireAdminForFacebookDrafts();
         if (_pendingProductIds.has(prod.id) && prod.source === "facebook") {
+          await requireAdminForFacebookDrafts();
           const fsCtx = await getFirestoreDb();
           if (!fsCtx) throw Object.assign(new Error("firestore-unavailable"), { code: "unavailable" });
           const result = await createFacebookProductInFirestore(fsCtx, prod);
@@ -8161,16 +8409,30 @@
         console.warn("Edit product save error:", e?.code || e?.message || e);
         savedToCloud = false;
       }
+      if (!savedToCloud) {
+        // v52 (19): roll the local product/cart back to the snapshot and
+        // keep the modal open with her edits so she can retry the save.
+        const _idx = appState.products.findIndex(p => p.id === prod.id);
+        if (_idx >= 0) appState.products[_idx] = _prodSnapshot;
+        appState.cart = _cartSnapshot;
+        if (_selVarSnapshot === undefined) delete appState.selectedVariants[prod.id];
+        else appState.selectedVariants[prod.id] = _selVarSnapshot;
+        if (_selColorSnapshot === undefined) delete appState.selectedColors[prod.id];
+        else appState.selectedColors[prod.id] = _selColorSnapshot;
+        persistData();
+      }
       updateCartBadge();
       renderCartDrawer();
       renderAdminProductsList();
       renderOffersShowcase();
       renderCategoryTabs();
       renderProductsGrid();
-      resetProductImagePicker("edit");
-      closeEditProductModal();
+      if (savedToCloud) {
+        resetProductImagePicker("edit");
+        closeEditProductModal();
+      }
       if (!savedToCloud) {
-        showToast("التعديل ظاهر على جهازك بس، وFirestore ما أكدش الحفظ — افتحي المنتج واحفظيه تاني", "error");
+        showToast("Firestore ما أكدش الحفظ، فرجعنا المنتج زي ما كان — التعديلات لسه قدامك في النافذة، دوسي حفظ تاني", "error");
       } else if (draft) {
         const missing = facebookDraftPublishMissing(prod);
         showToast(missing.length
@@ -8181,27 +8443,57 @@
       }
     };
 
-    window.deleteAdminOrder = function (id) {
+    window.deleteAdminOrder = async function (id) {
       const order = appState.orders.find(o => o.id === id);
-      if (order) {
-        (order.items || []).forEach(item => {
-          const prod = appState.products.find(p => p.id === item.productId);
-          if (prod) {
-            prod.stock = (prod.stock || 0) + (item.qty || 0);
-            restoreProductStockToFirestore(prod, item.qty);
-          }
-        });
+      if (!order) return;
+      const status = orderStatusOf(order);
+      // v52: restock only when the stock was actually taken and not yet
+      // returned: pending/confirmed, or cancelled-without-restock, and
+      // never when a Bosta shipment exists or cancel already restocked
+      // (stockRestored) / deliberately skipped it (shipped/delivered).
+      const willRestock = !order.bostaTrackingNumber && !order.stockRestored && !order.stockRestockSkipped &&
+        ["pending", "confirmed", "cancelled"].includes(status);
+      const confirmText = willRestock
+        ? `تأكيد حذف الطلب ${order.id} نهائيًا؟ كمية المنتجات هترجع للمخزون.`
+        : `تأكيد حذف الطلب ${order.id} نهائيًا؟ المخزون مش هيتغيّر (الطلب ${order.bostaTrackingNumber ? "له شحنة بوسطة" : order.stockRestored ? "اترجّع مخزونه قبل كده عند الإلغاء" : "في حالة ما يرجعش منها مخزون"}).`;
+      if (!window.confirm(confirmText)) return;
+      // Cloud first: if Firestore refuses, nothing local changes.
+      const deleted = await deleteOrderFromFirestore(id);
+      if (!deleted) {
+        showToast("الطلب ما اتحذفش من قاعدة البيانات، ففضل زي ما هو — اتأكدي من النت ودخول الأدمن وحاولي تاني", "error");
+        return;
       }
+      const trackingDeleted = await deleteTrackingDoc(id);
       appState.orders = appState.orders.filter(o => o.id !== id);
+      const restoreFailed = [];
+      if (willRestock) {
+        const byProduct = {};
+        (order.items || []).forEach(item => {
+          if (item && item.productId) byProduct[item.productId] = (byProduct[item.productId] || 0) + (Number(item.qty) || 0);
+        });
+        for (const [pid, qty] of Object.entries(byProduct)) {
+          const prod = appState.products.find(p => p.id === pid);
+          if (!prod || !qty) continue;
+          prod.stock = (Number(prod.stock) || 0) + qty;
+          const ok = await restoreProductStockToFirestore(prod, qty);
+          if (!ok) restoreFailed.push(prod.name || pid);
+        }
+      }
       persistData();
-      deleteOrderFromFirestore(id);
-      document.getElementById("admin-order-count").textContent = appState.orders.length;
+      const _oc = document.getElementById("admin-order-count");
+      if (_oc) _oc.textContent = appState.orders.length;
       renderAdminOrdersList();
       renderAdminProductsList();
       renderOffersShowcase();
       renderProductsGrid();
       updateLowStockAlerts();
-      showToast("تم حذف الطلب وإرجاع الكمية للمخزون");
+      if (restoreFailed.length) {
+        showToast(`اتحذف الطلب، بس إرجاع مخزون (${restoreFailed.join("، ")}) ما اتأكدش في قاعدة البيانات — راجعي المخزون يدويًا`, "error");
+      } else if (!trackingDeleted) {
+        showToast("اتحذف الطلب، بس مستند التتبع الحي ما اتحذفش — العميلة ممكن تفضل شايفة حالته القديمة", "error");
+      } else {
+        showToast(willRestock ? "تم حذف الطلب وإرجاع الكمية للمخزون" : "تم حذف الطلب");
+      }
     };
 
 
@@ -8225,8 +8517,11 @@
       }
       const button = orderStatusOf(o) === "cancelled" ? "" :
         `<button type="button" ${saving ? "disabled" : ""} onclick="markOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[44px] px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "✅ خالص"}</button>`;
+      const _remainingShown = (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
+        ? Number(o.remainingOnDelivery)
+        : Math.max(0, (Number(o.grandTotal) || 0) - (Number(o.depositRequired) || 0));
       return `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${o.depositRequired} ج.م</span>
-            <span class="text-plum">المتبقي عند الاستلام: ${o.remainingOnDelivery} ج.م</span>
+            <span class="text-plum">المتبقي عند الاستلام: ${_remainingShown} ج.م</span>
             ${button}`;
     }
     function restoreOrderSnapshot(snapshot) {
@@ -8271,7 +8566,9 @@
       const previousStatus = orderStatusOf(order);
       _paidInFullSaving.add(id);
       try {
-        order.paidInFullPreviousRemaining = Number.isFinite(Number(order.remainingOnDelivery)) && order.remainingOnDelivery != null ? Number(order.remainingOnDelivery) : Math.max(0, total - (Number(order.depositRequired) || 0));
+        // v52: Number("") is 0 — a blank remaining must fall back to
+        // total-deposit, not be remembered as 0 for the undo.
+        order.paidInFullPreviousRemaining = (order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, total - (Number(order.depositRequired) || 0));
         order.paidInFullPreviousStatus = previousStatus;
         order.paidInFull = true;
         order.amountPaid = total;
@@ -8374,7 +8671,7 @@
             </div>
           </div>
           <p class="text-plum-muted"><strong class="text-plum">العنوان:</strong> ${escapeHtml(o.governorate)} - ${escapeHtml(o.address)}</p>
-          <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${o.items.map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${i.qty}`).join(" • ")}</p>
+          <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${i.qty}`).join(" • ")}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-extrabold">
             <span class="text-plum">الإجمالي: ${o.grandTotal} ج.م</span>
             ${orderPaymentHtml(o)}
@@ -8409,38 +8706,134 @@
       return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${s.chip}">${s.label}</span>`;
     }
 
-    window.setOrderStatus = function (id, status) {
+    window.setOrderStatus = async function (id, status) {
       const order = appState.orders.find(o => o.id === id);
       if (!order || !ORDER_STATUSES[status]) return;
-      order.status = status;
-      order.updatedAt = Date.now();
-      persistData();
-      renderAdminOrdersList();
-      saveOrderToFirestore(order).then(async res => {
-        if (res !== 'ok') {
-          showToast("لم تُحفظ الحالة في قاعدة البيانات — انشر قواعد Firestore الجديدة (firestore.rules) من Firebase Console ثم غيّر الحالة مرة أخرى", "error");
+      const prevStatus = orderStatusOf(order);
+      if (prevStatus === status) { renderAdminOrdersList(); return; }
+      // v53: cancelling a paid-in-full or already-shipped/delivered order
+      // is consequential (money collected / parcel out) — confirm first.
+      if (status === "cancelled" && (isOrderPaidInFull(order) || ["shipped", "delivered"].includes(prevStatus))) {
+        const _why = isOrderPaidInFull(order)
+          ? "الطلب ده خالص ومدفوع بالكامل"
+          : (prevStatus === "delivered" ? "الطلب ده اتوصّل خلاص" : "الطلب ده اتشحن خلاص");
+        if (!window.confirm(`تأكيد إلغاء الطلب ${order.id}؟ ${_why}، والإلغاء مش هيرجّع مخزون ولا هيغيّر أي مبلغ اتحصّل.`)) {
+          renderAdminOrdersList();
           return;
         }
-        // The live tracker only works if this tracking doc saves: surface a
-        // clear warning instead of failing silently when the rules are old.
-        const trackingOk = await saveTrackingDoc(order);
-        showToast(trackingOk
-          ? `تم تحديث حالة الطلب إلى "${ORDER_STATUSES[status].label}" وحفظها`
-          : `تم حفظ الحالة، لكن التتبع الحي لم يُحفظ — انشر قواعد Firestore الجديدة (firestore.rules) ثم غيّر الحالة مرة أخرى`,
-          trackingOk ? undefined : "error");
+      }
+      const prevUpdatedAt = order.updatedAt;
+      const prevRestored = order.stockRestored;
+      const prevSkipped = order.stockRestockSkipped;
+      const itemsByProduct = {};
+      (order.items || []).forEach(item => {
+        if (item && item.productId) itemsByProduct[item.productId] = (itemsByProduct[item.productId] || 0) + (Number(item.qty) || 0);
       });
+      // Un-cancelling an order whose stock was returned at cancel time
+      // must take the stock again — only if every product still has it.
+      const leavingCancelled = prevStatus === "cancelled" && status !== "cancelled";
+      const mustRedecrement = leavingCancelled && !!order.stockRestored;
+      if (mustRedecrement) {
+        for (const [pid, qty] of Object.entries(itemsByProduct)) {
+          const prod = appState.products.find(p => p.id === pid);
+          if (!prod || (Number(prod.stock) || 0) < qty) {
+            showToast("ما ينفعش إلغاء الإلغاء: المخزون الحالي مش مكفي كمية الطلب (اترجّع عند الإلغاء واتصرف) — عدّلي المخزون الأول أو سيبي الطلب ملغي", "error");
+            renderAdminOrdersList();
+            return;
+          }
+        }
+      }
+      order.status = status;
+      order.updatedAt = Date.now();
+      if (mustRedecrement) order.stockRestored = false;
+      if (leavingCancelled) delete order.stockRestockSkipped;
+      persistData();
+      renderAdminOrdersList();
+      const res = await saveOrderWithTimeout(order);
+      if (res !== "ok") {
+        // v52: roll back — the cloud still holds the old status.
+        order.status = prevStatus;
+        order.updatedAt = prevUpdatedAt;
+        if (prevRestored === undefined) delete order.stockRestored; else order.stockRestored = prevRestored;
+        if (prevSkipped === undefined) delete order.stockRestockSkipped; else order.stockRestockSkipped = prevSkipped;
+        persistData();
+        renderAdminOrdersList();
+        showToast(res === "denied"
+          ? "قاعدة البيانات رفضت حفظ الحالة (صلاحيات) — اتأكدي إنك داخلة بحساب أدمن، والحالة رجعت زي ما كانت"
+          : "الحالة ما اتحفظتش (النت أو الاتصال) — رجعت زي ما كانت، حاولي تاني لما النت يرجع", "error");
+        return;
+      }
+      // Cancel restock (v52): only after the status save is confirmed,
+      // only from pending/confirmed without a Bosta shipment, once only
+      // (stockRestored). Shipped/delivered cancels never restock — the
+      // parcel is out — and are marked skipped so delete won't either.
+      let stockNote = "";
+      if (status === "cancelled" && !order.stockRestored) {
+        if (["pending", "confirmed"].includes(prevStatus) && !order.bostaTrackingNumber) {
+          const failed = [];
+          for (const [pid, qty] of Object.entries(itemsByProduct)) {
+            const prod = appState.products.find(p => p.id === pid);
+            if (!prod || !qty) continue;
+            prod.stock = (Number(prod.stock) || 0) + qty;
+            if (!(await restoreProductStockToFirestore(prod, qty))) failed.push(prod.name || pid);
+          }
+          order.stockRestored = true;
+          order.updatedAt = Date.now();
+          persistData();
+          const flagSaved = await saveOrderWithTimeout(order);
+          if (failed.length) stockNote = `، بس إرجاع مخزون (${failed.join("، ")}) ما اتأكدش في قاعدة البيانات — راجعيه يدويًا`;
+          else if (flagSaved !== "ok") stockNote = "، والمخزون اترجّع بس علامة الإرجاع ما اتحفظتش — ما تحذفيش الطلب قبل ما الحالة تتزامن";
+          else stockNote = " والمخزون اترجّع";
+          renderAdminProductsList();
+          renderProductsGrid();
+          updateLowStockAlerts();
+        } else {
+          order.stockRestockSkipped = true;
+          order.updatedAt = Date.now();
+          persistData();
+          await saveOrderWithTimeout(order);
+        }
+      }
+      if (mustRedecrement) {
+        const failed = [];
+        for (const [pid, qty] of Object.entries(itemsByProduct)) {
+          const prod = appState.products.find(p => p.id === pid);
+          if (!prod || !qty) continue;
+          prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+          if (!(await syncProductStockToFirestore(prod, qty))) failed.push(prod.name || pid);
+        }
+        persistData();
+        stockNote = failed.length
+          ? `، بس خصم مخزون (${failed.join("، ")}) ما اتأكدش في قاعدة البيانات — راجعيه يدويًا`
+          : " والمخزون اتخصم تاني";
+        renderAdminProductsList();
+        renderProductsGrid();
+        updateLowStockAlerts();
+      }
+      const trackingOk = await saveTrackingDoc(order);
+      showToast(trackingOk
+        ? `تم تحديث حالة الطلب إلى "${ORDER_STATUSES[status].label}" وحفظها${stockNote}`
+        : `تم حفظ الحالة${stockNote}، لكن التتبع الحي لم يُحفظ — غيّري الحالة مرة تانية بعد ما النت يرجع`,
+        (trackingOk && !stockNote.includes("ما اتأكدش")) ? undefined : "error");
     };
 
     // Bosta Worker URL from settings (Admin -> Settings). The URL itself is
     // not secret — the Bosta API key lives in the Worker, and the Worker only
     // accepts calls from a signed-in admin (Firebase ID token).
     function getBostaWorkerUrl() {
-      return (appState.settings.bostaWorkerUrl || "").trim().replace(/\/+$/, "");
+      const raw = String(appState.settings.bostaWorkerUrl || "").trim().replace(/\/+$/, "");
+      return /^https:\/\/[^\s]+$/.test(raw) ? raw : "";
     }
 
     window.createBostaShipment = async function (orderId) {
       const order = appState.orders.find(o => o.id === orderId);
       if (!order) return;
+      // v52: one shipment per order, enforced here too (not just by
+      // hiding the button) — a second tap must never create a duplicate.
+      if (order.bostaTrackingNumber) {
+        showToast(`الطلب ده له شحنة بوسطة أصلًا — رقم التتبع ${order.bostaTrackingNumber}. ما تعمليش شحنة تانية.`, "error");
+        return;
+      }
       if (isOrderPaidInFull(order)) {
         showToast("الطلب خالص ومدفوع بالكامل — إنشاء شحنة بوسطة من هنا مقفول عشان المندوب ما يحصّلش الفلوس تاني. اشحنيه يدويًا بمبلغ تحصيل 0", "error");
         return;
@@ -8484,13 +8877,20 @@
         renderAdminOrdersList();
         const saved = await saveOrderToFirestore(order);
         if (saved !== 'ok') {
-          showToast("الشحنة اتعملت في بوسطة بس الطلب متحفظش في قاعدة البيانات — حدّثي الصفحة وحاولي تاني", "error");
+          // v52: the shipment EXISTS at Bosta — say the number loudly and
+          // never suggest refreshing/retrying into a duplicate shipment.
+          showToast(`الشحنة اتعملت في بوسطة ورقم تتبعها ${data.trackingNumber}، بس الطلب متحفظش في قاعدة البيانات — اكتبي الرقم ده عندك وما تعمليش شحنة تانية للطلب ده`, "error");
           return;
         }
-        if (becameShipped) await saveTrackingDoc(order);
-        showToast(becameShipped
+        let trackingNote = "";
+        if (becameShipped) {
+          const trackingOk = await saveTrackingDoc(order);
+          if (!trackingOk) trackingNote = " — بس التتبع الحي ما اتحفظش، فالعميلة ممكن تفضل شايفة الحالة القديمة";
+        }
+        showToast((becameShipped
           ? `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber} (الحالة بقت "تم الشحن")`
-          : `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber}`);
+          : `تم إنشاء شحنة بوسطة — رقم التتبع ${data.trackingNumber}`) + trackingNote,
+          trackingNote ? "error" : undefined);
       } catch (e) {
         console.error("Bosta create-delivery error:", e);
         const code = String((e && e.code) || "");
@@ -8507,8 +8907,13 @@
     };
 
     window.trackOrder = async function () {
-      const ref = (document.getElementById("track-order-ref")?.value || "").trim().replace(/^#/, "").toLowerCase();
-      const phone = (document.getElementById("track-order-phone")?.value || "").trim().replace(/\D/g, "");
+      // NOTE (v52, by design): the live tracking doc is status-only and
+      // public-read, so the phone number is only checked against orders
+      // saved on THIS browser — it cannot gate the live status. A real
+      // phone check needs a server-side endpoint (Worker verifying the
+      // phone against the order) — deferred; do not fake it client-side.
+      const ref = normalizeArabicDigits(document.getElementById("track-order-ref")?.value || "").trim().replace(/^#/, "").toLowerCase();
+      const phone = normalizePhoneEG(document.getElementById("track-order-phone")?.value || "");
       const result = document.getElementById("track-order-result");
       if (!result) return;
       if (!ref || !phone) {
@@ -8517,23 +8922,34 @@
       }
       const order = appState.orders.find(o =>
         String(o.id || "").replace(/^#/, "").toLowerCase() === ref &&
-        String(o.phone || "").replace(/\D/g, "") === phone
+        normalizePhoneEG(o.phone || "") === phone
       );
       // Live status from the public tracking doc (works from any browser);
       // falls back to the status saved on this browser if live is unavailable
-      // (old order, offline, or rules not published yet).
-      const liveId = order ? order.id : ("#" + ref.toUpperCase());
-      const liveStatus = await fetchLiveOrderStatus(liveId);
+      // (old order, offline, or rules not published yet). v52: try the
+      // plausible id spellings (bare digits, rz-…, #RZ-…) in the live lookup.
+      const candidates = [];
+      const addCandidate = v => { if (v && !candidates.includes(v)) candidates.push(v); };
+      if (order) addCandidate(order.id);
+      addCandidate("#" + ref.toUpperCase());
+      if (/^[0-9]+$/.test(ref)) addCandidate("#RZ-" + ref);
+      if (ref.startsWith("rz-")) addCandidate("#" + ref.toUpperCase());
+      let liveStatus = null;
+      let liveId = candidates[0] || ("#" + ref.toUpperCase());
+      for (const cand of candidates) {
+        liveStatus = await fetchLiveOrderStatus(cand);
+        if (liveStatus) { liveId = cand; break; }
+      }
       const status = liveStatus || (order ? orderStatusOf(order) : null);
       if (!status) {
         result.innerHTML = `<p class="text-[11px] font-bold text-rose-600 leading-relaxed">مفيش طلب بالبيانات دي. تأكدي من رقم الطلب ورقم الموبايل، أو كلمينا واتساب.</p>`;
         return;
       }
-      const st = ORDER_STATUSES[status];
+      const st = ORDER_STATUSES[status] || ORDER_STATUSES.pending;
       const totalsLine = order
         ? (isOrderPaidInFull(order)
           ? `<p class="font-extrabold text-emerald-700">✅ خالص — مدفوع بالكامل: ${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م — المتبقي: 0 ج.م</p>`
-          : `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — المتبقي عند الاستلام: ${order.remainingOnDelivery} ج.م</p>`)
+          : `<p class="font-extrabold text-plum">الإجمالي: ${order.grandTotal} ج.م — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.depositRequired) || 0))} ج.م</p>`)
         : `<p class="text-plum-muted">لو محتاجة تفاصيل الطلب كلمينا واتساب.</p>`;
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
@@ -8550,14 +8966,48 @@
     // =========================================================================
     // 14. KEYBOARD ESCAPE HANDLER & INITIALIZATION
     // =========================================================================
+    // v52: dialogs in stacking order (topmost first). Escape closes ONLY
+    // the topmost open one; Tab is trapped inside it.
+    function _topmostDialog() {
+      const stack = [
+        ["edit-product-modal", () => closeEditProductModal()],
+        ["google-auth-modal", () => closeGoogleAuthModal()],
+        ["admin-modal", () => closeAdminModal()],
+        ["order-success-modal", () => closeOrderSuccessModal()],
+        ["quick-view-modal", () => closeQuickViewModal()],
+      ];
+      for (const [id, close] of stack) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains("hidden")) return { el, close };
+      }
+      const drawer = document.getElementById("cart-drawer");
+      if (drawer && !drawer.classList.contains("-translate-x-full")) {
+        return { el: drawer, close: () => closeCartDrawer() };
+      }
+      return null;
+    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeQuickViewModal();
-        closeOrderSuccessModal();
-        closeCartDrawer();
-        closeAdminModal();
-        closeGoogleAuthModal();
-        closeEditProductModal();
+        const top = _topmostDialog();
+        if (top) top.close();
+      }
+      if (e.key === "Tab") {
+        const top = _topmostDialog();
+        if (top) {
+          const focusables = [...top.el.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter(el => el.offsetParent !== null || el === document.activeElement);
+          if (focusables.length) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && (document.activeElement === first || !top.el.contains(document.activeElement))) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && (document.activeElement === last || !top.el.contains(document.activeElement))) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
       }
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         const qv = document.getElementById("quick-view-modal");
@@ -8650,17 +9100,18 @@
       // current metadata, full cached photos and pending local products.
       // The old localStorage list is only a last resort after ten seconds.
       renderProductsLoading();
-      loadProductsCache();
+      const _cachePromise = loadProductsCache();
       loadLightProductCatalog().then(() => {
         openProductFromUrlParam();
-      }).catch(e => {
+      }).catch(async e => {
         console.warn("Light products load error:", e?.code || e?.message || e);
         showProductsLoadError(e);
-        // Offline/cache path: open the deep-linked product if we have it;
-        // never toast "not found" on a load failure.
-        const _dlId = new URLSearchParams(window.location.search).get("product");
-        const _dlProd = _dlId && appState.products.find(p => p.id === _dlId);
-        if (_dlProd && isVisibleCatalogProduct(_dlProd)) { _deepLinkHandled = true; openQuickViewModal(_dlId); }
+        // v52: offline/cache path — wait for the IndexedDB cache to land
+        // before deciding, then open the deep-linked product from it.
+        // openProductFromUrlParam never toasts "not found" while the
+        // cloud catalog is not ready, so a load failure stays honest.
+        try { await _cachePromise; } catch (_) {}
+        openProductFromUrlParam();
       });
       document.addEventListener("visibilitychange", refreshLightCatalogIfStale);
       _productsFallbackTimer = setTimeout(() => {
