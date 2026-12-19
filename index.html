@@ -578,8 +578,8 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-blush-border">
         <div id="category-tabs" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1"></div>
 
-        <div class="flex items-center gap-2">
-          <div class="relative flex-1 sm:w-60">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div class="relative flex-1 w-full sm:w-60">
             <input
               type="text"
               id="catalog-search-input"
@@ -604,7 +604,7 @@
           <select
             id="catalog-sort-select"
             onchange="handleCatalogSort(this.value)"
-            class="bg-white border border-blush-border rounded-full px-3 py-2 text-xs font-bold text-plum focus:outline-none focus:border-rosegold cursor-pointer shrink-0"
+            class="bg-white border border-blush-border rounded-full px-3 py-2 text-xs font-bold text-plum focus:outline-none focus:border-rosegold cursor-pointer shrink-0 w-full sm:w-auto"
             aria-label="ترتيب المنتجات"
           >
             <option value="featured">الأكثر تميزاً</option>
@@ -707,7 +707,7 @@
     <!-- 3 Visual Steps for Deposit Payment System -->
     <section class="bg-blush-soft/75 rounded-3xl p-5 sm:p-7 border border-blush-border">
       <h2 class="text-base sm:text-lg font-extrabold text-plum mb-4 flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-rosegold"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-rosegold shrink-0"></span>
         <span>خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)</span>
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1195,7 +1195,7 @@
       </div>
 
       <div>
-        <span class="px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-extrabold" id="modal-order-ref">#RZ-123456</span>
+        <span dir="ltr" style="unicode-bidi:isolate" class="px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-extrabold" id="modal-order-ref">#RZ-123456</span>
         <h3 class="text-lg sm:text-xl font-extrabold text-plum mt-2">تم تجهيز طلبك بنجاح!</h3>
         <p id="modal-deposit-reminder" class="text-xs sm:text-sm text-plum-muted mt-1.5 leading-relaxed">
           لإتمام حجز القطع، يرجى تحويل <strong class="text-rosegold">ديبوزت 25% من إجمالي الطلب</strong> وإرسال صورة التحويل (سكرين شوت) في محادثة واتساب.
@@ -1310,7 +1310,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v32</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v33</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2848,6 +2848,9 @@
     // ending removed, so "بيجامات" and "بيجامة" both reduce to "بيجام".
     function arabicWordStems(word) {
       const stems = [word];
+      if (word.length > 4 && word.startsWith("ال")) stems.push(word.slice(2));
+      const variants = { "بجام": "بيجام", "بجامه": "بيجامه", "اكسسوار": "اكسسوارات", "اكسسوارات": "اكسسوار" };
+      stems.slice().forEach(w => { if (variants[w]) stems.push(variants[w]); });
       ["ات", "ون", "ين", "ه"].forEach(suffix => {
         if (word.length - suffix.length >= 3 && word.endsWith(suffix)) {
           stems.push(word.slice(0, -suffix.length));
@@ -2873,7 +2876,8 @@
       if (!product) return false;
       const query = String(rawQuery == null ? "" : rawQuery).trim();
       if (!query) return true;
-      const fields = [product.name, product.category, product.fabric, product.description]
+      const fields = [product.name, product.category, product.fabric, product.description,
+        (product.isOffer || product.oldPrice) ? "عروض العروض خصم تخفيض" : ""]
         .map(v => (typeof v === "string" ? v : ""));
       const lowered = query.toLowerCase();
       if (fields.some(v => v.toLowerCase().includes(lowered))) return true;
@@ -4925,7 +4929,7 @@
           <div style="text-align:center; border-bottom:2px solid #B76E79; padding-bottom:12px; margin-bottom:16px;">
             <div style="font-size:26px; font-weight:800; color:#B76E79;">RAZAN | رزان</div>
             <div style="font-size:13px; color:#555;">بيجامات وإكسسوارات وملابس حريمي</div>
-            <div style="font-size:16px; font-weight:700; margin-top:8px;">فاتورة طلب ${escapeHtml(order.id)}</div>
+            <div style="font-size:16px; font-weight:700; margin-top:8px;">فاتورة طلب <span dir="ltr" style="unicode-bidi:isolate">${escapeHtml(order.id)}</span></div>
             <div style="font-size:12px; color:#555;">${escapeHtml(order.createdAt || "")}</div>
           </div>
           <div style="font-size:13px; line-height:1.9; margin-bottom:14px;">
@@ -7715,7 +7719,7 @@
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-plum-muted">الطلب ${escapeHtml(order ? order.id : liveId)}</span>
+            <span class="font-bold text-plum-muted">الطلب <span dir="ltr" style="unicode-bidi:isolate">${escapeHtml(order ? order.id : liveId)}</span></span>
             ${orderStatusChip(status)}
           </div>
           <p class="text-plum-muted">${escapeHtml(st.hint)}</p>
