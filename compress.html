@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ضغط صور المنتجات — رزان</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8FA'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --blush:#FFF8FA; --border:#F3DCE3; --rose:#B76E79; --rose-deep:#9E5662; --plum:#2B1B1F; --muted:#6E545B; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:20px 14px 60px; background:var(--blush); color:var(--plum);
+      font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif; line-height:1.8; }
+    main { max-width:760px; margin:0 auto; }
+    h1 { font-size:22px; margin:0 0 6px; }
+    h2 { font-size:16px; margin:26px 0 8px; }
+    p, li { font-size:14px; color:var(--muted); }
+    .card { background:#fff; border:1px solid var(--border); border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 8px 24px rgba(183,110,121,.08); }
+    .warn { background:#FFF4F0; border-color:#F3C9BB; }
+    .warn b { color:#8a3b22; }
+    button { font-family:inherit; font-size:14px; font-weight:800; border-radius:999px; border:1px solid var(--border);
+      background:#fff; color:var(--plum); padding:11px 20px; cursor:pointer; }
+    button.primary { background:var(--rose); border-color:var(--rose); color:#fff; box-shadow:0 6px 16px rgba(183,110,121,.3); }
+    button.danger { background:#fff; border-color:#E3A9A0; color:#9B3A2A; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:12px; }
+    .stat { background:var(--blush); border:1px solid var(--border); border-radius:14px; padding:10px 12px; }
+    .stat .k { font-size:11px; color:var(--muted); }
+    .stat .v { font-size:16px; font-weight:800; }
+    #log { background:#1d1216; color:#f4dfe4; border-radius:14px; padding:12px; font-size:12px; line-height:1.7;
+      max-height:320px; overflow:auto; direction:ltr; text-align:left; font-family:ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; }
+    .bar { height:10px; background:#F8E5EA; border-radius:999px; overflow:hidden; margin-top:12px; }
+    .bar > i { display:block; height:100%; width:0; background:var(--rose); transition:width .25s; }
+    .ok { color:#1c7a4a; font-weight:800; }
+    .bad { color:#a3251a; font-weight:800; }
+    code { background:var(--blush); border:1px solid var(--border); border-radius:6px; padding:1px 6px; font-size:12px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ضغط صور المنتجات جوه Firestore</h1>
+  <p>أداة تشتغل مرة واحدة، من غير Firebase Storage ومن غير كارت. بتضغط صور المنتجات الحالية بحجم أصغر، وتمسح تكرار الصورة الأولى، وتسيب كل منتج تحت حد الأمان.</p>
+
+  <div class="card warn">
+    <b>اقرأ ده الأول:</b>
+    <ul>
+      <li>الملف ده أداة مؤقتة — بعد ما تخلص <b>امسحه من الموقع</b>.</li>
+      <li>سجّل دخول بنفس حساب جوجل الأدمن، لأن الكتابة في Firestore للأدمن بس.</li>
+      <li>اضغط <b>نسخة احتياطية</b> الأول قبل أي تغيير.</li>
+      <li>الضغط بيقلل أبعاد الصورة لـ900 بكسل كحد أقصى، وده كفاية لعرض الموبايل.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>١. الدخول</h2>
+    <div class="row">
+      <button id="btn-signin" class="primary">تسجيل الدخول بجوجل</button>
+      <span id="who" style="align-self:center;font-size:13px;"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>٢. المعاينة</h2>
+    <p style="margin:0">بيقرأ المنتجات ويبين أكبر منتج وحجم الصور الحالي.</p>
+    <div class="row"><button id="btn-scan">افحص المنتجات</button></div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="card">
+    <h2>٣. النسخة الاحتياطية</h2>
+    <p style="margin:0">ملف JSON فيه كل المنتجات زي ما هي دلوقتي.</p>
+    <div class="row"><button id="btn-backup">نزّل النسخة الاحتياطية</button></div>
+  </div>
+
+  <div class="card">
+    <h2>٤. الضغط</h2>
+    <p style="margin:0">بيضغط كل صورة، ويمسح تكرار الصورة الأولى، ويحدّث المنتج بس لو الحجم الجديد أصغر. لو حاجة فشلت بيكمّل الباقي ويقولك.</p>
+    <div class="row">
+      <button id="btn-run" class="primary">ابدأ الضغط</button>
+      <button id="btn-stop" class="danger" disabled>وقف</button>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="summary" style="margin-top:10px;font-size:13px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>سجل العمليات</h2>
+    <div id="log">جاهز.</div>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDVrj0pZA93Up4J_wf6agHLT0lx9cpUt8c",
+  authDomain: "razan-store-7585a.firebaseapp.com",
+  projectId: "razan-store-7585a",
+  storageBucket: "razan-store-7585a.firebasestorage.app",
+  messagingSenderId: "311504965319",
+  appId: "1:311504965319:web:e048a58c1fd1b64b2638e2"
+};
+
+const COLLECTION = "razan_products";
+const TARGET_DOC_CHARS = 700000;   // keep every product well under Firestore 1MiB
+const COMBOS = [[900, 0.80], [800, 0.72], [700, 0.64], [600, 0.56], [500, 0.48]];
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const logEl = $("log");
+let stopRequested = false;
+let signedInUser = null;
+
+function log(msg, cls) {
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+const kb = (n) => Math.round(n / 1024) + " KB";
+const mb = (n) => (n / 1024 / 1024).toFixed(2) + " MB";
+const isDataUrl = (s) => typeof s === "string" && s.startsWith("data:image/");
+
+onAuthStateChanged(auth, (user) => {
+  signedInUser = user || null;
+  $("who").textContent = user ? ("داخل باسم: " + (user.email || user.uid)) : "مش مسجل دخول";
+  $("btn-signin").textContent = user ? "تسجيل خروج" : "تسجيل الدخول بجوجل";
+});
+$("btn-signin").addEventListener("click", async () => {
+  try {
+    if (signedInUser) { await signOut(auth); log("تم تسجيل الخروج."); return; }
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
+    log("تم تسجيل الدخول.");
+  } catch (e) { log("فشل تسجيل الدخول: " + (e?.code || e?.message || e), "bad"); }
+});
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("decode-failed"));
+    img.src = src;
+  });
+}
+async function encodeAt(img, maxDim, quality) {
+  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height, 1));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+  canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  let out = canvas.toDataURL("image/webp", quality);
+  if (!out.startsWith("data:image/webp")) out = canvas.toDataURL("image/jpeg", quality);
+  if (!out.startsWith("data:image/")) throw new Error("encode-failed");
+  return out;
+}
+
+async function loadProducts() {
+  const snap = await getDocs(collection(db, COLLECTION));
+  const out = [];
+  snap.forEach((d) => out.push({ id: d.id, data: d.data() }));
+  return out;
+}
+function docChars(data) { return JSON.stringify(data).length; }
+
+$("btn-scan").addEventListener("click", async () => {
+  try {
+    log("بقرأ المنتجات...");
+    const products = await loadProducts();
+    const sizes = products.map((p) => ({ id: p.id, name: p.data.name || "", size: docChars(p.data) }));
+    const biggest = sizes.slice().sort((a, b) => b.size - a.size)[0];
+    const over = sizes.filter((s) => s.size > TARGET_DOC_CHARS).length;
+    $("stats").innerHTML = [
+      ["منتجات", products.length],
+      ["أكبر منتج", biggest ? kb(biggest.size) : "-"],
+      ["منتجات فوق حد الأمان", over],
+    ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    if (biggest) log(`أكبر منتج: ${biggest.name} (${kb(biggest.size)} من 1024 KB).`);
+    log(over ? `${over} منتج فوق حد الأمان ${kb(TARGET_DOC_CHARS)}.` : "كل المنتجات تحت حد الأمان.", over ? "bad" : "ok");
+  } catch (e) { log("فشل الفحص: " + (e?.code || e?.message || e), "bad"); }
+});
+
+$("btn-backup").addEventListener("click", async () => {
+  try {
+    log("بجهّز النسخة الاحتياطية...");
+    const products = await loadProducts();
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), count: products.length, products })], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "razan-products-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    log(`النسخة الاحتياطية جاهزة: ${products.length} منتج، ${mb(blob.size)}.`, "ok");
+  } catch (e) { log("فشل النسخة الاحتياطية: " + (e?.code || e?.message || e), "bad"); }
+});
+
+$("btn-stop").addEventListener("click", () => { stopRequested = true; log("وقفت. أي منتج خلص خلاص اتحفظ.", "bad"); });
+
+$("btn-run").addEventListener("click", async () => {
+  if (!signedInUser) { log("سجّل الدخول الأول.", "bad"); return; }
+  if (!confirm("هل عملت النسخة الاحتياطية؟\n\nالضغط بيغيّر صور المنتجات جوه Firestore. مفيش رجوع غير بالنسخة الاحتياطية.")) return;
+  $("btn-run").disabled = true;
+  $("btn-stop").disabled = false;
+  stopRequested = false;
+  try {
+    const products = await loadProducts();
+    let done = 0, skipped = 0, failed = 0, beforeTotal = 0, afterTotal = 0;
+    for (let i = 0; i < products.length; i++) {
+      if (stopRequested) break;
+      const { id, data } = products[i];
+      const before = docChars(data);
+      $("bar").style.width = Math.round((i / Math.max(1, products.length)) * 100) + "%";
+      const images = Array.isArray(data.images) ? data.images.slice() : [];
+      const hasData = images.some(isDataUrl) || isDataUrl(data.image) || isDataUrl(data.thumbnail);
+      if (!hasData && before <= TARGET_DOC_CHARS) { skipped++; continue; }
+      try {
+        // Compress each unique photo once; identical strings share the result.
+        const cache = new Map();
+        const compress = async (src, thumb) => {
+          if (!isDataUrl(src)) return src;
+          const key = (thumb ? "t:" : "f:") + src;
+          if (cache.has(key)) return cache.get(key);
+          const img = await loadImage(src);
+          const out = thumb ? await encodeAt(img, 320, 0.72) : await encodeAt(img, COMBOS[0][0], COMBOS[0][1]);
+          const best = out.length < src.length ? out : src;
+          cache.set(key, best);
+          return best;
+        };
+        let nextImages = [];
+        for (const src of images) nextImages.push(await compress(src, false));
+        let nextThumb = isDataUrl(data.thumbnail) ? await compress(data.thumbnail, true) : data.thumbnail;
+        if (!nextThumb && nextImages.length && isDataUrl(nextImages[0])) nextThumb = await compress(nextImages[0], true);
+        // If still over target, step the whole set down combo by combo.
+        const estimate = () => JSON.stringify({ ...data, images: nextImages, thumbnail: nextThumb, image: undefined }).length;
+        for (let c = 1; c < COMBOS.length && estimate() > TARGET_DOC_CHARS; c++) {
+          const stepped = [];
+          for (const src of images) {
+            if (!isDataUrl(src)) { stepped.push(src); continue; }
+            const img = await loadImage(src);
+            stepped.push(await encodeAt(img, COMBOS[c][0], COMBOS[c][1]));
+          }
+          nextImages = stepped;
+        }
+        const patch = { images: nextImages };
+        if (nextThumb) patch.thumbnail = nextThumb;
+        // Drop the duplicated primary photo; the store restores it from images[0].
+        if (nextImages.length && (data.image === data.images?.[0] || isDataUrl(data.image))) patch.image = deleteField();
+        else if (typeof data.image === "string" && data.image) patch.image = data.image;
+        const after = estimate();
+        if (after >= before) { skipped++; log(`- ${data.name || id}: مفيش تحسين (${kb(before)}).`); continue; }
+        await updateDoc(doc(db, COLLECTION, id), patch);
+        done++; beforeTotal += before; afterTotal += after;
+        log(`✓ ${data.name || id}: ${kb(before)} → ${kb(after)}`, "ok");
+      } catch (e) {
+        failed++;
+        log(`✗ ${data.name || id}: ${e?.code || e?.message || e}`, "bad");
+        if (String(e?.code || "").includes("permission")) { log("الكتابة مرفوضة — تأكد إنك داخل بحساب أدمن.", "bad"); break; }
+      }
+    }
+    $("bar").style.width = "100%";
+    $("summary").innerHTML = `<span class="ok">خلص.</span> ${done} منتج اتضغط، ${skipped} اتساب زي ما هو، ${failed} فشل.` +
+      (beforeTotal ? `<br>حجم المنتجات المضغوطة: ${mb(beforeTotal)} → ${mb(afterTotal)}.` : "");
+    log("انتهى. افتح المتجر واتأكد من الصور، وبعدها امسح compress.html من الموقع.", "ok");
+  } catch (e) {
+    log("توقف بخطأ: " + (e?.code || e?.message || e), "bad");
+  } finally {
+    $("btn-run").disabled = false;
+    $("btn-stop").disabled = true;
+  }
+});
+</script>
+</body>
+</html>

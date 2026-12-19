@@ -1294,7 +1294,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v27</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v28</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -5306,6 +5306,12 @@
       const clean = { ...product };
       delete clean._fullLoaded;
       delete clean._docId;
+      // v28: never store the primary photo twice. When image duplicates
+      // images[0] the copy is dropped (it is restored on load), which can
+      // free 100-200 KB in the biggest product documents.
+      if (Array.isArray(clean.images) && clean.images.length && clean.image === clean.images[0]) {
+        delete clean.image;
+      }
       return clean;
     }
 
@@ -5321,9 +5327,17 @@
       try {
         const fsCtx = await getFirestoreDb();
         if (!fsCtx) return false;
+        const payload = productForFirestore(product);
+        const payloadChars = JSON.stringify(payload).length;
+        if (payloadChars > 980000) {
+          showToast("صور المنتج كبيرة قوي على Firestore (" + Math.round(payloadChars / 1024) + " كيلو من 1024). قللي عدد الصور أو حجمها وحاولي تاني.", "error");
+          _pendingProductIds.add(product.id);
+          savePendingProductIds();
+          return false;
+        }
         await fsCtx.setDoc(
           fsCtx.doc(fsCtx.db, "razan_products", product._docId || product.id),
-          productForFirestore(product)
+          payload
         );
         _pendingProductIds.delete(product.id);
         savePendingProductIds();
@@ -6637,7 +6651,7 @@
     // picked batch is recompressed at lower settings (smaller + lower quality)
     // until the whole batch fits the budget. Only the last resort still skips.
     const MAX_PRODUCT_IMAGES = 8;
-    const MAX_PRODUCT_IMAGES_CHARS = 900000;
+    const MAX_PRODUCT_IMAGES_CHARS = 650000;
     // [maxDim, jpegQuality] attempts, from best quality down. The last combo
     // is ~20% of the size of the first, so 8 detailed photos still fit.
     const PHOTO_FIT_COMBOS = [[900, 0.82], [800, 0.72], [700, 0.62], [600, 0.55], [500, 0.48]];
