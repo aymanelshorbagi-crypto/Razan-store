@@ -397,6 +397,12 @@
       #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
       #invoice-print-area { position: absolute; inset: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 24px; }
     }
+  
+    /* iOS Safari auto-zooms when a focused field's font is under 16px and
+       does not zoom back out. Keep form fields at 16px on phones. */
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -1294,7 +1300,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v28</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v30</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2129,6 +2135,14 @@
       const createdMs = Date.parse(String(post?.createdTime || ""));
       const sinceMs = Date.parse(normalized.facebookAutoDraftSince);
       return Number.isFinite(createdMs) && createdMs > sinceMs;
+    }
+
+    function isFacebookVideoPost(post) {
+      const mediaType = String(post?.mediaType || "").toLowerCase();
+      if (mediaType.includes("video") || mediaType.includes("reel")) return true;
+      const permalink = String(post?.permalink || "").toLowerCase();
+      return permalink.includes("/reel/") || permalink.includes("/reels/") ||
+        permalink.includes("/videos/") || permalink.includes("/watch");
     }
 
     function isDraftProduct(product) {
@@ -3690,6 +3704,7 @@
         const image = safeFacebookPostUrl(row.image);
         const message = String(row.message || "").trim().slice(0, 1200);
         if (!id || !permalink || seen.has(id) || (!message && !image)) continue;
+        if (isFacebookVideoPost({ mediaType: row.mediaType, permalink })) continue;
         seen.add(id);
         posts.push({
           id,
@@ -4239,6 +4254,11 @@
           for (const post of posts) {
             if (!isFacebookPostAfterBaseline(post, appState.settings)) {
               skippedOld++;
+              continue;
+            }
+            if (isFacebookVideoPost(post)) {
+              skippedKnown++;
+              rememberIds.push(String(post.id));
               continue;
             }
             if (knownIds.has(String(post.id))) {
