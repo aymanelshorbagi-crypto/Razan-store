@@ -1322,7 +1322,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v46</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v47</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -4885,6 +4885,11 @@
       return /^https:\/\/[^\s]+$/.test(raw) ? raw : DEFAULT_IMAGE_WORKER_URL;
     }
     let _imageWorkerDisabled = false;
+    // v47 diagnostics: last upload failure as "status code" (e.g.
+    // "403 not_admin", "401 token_expired", "500 kv_not_bound",
+    // "network") so the migration summary and the test button can show
+    // WHY an upload failed instead of a generic message.
+    let _lastImageWorkerError = "";
 
     window.testImageWorker = async function () {
       const input = document.getElementById("admin-set-image-worker");
@@ -4899,7 +4904,16 @@
         const data = await res.json().catch(() => null);
         if (res.ok && data && data.ok) {
           _imageWorkerDisabled = false;
-          setStatus(typed ? `الـ Worker شغال ✅ (إصدار ${data.version ?? "?"}) — احفظي الإعدادات عشان الصور تروح للرابط ده.` : `الـ Worker الافتراضي شغال ✅ (إصدار ${data.version ?? "?"}) — الخانة فاضية فالصور بتروحله تلقائيًا.`);
+          // v47: health alone does not prove uploads work (auth/KV can
+          // still fail), so probe a real authenticated PUT + DELETE of a
+          // 1x1 PNG and report the exact stage that fails.
+          setStatus(`الـ Worker شغال (إصدار ${data.version ?? "?"}) — جاري اختبار رفع وحذف صورة تجريبية...`);
+          const diag = await imageWorkerDiagProbe(raw);
+          if (diag.ok) {
+            setStatus(`الـ Worker شغال ✅ (إصدار ${data.version ?? "?"}) ورفع وحذف الصور شغالين ✅` + (typed ? " — احفظي الإعدادات عشان الصور تروح للرابط ده." : " — الخانة فاضية فالصور بتروحله تلقائيًا."));
+          } else {
+            setStatus(`الـ Worker بيرد على الفحص، بس اختبار الرفع فشل عند ${diag.stage}: ${diag.detail} — ابعتي النص ده زي ما هو.`);
+          }
         } else {
           setStatus("الـ Worker رد رد مش متوقع — اتأكدي من الرابط وإن الكود منشور.");
         }
@@ -4907,6 +4921,51 @@
         setStatus("ماقدرناش نوصل للـ Worker — اتأكدي من الرابط وإن الكود منشور على Cloudflare.");
       }
     };
+
+    // v47: authenticated write probe for the test button. PUTs a 1x1 PNG
+    // to diag-test.png then DELETEs it, returning the exact failing stage
+    // + HTTP status + Worker error code. Never throws.
+    async function imageWorkerDiagProbe(baseUrl) {
+      let idToken = "";
+      try {
+        const fb = await getFirebaseAuth();
+        const user = fb && fb.auth ? fb.auth.currentUser : null;
+        if (!user) return { ok: false, stage: "تسجيل الدخول", detail: "مفيش جلسة أدمن — سجّلي دخول الأول" };
+        try { idToken = await user.getIdToken(true); }
+        catch (_) { idToken = await user.getIdToken(false); }
+      } catch (e) {
+        return { ok: false, stage: "جلب التوكن", detail: String(e?.code || e?.message || e).slice(0, 80) };
+      }
+      const png1x1 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+      const url = baseUrl + "/img/diag-test.png";
+      let putRes;
+      try {
+        putRes = await fetch(url, {
+          method: "PUT",
+          headers: { "Authorization": "Bearer " + idToken, "Content-Type": "image/png" },
+          body: dataUrlToBlob(png1x1)
+        });
+      } catch (e) {
+        return { ok: false, stage: "الرفع (PUT)", detail: "network — " + String(e?.message || e).slice(0, 80) };
+      }
+      const putData = await putRes.json().catch(() => null);
+      if (!putRes.ok || !putData?.ok) {
+        return { ok: false, stage: "الرفع (PUT)", detail: putRes.status + " " + String(putData?.error || "رد غير متوقع") };
+      }
+      try {
+        const delRes = await fetch(url, {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + idToken }
+        });
+        const delData = await delRes.json().catch(() => null);
+        if (!delRes.ok || !delData?.ok) {
+          return { ok: false, stage: "الحذف (DELETE)", detail: delRes.status + " " + String(delData?.error || "رد غير متوقع") + " (الرفع نفسه نجح)" };
+        }
+      } catch (e) {
+        return { ok: false, stage: "الحذف (DELETE)", detail: "network — " + String(e?.message || e).slice(0, 80) + " (الرفع نفسه نجح)" };
+      }
+      return { ok: true };
+    }
 
     function dataUrlToBlob(dataUrl) {
       const comma = dataUrl.indexOf(",");
@@ -4929,10 +4988,16 @@
       try {
         const fb = await getFirebaseAuth();
         const user = fb && fb.auth ? fb.auth.currentUser : null;
-        if (!user) return "";
-        const idToken = await user.getIdToken();
+        if (!user) { _lastImageWorkerError = "no_admin_session"; return ""; }
+        // Force-refresh like the Bosta call: a cached token from an old
+        // session can be rejected by the Worker even though the admin
+        // still looks signed in. Fall back to the cached token if the
+        // refresh itself fails.
+        let idToken;
+        try { idToken = await user.getIdToken(true); }
+        catch (_) { idToken = await user.getIdToken(false); }
         const blob = dataUrlToBlob(dataUrl);
-        if (!blob.size || blob.size > 1500000) return "";
+        if (!blob.size || blob.size > 1500000) { _lastImageWorkerError = "local_size_" + blob.size; return ""; }
         const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
         const hash = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
         const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
@@ -4950,9 +5015,13 @@
           });
         } finally { clearTimeout(timer); }
         const data = await res.json().catch(() => null);
-        if (res.ok && data && data.ok && /^https:\/\//.test(String(data.url || ""))) return data.url;
-        throw new Error("image-worker-" + res.status);
+        if (res.ok && data && data.ok && /^https:\/\//.test(String(data.url || ""))) { _lastImageWorkerError = ""; return data.url; }
+        _lastImageWorkerError = res.status + " " + String(data?.error || "unexpected_response");
+        throw new Error("image-worker-" + _lastImageWorkerError);
       } catch (e) {
+        if (!_lastImageWorkerError || !String(e?.message || "").startsWith("image-worker-")) {
+          _lastImageWorkerError = "network — " + String(e?.code || e?.message || e).slice(0, 80);
+        }
         // One failure (Worker not deployed yet, KV not bound, offline)
         // switches uploads off for the session so picking 8 photos does
         // not retry 8 times; the migration button forces a fresh try.
@@ -6574,7 +6643,7 @@
             for (const img of images) {
               if (!isDataPhoto(img)) { newImages.push(img); continue; }
               const url = await uploadImageDataUrlToWorker(img, product.id, true);
-              if (!url) throw new Error("رفع صورة للـ Worker فشل");
+              if (!url) throw new Error("رفع صورة للـ Worker فشل (" + (_lastImageWorkerError || "سبب غير معروف") + ")");
               newImages.push(url);
             }
             let newThumbnail = product.thumbnail;
@@ -6603,7 +6672,7 @@
         renderOffersShowcase();
         renderProductsGrid();
         setStatus(`خلص الترحيل: اترحّل ${migrated} منتج، واتخطى ${skipped} (صورهم روابط أصلًا)` +
-          (failed.length ? `، وفشل ${failed.length}: ${failed.join(" | ")} — شغّلي الترحيل تاني بعد ما تتأكدي إن الـ Worker شغال.` : "."));
+          (failed.length ? `، وفشل ${failed.length}. أول فشل: ${failed[0]} — ابعتي سبب أول فشل زي ما هو، وباقي الفاشلين: ${failed.join(" | ")}` : "."));
         showToast(failed.length ? `اترحّل ${migrated} منتج وفشل ${failed.length}` : `اترحّلت صور ${migrated} منتج لروابط ✅`, failed.length ? "error" : undefined);
       } catch (e) {
         setStatus(e?.message || "تعذّر ترحيل الصور.");
