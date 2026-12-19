@@ -1322,7 +1322,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v42</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v44</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1443,12 +1443,8 @@
 
         <div class="pt-4 border-t border-blush-border">
           <h4 class="text-sm font-extrabold text-plum mb-1">إشعار إيميل لكل طلب (EmailJS — مجاني)</h4>
-          <p class="text-[11px] text-plum-muted mb-3 leading-relaxed">كل طلب جديد هيتبعت إيميل تلقائياً للإيميل المكتوب هنا — حتى لو العميلة ما بعتتش واتساب. الخطوات: اعملي حساب مجاني على emailjs.com بحساب جوجل، اربطي Gmail كخدمة (Add New Service)، اعملي قالب إيميل (Email Templates) بالمتغيرات اللي تحت، وبعدين حطي هنا الـ Public Key والـ Service ID والـ Template ID واضغطي حفظ الإعدادات. متغيرات القالب: <span dir="ltr">{{order_id}} {{customer_name}} {{customer_phone}} {{governorate}} {{address}} {{items_text}} {{subtotal}} {{discount}} {{promo_code}} {{shipping}} {{grand_total}} {{deposit_required}} {{remaining}} {{deposit_method}} {{created_at}}</span></p>
+          <p class="text-[11px] text-plum-muted mb-3 leading-relaxed">كل طلب جديد هيتبعت إيميل تلقائياً للإيميل الثابت في خانة To Email جوه قالب EmailJS — حتى لو العميلة ما بعتتش واتساب. الخطوات: اعملي حساب مجاني على emailjs.com بحساب جوجل، اربطي Gmail كخدمة (Add New Service)، اعملي قالب إيميل (Email Templates) وحطي إيميلك ثابت في خانة To Email والمتغيرات اللي تحت في المحتوى، وبعدين حطي هنا الـ Public Key والـ Service ID والـ Template ID واضغطي حفظ الإعدادات. متغيرات القالب: <span dir="ltr">{{order_id}} {{customer_name}} {{customer_phone}} {{governorate}} {{address}} {{items_text}} {{subtotal}} {{discount}} {{promo_code}} {{shipping}} {{grand_total}} {{deposit_required}} {{remaining}} {{deposit_method}} {{created_at}}</span></p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-plum mb-1">الإيميل اللي توصله الطلبات</label>
-              <input type="email" id="admin-set-notify-email" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-            </div>
             <div>
               <label class="block text-xs font-bold text-plum mb-1">Public Key</label>
               <input type="text" id="admin-set-emailjs-key" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
@@ -2120,11 +2116,9 @@
       facebookImportedPostIds: [],
       depositPercent: 25,
       glassOpacity: 68,
-      // Order-notification address: kept in Firestore (razan_store/settings →
-      // notifyEmail), not in this file. It is already required there for
-      // EmailJS to work at all (the public key lives in the same document), so
-      // an empty default changes nothing that worked before.
-      notifyEmail: "",
+      // v44: the order-email recipient is fixed in the EmailJS template's
+      // To Email field, so no notify address is stored in the public-read
+      // settings document any more.
       emailjsPublicKey: "",
       emailjsServiceId: "service_b2il5hq",
       emailjsTemplateId: ""
@@ -2337,6 +2331,9 @@
           appState.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
         }
         appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+        // v44: purge the old notify address from cached settings so it can
+        // never be written back to the public-read settings document.
+        delete appState.settings.notifyEmail;
         if (appState.settings.depositPercent == null) {
           appState.settings.depositPercent = 25;
           delete appState.settings.deposit;
@@ -2563,6 +2560,7 @@
 
     function persistData() {
       try {
+        delete appState.settings.notifyEmail;
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
         localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
         localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(appState.cart));
@@ -3017,8 +3015,9 @@
 
     // Product structured data for search engines: rebuilt from the live
     // catalog on every render, so it never lists stale or invented products.
-    // Only products with a real https image get an image (data-URL images
-    // are not valid in JSON-LD).
+    // Image: first real https photo if the product has one; most photos are
+    // base64 data URLs (invalid in JSON-LD, never embedded), so those
+    // products fall back to the store og-image so every Product has image.
     function updateProductJsonLd() {
       try {
         let tag = document.getElementById("product-jsonld");
@@ -3029,11 +3028,13 @@
           document.head.appendChild(tag);
         }
         const items = (appState.products || []).filter(isVisibleCatalogProduct).slice(0, 20).map(p => {
-          const img = getProductImages(p).find(u => typeof u === "string" && /^https?:\/\//.test(u));
+          const img = getProductImages(p).concat([p.thumbnail, p.image])
+            .find(u => typeof u === "string" && /^https:\/\//.test(u))
+            || "https://razan-store.pages.dev/og-image.jpg";
           const offer = { "@type": "Offer", price: p.price, priceCurrency: "EGP",
             availability: (p.stock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" };
           const prod = { "@type": "Product", name: p.name, description: p.description || p.name, offers: offer };
-          if (img) prod.image = img;
+          prod.image = img;
           return prod;
         });
         tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList",
@@ -5323,7 +5324,7 @@
     // =========================================================================
     // =========================================================================
     // ORDER EMAIL NOTIFICATION (EmailJS, free tier). Sends one email per order
-    // to settings.notifyEmail. Never blocks checkout: failures are silent.
+    // to the address fixed in the EmailJS template. Never blocks checkout.
     // =========================================================================
     // EmailJS is fetched the first time an order email is actually sent (or the
     // admin sends a test one). Until then the library is not loaded at all.
@@ -5353,13 +5354,12 @@
 
     async function sendOrderEmail(order) {
       const s = appState.settings;
-      if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId || !s.notifyEmail) return false;
+      if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId) return false;
       if (!(await ensureEmailJs())) { console.warn("EmailJS library not loaded"); return false; }
       const itemsText = (order.items || []).map(i => escapeHtml(`${i.name} (${i.variant}) × ${i.qty} = ${i.price * i.qty} ج.م`)).join("<br>");
       try {
         emailjs.init({ publicKey: s.emailjsPublicKey });
         await emailjs.send(s.emailjsServiceId, s.emailjsTemplateId, {
-          to_email: s.notifyEmail,
           order_id: order.id,
           customer_name: escapeHtml(order.customerName || ""),
           customer_phone: order.phone,
@@ -5390,8 +5390,8 @@
       syncSettingsToFirestore();
       syncSettingsToUI();
       const s = appState.settings;
-      if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId || !s.notifyEmail) {
-        showToast("كمّلي بيانات EmailJS الأول (Public Key و Service ID و Template ID والإيميل)", "error");
+      if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId) {
+        showToast("كمّلي بيانات EmailJS الأول (Public Key و Service ID و Template ID)", "error");
         return;
       }
       const testOrder = {
@@ -5854,7 +5854,13 @@
               ),
               updatedAt: Date.now()
             };
-            transaction.set(ref, next, { merge: true });
+            delete next.notifyEmail;
+            // v44: merge:true alone would keep the old notify address in the
+            // public-read settings doc forever; deleteField purges it.
+            const payload = typeof fsCtx.deleteField === "function"
+              ? { ...next, notifyEmail: fsCtx.deleteField() }
+              : next;
+            transaction.set(ref, payload, { merge: true });
             return next;
           });
           appState.settings = normalizeFacebookAutoDraftSettings({
@@ -5865,7 +5871,10 @@
           try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
           return true;
         }
-        await fsCtx.setDoc(ref, { ...appState.settings, updatedAt: Date.now() }, { merge: true });
+        const fallbackSettings = { ...appState.settings, updatedAt: Date.now() };
+        delete fallbackSettings.notifyEmail;
+        if (typeof fsCtx.deleteField === "function") fallbackSettings.notifyEmail = fsCtx.deleteField();
+        await fsCtx.setDoc(ref, fallbackSettings, { merge: true });
         return true;
       } catch (e) {
         console.warn("Firestore settings sync error:", e.message);
@@ -6418,7 +6427,6 @@
             ...DEFAULT_SETTINGS,
             whatsapp: data.whatsapp ?? appState.settings.whatsapp,
             whatsapp2: data.whatsapp2 ?? appState.settings.whatsapp2,
-            notifyEmail: data.notifyEmail ?? appState.settings.notifyEmail,
             emailjsPublicKey: data.emailjsPublicKey ?? appState.settings.emailjsPublicKey,
             emailjsServiceId: data.emailjsServiceId ?? appState.settings.emailjsServiceId,
             emailjsTemplateId: data.emailjsTemplateId ?? appState.settings.emailjsTemplateId,
@@ -6710,7 +6718,6 @@
       syncMissingDefaultProducts();
       document.getElementById("admin-set-whatsapp").value = appState.settings.whatsapp;
       document.getElementById("admin-set-whatsapp2").value = appState.settings.whatsapp2 || "";
-      document.getElementById("admin-set-notify-email").value = appState.settings.notifyEmail || "";
       document.getElementById("admin-set-emailjs-key").value = appState.settings.emailjsPublicKey || "";
       document.getElementById("admin-set-emailjs-service").value = appState.settings.emailjsServiceId || "";
       document.getElementById("admin-set-emailjs-template").value = appState.settings.emailjsTemplateId || "";
@@ -6818,7 +6825,6 @@
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
       const _glassEl = document.getElementById("admin-set-glass");
       appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
-      appState.settings.notifyEmail = g("admin-set-notify-email") || appState.settings.notifyEmail || "";
       appState.settings.emailjsPublicKey = g("admin-set-emailjs-key");
       appState.settings.emailjsServiceId = g("admin-set-emailjs-service");
       appState.settings.emailjsTemplateId = g("admin-set-emailjs-template");
