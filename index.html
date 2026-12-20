@@ -740,29 +740,19 @@
       </div>
     </section>
 
-    <section id="facebook-posts-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="آخر بوستات رزان على فيسبوك">
+    <section id="social-posts-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="آخر بوستات رزان على السوشيال">
       <div class="border-t border-blush-border pt-7">
         <div class="flex items-end justify-between gap-3 mb-4">
           <div>
-            <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">جديدنا على فيسبوك</h2>
-            <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">آخر بوستات صفحة رزان، بتتحدث تلقائيًا</p>
+            <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">جديدنا على السوشيال</h2>
+            <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">آخر بوستات وريلز رزان على فيسبوك وإنستجرام، بتتحدث تلقائيًا</p>
           </div>
-          <a id="facebook-feed-page-link" href="https://www.facebook.com/share/1FUvX4vgSQ/" target="_blank" rel="noopener" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4 shrink-0">افتحي الصفحة ←</a>
-        </div>
-        <div id="facebook-posts-list" class="fb-feed-grid"></div>
-      </div>
-    </section>
-
-    <section id="instagram-posts-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="آخر بوستات رزان على إنستجرام">
-      <div class="border-t border-blush-border pt-7">
-        <div class="flex items-end justify-between gap-3 mb-4">
-          <div>
-            <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">جديدنا على إنستجرام</h2>
-            <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5">آخر بوستات وريلز رزان، بتتحدث تلقائيًا</p>
+          <div class="flex gap-3 shrink-0">
+            <a id="facebook-feed-page-link" href="https://www.facebook.com/share/1FUvX4vgSQ/" target="_blank" rel="noopener" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4">فيسبوك ←</a>
+            <a href="https://www.instagram.com/razan.store.eg/" target="_blank" rel="noopener" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4">إنستجرام ←</a>
           </div>
-          <a href="https://www.instagram.com/razan.store.eg/" target="_blank" rel="noopener" class="text-xs font-bold text-rosegold hover:text-rosegold-hover underline underline-offset-4 shrink-0">افتحي الحساب ←</a>
         </div>
-        <div id="instagram-posts-list" class="fb-feed-grid"></div>
+        <div id="social-posts-list" class="fb-feed-grid"></div>
       </div>
     </section>
   </div> <!-- end #storefront-view: the shipping view and the footer must be
@@ -1393,7 +1383,7 @@
           <div class="w-9 h-9 rounded-xl rose-gold-gradient text-white flex items-center justify-center font-amiri font-bold text-xl">ر</div>
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v59</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v60</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1476,7 +1466,7 @@
               <div>
                 <label for="admin-set-facebook-feed-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker بوستات فيسبوك</label>
                 <input type="url" id="admin-set-facebook-feed-worker" dir="ltr" placeholder="https://razan-facebook-feed.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات صفحة فيسبوك ويعرضها في قسم «جديدنا على فيسبوك». التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات صفحة فيسبوك ويعرضها في قسم «جديدنا على السوشيال» الموحد. التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
                 <button type="button" onclick="testFacebookFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات فيسبوك</button>
                 <p id="facebook-feed-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
                 <label class="flex items-start gap-2 mt-3 text-xs font-bold text-plum cursor-pointer">
@@ -1491,7 +1481,7 @@
               <div>
                 <label for="admin-set-instagram-feed-worker" class="block text-xs font-bold text-plum mb-1">رابط Worker بوستات إنستجرام</label>
                 <input type="url" id="admin-set-instagram-feed-worker" dir="ltr" placeholder="https://razan-instagram-feed.xxxx.workers.dev" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات وريلز إنستجرام ويعرضها في قسم «جديدنا على إنستجرام» — عرض بس، من غير مسودات منتجات. التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">الـ Worker ده بيجيب آخر بوستات وريلز إنستجرام ويعرضها في قسم «جديدنا على السوشيال» الموحد — عرض بس، من غير مسودات منتجات. التوكن بيتحط سرّي في Cloudflare بس، مش هنا ومش في ملف الموقع.</p>
                 <button type="button" onclick="testInstagramFeed()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer">اختبار بوستات إنستجرام</button>
                 <p id="instagram-feed-admin-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
@@ -4233,28 +4223,83 @@
       } catch (_) { return date.toLocaleDateString("ar-EG"); }
     }
 
-    function renderFacebookPosts() {
-      const section = document.getElementById("facebook-posts-section");
-      const list = document.getElementById("facebook-posts-list");
+
+    // SOCIAL MERGE v60: one «جديدنا على السوشيال» section. Facebook and
+    // Instagram posts are merged, cross-posted duplicates removed by
+    // normalized caption (empty caption: image name / near date), newest
+    // first, max 6 cards, each badged with its platform.
+    function normalizeSocialCaptionKey(text) {
+      return String(text || "")
+        .replace(/https?:\/\/\S+/gi, " ")
+        .replace(/[\u064B-\u0652\u0640]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .replace(/صور من منشور[^ ]*( [^ ]+){0,2}/g, " ")
+        .trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
+    }
+    function socialPostDedupeKey(post) {
+      const captionKey = normalizeSocialCaptionKey(post.text);
+      if (captionKey.length >= 12) return "t:" + captionKey;
+      const img = String(post.image || "");
+      const stem = img.split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+      if (stem.length >= 8) return "i:" + stem;
+      const t = Date.parse(post.time || "");
+      if (!Number.isNaN(t)) return "d:" + Math.round(t / 3600000);
+      return "u:" + post.platform + ":" + post.id;
+    }
+    function mergeSocialPosts(facebookRows, instagramRows, limit = 6) {
+      const items = [];
+      for (const post of normalizeFacebookPostsForStore(facebookRows, 12)) {
+        items.push({ platform: "facebook", id: post.id, text: post.message, image: post.image,
+          permalink: post.permalink, time: post.createdTime, isVideo: false });
+      }
+      for (const post of normalizeInstagramPostsForStore(instagramRows, 12)) {
+        items.push({ platform: "instagram", id: post.id, text: post.caption, image: post.image,
+          permalink: post.permalink, time: post.timestamp, isVideo: post.isVideo });
+      }
+      const byKey = new Map();
+      for (const item of items) {
+        const key = socialPostDedupeKey(item);
+        const prev = byKey.get(key);
+        if (!prev) { byKey.set(key, item); continue; }
+        // Duplicate across platforms: keep the richer card (image+text,
+        // reel badge), preferring Instagram's version when equal.
+        const score = (x) => (x.image ? 2 : 0) + (x.text ? 2 : 0) + (x.isVideo ? 1 : 0) + (x.platform === "instagram" ? 0.5 : 0);
+        if (score(item) > score(prev)) byKey.set(key, item);
+      }
+      return [...byKey.values()]
+        .sort((a, b) => (Date.parse(b.time || "") || 0) - (Date.parse(a.time || "") || 0))
+        .slice(0, Math.max(1, Math.min(12, Number(limit) || 6)));
+    }
+    function renderSocialPosts() {
+      const section = document.getElementById("social-posts-section");
+      const list = document.getElementById("social-posts-list");
       if (!section || !list) return;
-      const posts = normalizeFacebookPostsForStore(appState.facebookPosts, 12);
-      appState.facebookPosts = posts;
-      const visiblePosts = posts.slice(0, 6);
+      const visiblePosts = mergeSocialPosts(appState.facebookPosts, appState.instagramPosts, 6);
       section.classList.toggle("hidden", visiblePosts.length === 0);
       if (!visiblePosts.length) { list.innerHTML = ""; return; }
-      list.innerHTML = visiblePosts.map(post => `
+      list.innerHTML = visiblePosts.map(post => {
+        const isIg = post.platform === "instagram";
+        const platformLabel = isIg ? "إنستجرام" : "فيسبوك";
+        return `
         <article class="fb-post-card">
-          <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على فيسبوك">
+          <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على ${platformLabel}" style="position:relative;display:block">
             ${post.image
-              ? `<img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على فيسبوك" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML='<div class=&quot;fb-post-placeholder&quot;>ر</div>'" />`
+              ? `<img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على ${platformLabel}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML='<div class=&quot;fb-post-placeholder&quot;>ر</div>'" />`
               : `<span class="fb-post-placeholder" aria-hidden="true">ر</span>`}
+            <span aria-hidden="true" style="position:absolute;inset-inline-start:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700">${platformLabel}</span>
+            ${post.isVideo ? `<span aria-hidden="true" style="position:absolute;inset-inline-start:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700">▶ ريل</span>` : ""}
           </a>
           <div class="fb-post-body">
-            <div class="fb-post-meta"><span>فيسبوك</span><time datetime="${escapeHtml(post.createdTime)}">${escapeHtml(facebookPostDateLabel(post.createdTime))}</time></div>
-            <p class="fb-post-text">${escapeHtml(post.message || "شوفي البوست كامل على صفحة رزان")}</p>
-            <a class="fb-post-link" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener">شوفي البوست على فيسبوك ←</a>
+            <div class="fb-post-meta"><span>${platformLabel}</span><time datetime="${escapeHtml(post.time)}">${escapeHtml(facebookPostDateLabel(post.time))}</time></div>
+            <p class="fb-post-text">${escapeHtml(post.text || ("شوفي البوست كامل على " + platformLabel + " رزان"))}</p>
+            <a class="fb-post-link" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener">شوفي البوست على ${platformLabel} ←</a>
           </div>
-        </article>`).join("");
+        </article>`;
+      }).join("");
+    }
+    function renderFacebookPosts() {
+      appState.facebookPosts = normalizeFacebookPostsForStore(appState.facebookPosts, 12);
+      renderSocialPosts();
     }
 
     function loadCachedFacebookPosts() {
@@ -4357,7 +4402,7 @@
           status.textContent = !result.ok
             ? `لسه مش شغال (${result.error || "unknown"}). راجعي نشر الـ Worker والأسرار في Cloudflare.`
             : result.posts.length === 0
-              ? "الاتصال شغال، بس مفيش بوستات صور وصلت دلوقتي — قسم «جديدنا على فيسبوك» هيبقى مخفي لحد ما يوصل بوست. احفظي الإعدادات لتثبيت الرابط."
+              ? "الاتصال شغال، بس مفيش بوستات صور وصلت دلوقتي — قسم «جديدنا على السوشيال» هيبقى مخفي لحد ما يوصل بوست من أي منصة. احفظي الإعدادات لتثبيت الرابط."
               : `تمام: وصل ${result.posts.length} بوست. احفظي الإعدادات لتثبيت الرابط.`;
         }
         showToast(result.ok ? (result.posts.length ? "بوستات فيسبوك وصلت" : "الاتصال شغال بس مفيش بوستات") : "اختبار بوستات فيسبوك لم ينجح بعد", result.ok ? undefined : "error");
@@ -4404,24 +4449,8 @@
       return posts;
     }
     function renderInstagramPosts() {
-      const section = document.getElementById("instagram-posts-section");
-      const list = document.getElementById("instagram-posts-list");
-      if (!section || !list) return;
-      const visiblePosts = normalizeInstagramPostsForStore(appState.instagramPosts, 12).slice(0, 6);
-      section.classList.toggle("hidden", visiblePosts.length === 0);
-      if (!visiblePosts.length) { list.innerHTML = ""; return; }
-      list.innerHTML = visiblePosts.map(post => `
-        <article class="fb-post-card">
-          <a class="fb-post-media" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener" aria-label="افتحي البوست على إنستجرام" style="position:relative;display:block">
-            <img src="${escapeHtml(post.image)}" alt="صورة بوست رزان على إنستجرام" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML='<div class=&quot;fb-post-placeholder&quot;>ر</div>'" />
-            ${post.isVideo ? `<span aria-hidden="true" style="position:absolute;inset-inline-start:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700">▶ ريل</span>` : ""}
-          </a>
-          <div class="fb-post-body">
-            <div class="fb-post-meta"><span>إنستجرام</span><time datetime="${escapeHtml(post.timestamp)}">${escapeHtml(facebookPostDateLabel(post.timestamp))}</time></div>
-            <p class="fb-post-text">${escapeHtml(post.caption || "شوفي البوست كامل على إنستجرام رزان")}</p>
-            <a class="fb-post-link" href="${escapeHtml(post.permalink)}" target="_blank" rel="noopener">شوفي البوست على إنستجرام ←</a>
-          </div>
-        </article>`).join("");
+      appState.instagramPosts = normalizeInstagramPostsForStore(appState.instagramPosts, 12);
+      renderSocialPosts();
     }
     function loadCachedInstagramPosts() {
       try {
@@ -4502,7 +4531,7 @@
           status.textContent = !result.ok
             ? `لسه مش شغال: ${_errAr[result.error] || result.error || "unknown"}. راجعي دليل الإعداد.`
             : result.posts.length === 0
-              ? "الاتصال شغال، بس مفيش بوستات وصلت دلوقتي — قسم «جديدنا على إنستجرام» هيبقى مخفي لحد ما يوصل بوست. احفظي الإعدادات لتثبيت الرابط."
+              ? "الاتصال شغال، بس مفيش بوستات وصلت دلوقتي — قسم «جديدنا على السوشيال» هيبقى مخفي لحد ما يوصل بوست من أي منصة. احفظي الإعدادات لتثبيت الرابط."
               : `تمام: وصل ${result.posts.length} بوست. احفظي الإعدادات لتثبيت الرابط.`;
         }
         showToast(result.ok ? (result.posts.length ? "بوستات إنستجرام وصلت" : "الاتصال شغال بس مفيش بوستات") : "اختبار بوستات إنستجرام لم ينجح بعد", result.ok ? undefined : "error");
