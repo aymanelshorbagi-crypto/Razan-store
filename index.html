@@ -484,11 +484,21 @@
       #admin-modal > div:first-child > div { flex-wrap: wrap; }
       #admin-modal > div:first-child > div > div:last-child { flex-wrap: wrap; }
     }
+
+    /* ================= v63 TRUST / FAQ / RELATED ================= */
+    .trust-item { display:flex; align-items:center; gap:.55rem; text-align:right; width:100%; }
+    .trust-item .trust-ico { flex-shrink:0; width:2.1rem; height:2.1rem; border-radius:9999px; display:flex; align-items:center; justify-content:center; }
+    .faq-chevron { transition: transform .2s ease; flex-shrink:0; }
+    .faq-btn[aria-expanded="true"] .faq-chevron { transform: rotate(180deg); }
+    .faq-panel { white-space: pre-line; }
+    #exchange-policy, #faq-section { scroll-margin-top: 7.5rem; }
+    .qv-related-card img { aspect-ratio: 4/5; object-fit: cover; width:100%; }
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
+  <!-- RAZAN v63 trust: trust bar, exchange policy (14 days), FAQ, organized product details, related products. Deposit logic unchanged (first-order 25% text only; repeat-customer waiver is manual in Admin). -->
   <!-- RAZAN v56 self-audit fixes (from v55): locks, honest toasts, checkout snapshot/validation, Bosta confirm+timeout, search بيج, dark focus/peer. Deferred: checkout idempotency (Worker v5), dead direct-checkout, partial stock-restore, cross-device Bosta, settings changed-fields, server tracking phone. -->
   <!-- TOAST NOTIFICATION CONTAINER                                          -->
   <!-- ===================================================================== -->
@@ -631,6 +641,29 @@
   <!-- ===================================================================== -->
   <div id="storefront-view" class="flex-1">
 
+
+    <!-- v63: TRUST BAR -->
+    <section aria-label="مميزات الشراء من رزان" class="px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+      <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <button type="button" onclick="goToStoreSection('exchange-policy')" class="trust-item bg-white border border-blush-border rounded-2xl px-3 py-2.5 shadow-sm hover:border-rosegold transition-colors cursor-pointer">
+          <span class="trust-ico bg-blush-tint text-rosegold"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M20 9a8 8 0 00-14.3-3M4 15a8 8 0 0014.3 3"/></svg></span>
+          <span><span class="block text-xs sm:text-sm font-extrabold text-plum">استبدال خلال 14 يوم</span><span class="block text-[11px] text-plum-muted">مقاس أو لون، والمنتج بحالته</span></span>
+        </button>
+        <button type="button" onclick="goToStoreSection('faq-section')" class="trust-item bg-white border border-blush-border rounded-2xl px-3 py-2.5 shadow-sm hover:border-rosegold transition-colors cursor-pointer">
+          <span class="trust-ico bg-blush-tint text-rosegold"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.5" stroke-width="2"/></svg></span>
+          <span><span class="block text-xs sm:text-sm font-extrabold text-plum">صور حقيقية</span><span class="block text-[11px] text-plum-muted">ومعاينة قبل الاستلام</span></span>
+        </button>
+        <button type="button" onclick="goToStoreSection('faq-section')" class="trust-item bg-white border border-blush-border rounded-2xl px-3 py-2.5 shadow-sm hover:border-rosegold transition-colors cursor-pointer">
+          <span class="trust-ico bg-blush-tint text-rosegold"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/></svg></span>
+          <span><span id="trust-deposit-title" class="block text-xs sm:text-sm font-extrabold text-plum">عربون <span data-deposit-pct>25%</span> لأول طلب بس</span><span id="trust-deposit-sub" class="block text-[11px] text-plum-muted">وبعد أول استلام من غير عربون</span></span>
+        </button>
+        <button type="button" onclick="openDirectWhatsAppChat()" class="trust-item bg-white border border-blush-border rounded-2xl px-3 py-2.5 shadow-sm hover:border-rosegold transition-colors cursor-pointer">
+          <span class="trust-ico bg-blush-tint text-rosegold"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-13.2 8L3 21l1.1-4.6A9 9 0 1121 12z"/></svg></span>
+          <span><span class="block text-xs sm:text-sm font-extrabold text-plum">دعم واتساب</span><span class="block text-[11px] text-plum-muted">اسألينا قبل ما تطلبي</span></span>
+        </button>
+      </div>
+    </section>
+
     <!-- 2. HERO: large editorial headline, catalog starts right below -->
     <section class="px-3 sm:px-6 lg:px-8 pt-6 sm:pt-16 pb-4 sm:pb-10">
       <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-5 lg:gap-10 items-end">
@@ -638,7 +671,7 @@
           أناقة هادية<br>وتفاصيل تليق بيكي
         </h1>
         <p id="hero-subtext" class="lg:col-span-4 text-sm sm:text-base text-plum-muted leading-relaxed lg:pb-3">
-          بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — حجز بديبوزت 25% والباقي عند الاستلام
+          بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — أول طلب بعربون 25% بس، وبعد أول استلام طلباتك الجاية من غير عربون
         </p>
       </div>
     </section>
@@ -758,6 +791,64 @@
         <div id="social-posts-list" class="fb-feed-grid"></div>
       </div>
     </section>
+
+    <!-- v63: EXCHANGE POLICY -->
+    <section id="exchange-policy" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="سياسة الاستبدال والإرجاع">
+      <div class="border-t border-blush-border pt-7">
+        <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">سياسة الاستبدال والإرجاع</h2>
+        <p class="text-xs sm:text-sm text-plum-muted mt-1">عشان تطلبي وإنتي مطمئنة، دي قواعد الاستبدال والإرجاع عندنا بكل وضوح:</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 mt-4">
+          <div class="bg-white rounded-2xl border border-blush-border p-4 sm:p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold text-plum mb-1.5">🔄 استبدال مقاس أو لون</h3>
+            <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">تقدري تستبدلي المقاس أو اللون خلال <strong class="text-plum">14 يوم</strong> من الاستلام، بشرط المنتج يكون بحالته الأصلية ومن غير استخدام. شحن الاستبدال على العميلة.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border p-4 sm:p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold text-plum mb-1.5">✅ لو الغلط مننا</h3>
+            <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">لو وصلك منتج مختلف عن طلبك أو فيه عيب تصنيع، الاستبدال أو الاسترجاع بيكون <strong class="text-plum">على حسابنا بالكامل</strong> بما فيه الشحن.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border p-4 sm:p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold text-plum mb-1.5">💎 الإكسسوارات</h3>
+            <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">الإكسسوارات لا تُسترجع ولا تُستبدل إلا لو فيها <strong class="text-plum">عيب تصنيع</strong>، وده حفاظًا على النظافة وسلامة كل عميلاتنا.</p>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-plum-muted mt-3">وكمان ليكي حق معاينة الشحنة قدام المندوب قبل دفع المبلغ المتبقي. لأي استبدال، كلمينا على واتساب برقم الطلب وهنرتب معاكي كل حاجة.</p>
+      </div>
+    </section>
+
+    <!-- v63: FAQ -->
+    <section id="faq-section" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="الأسئلة الشائعة">
+      <div class="border-t border-blush-border pt-7">
+        <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">أسئلة شائعة</h2>
+        <p class="text-xs sm:text-sm text-plum-muted mt-1">أكتر أسئلة بتجيلنا، وإجابتها على طول:</p>
+        <div class="mt-4 space-y-2.5 max-w-3xl">
+          <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
+            <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-1" onclick="toggleFaq(this)"><span>المقاس هيطلع مظبوط عليّا؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
+            <div id="faq-panel-1" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">المقاسات المتاحة مكتوبة في صفحة كل منتج، ولو فيه ملحوظة مقاس هتلاقيها تحت اختيار المقاس. لو محتارة بين مقاسين كلمينا على واتساب وهنساعدك تختاري الأنسب. ولو المقاس طلع مش مظبوط، الاستبدال متاح خلال 14 يوم والمنتج بحالته.</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
+            <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-2" onclick="toggleFaq(this)"><span>الصور حقيقية؟ والخامة عاملة إيه؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
+            <div id="faq-panel-2" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">أيوه، صور المنتجات حقيقية وبتعرض القطعة زي ما هي، ووصف كل منتج مكتوب في صفحته. ممكن درجة اللون تختلف حاجة بسيطة حسب إضاءة الشاشة. وعند الاستلام ليكي حق معاينة الخامة والتقفيل قدام المندوب قبل دفع المبلغ المتبقي.</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
+            <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-3" onclick="toggleFaq(this)"><span>ليه فيه عربون؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
+            <div id="faq-panel-3" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed"><span id="faq-deposit-text">أول طلب بعربون <span data-deposit-pct>25%</span> بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتخصم بالكامل من إجمالي الفاتورة والباقي عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك.</span></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
+            <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-4" onclick="toggleFaq(this)"><span>الشحن بياخد قد إيه وبكام؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
+            <div id="faq-panel-4" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">الشرقية: 50 ج.م (24–48 ساعة). القاهرة والجيزة: 60 ج.م (2–3 أيام عمل). الإسكندرية ومحافظات الدلتا: 65 ج.م (2–3 أيام عمل). الصعيد ومدن القناة والمحافظات الحدودية: 75 ج.م (3–4 أيام عمل).
+والشحن مجاني للطلبات اللي إجمالي منتجاتها 1200 ج.م أو أكتر قبل الخصم.</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
+            <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-5" onclick="toggleFaq(this)"><span>أقدر أستبدل أو أرجّع؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
+            <div id="faq-panel-5" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">استبدال المقاس أو اللون متاح خلال 14 يوم من الاستلام والمنتج بحالته الأصلية، وشحن الاستبدال على العميلة. لو الغلط مننا أو فيه عيب تصنيع، الاستبدال أو الاسترجاع على حسابنا بالكامل. الإكسسوارات لا تُسترجع إلا لعيب تصنيع.</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
+            <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-6" onclick="toggleFaq(this)"><span>طرق الدفع إيه؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
+            <div id="faq-panel-6" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">عربون أول طلب بيتحول فودافون كاش أو إنستا باي، وباقي المبلغ عند الاستلام للمندوب بعد المعاينة. وبعد أول استلام ناجح، الدفع كامل عند الاستلام من غير عربون.</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div> <!-- end #storefront-view: the shipping view and the footer must be
             siblings of it, not children — hiding the storefront (when the
             contact page opens) must not hide them too. -->
@@ -865,11 +956,15 @@
           </li>
           <li class="flex items-start gap-2">
             <span class="text-rosegold font-bold mt-0.5">✓</span>
-            <span><strong class="text-plum">استبدال المقاسات:</strong> متاح استبدال مقاس البيجامات خلال 7 أيام من الاستلام بشرط وجود التيكت الأصلي وعدم الاستخدام.</span>
+            <span><strong class="text-plum">استبدال المقاس أو اللون:</strong> متاح خلال 14 يوم من الاستلام والمنتج بحالته الأصلية ومن غير استخدام، وشحن الاستبدال على العميلة.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="text-rosegold font-bold mt-0.5">✓</span>
-            <span><strong class="text-plum">ضمان الإكسسوارات:</strong> جميع الإكسسوارات مطلية بضمان ثبات اللون.</span>
+            <span><strong class="text-plum">لو الغلط مننا:</strong> منتج مختلف عن طلبك أو عيب تصنيع — الاستبدال أو الاسترجاع على حسابنا بالكامل بما فيه الشحن.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-rosegold font-bold mt-0.5">✓</span>
+            <span><strong class="text-plum">الإكسسوارات:</strong> لا تُسترجع ولا تُستبدل إلا لعيب تصنيع. <button type="button" onclick="goToStoreSection('exchange-policy')" class="text-rosegold font-bold underline underline-offset-4 cursor-pointer">اقري سياسة الاستبدال والإرجاع كاملة</button></span>
           </li>
         </ul>
       </div>
@@ -1000,6 +1095,8 @@
             <ul class="space-y-1.5 text-xs text-plum-muted">
               <li><button type="button" onclick="openShippingContactPage()" class="hover:text-rosegold transition-colors cursor-pointer">الشحن والتوصيل</button></li>
               <li><button type="button" onclick="openShippingContactPage()" class="hover:text-rosegold transition-colors cursor-pointer">نظام الدفع بالديبوزت</button></li>
+              <li><button type="button" onclick="goToStoreSection('exchange-policy')" class="hover:text-rosegold transition-colors cursor-pointer">سياسة الاستبدال والإرجاع</button></li>
+              <li><button type="button" onclick="goToStoreSection('faq-section')" class="hover:text-rosegold transition-colors cursor-pointer">الأسئلة الشائعة</button></li>
               <li><button type="button" onclick="openCartDrawer()" class="hover:text-rosegold transition-colors cursor-pointer">سلة التسوق</button></li>
             </ul>
           </div>
@@ -1007,7 +1104,7 @@
 
         <div class="md:text-left space-y-2.5">
           <h4 class="text-xs font-extrabold text-plum">حجز سريع عبر واتساب</h4>
-          <p class="text-xs text-plum-muted" id="footer-deposit-note">تأكيد الحجز بتحويل ديبوزت 25% من إجمالي الطلب والباقي عند الاستلام مع المعاينة.</p>
+          <p class="text-xs text-plum-muted" id="footer-deposit-note">أول طلب بعربون 25% بس والباقي عند الاستلام مع المعاينة، وبعد أول استلام طلباتك الجاية من غير عربون.</p>
           <button type="button" onclick="openDirectWhatsAppChat()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25D366]/15 text-[#178d43] hover:bg-[#25D366] hover:text-white text-xs font-extrabold transition-colors cursor-pointer">
             <span>تواصلي معنا على واتساب</span>
           </button>
@@ -1386,7 +1483,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v62</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v63</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -2746,6 +2843,16 @@
         heroPill.textContent = depPct > 0 ? `حجز بديبوزت ${depPct}%` : "الدفع عند الاستلام";
       }
 
+      document.querySelectorAll("[data-deposit-pct]").forEach(el => { el.textContent = depPct + "%"; });
+      const _trustDepTitle = document.getElementById("trust-deposit-title");
+      const _trustDepSub = document.getElementById("trust-deposit-sub");
+      if (_trustDepTitle) _trustDepTitle.innerHTML = depPct > 0 ? `عربون <span data-deposit-pct>${depPct}%</span> لأول طلب بس` : "الدفع عند الاستلام";
+      if (_trustDepSub) _trustDepSub.textContent = depPct > 0 ? "وبعد أول استلام من غير عربون" : "مع المعاينة قبل الدفع";
+      const _faqDep = document.getElementById("faq-deposit-text");
+      if (_faqDep) _faqDep.innerHTML = depPct > 0
+        ? `أول طلب بعربون <span data-deposit-pct>${depPct}%</span> بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتخصم بالكامل من إجمالي الفاتورة والباقي عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك.`
+        : "حاليًا مفيش عربون — الدفع بالكامل عند الاستلام بعد المعاينة.";
+
       // The top bar must never advertise a different free-shipping number than
       // the cart applies, so the text is built from the cart's own constant.
       // If that ever fails, the span stays hidden and the bar is unchanged.
@@ -2758,7 +2865,7 @@
       const heroSub = document.getElementById("hero-subtext");
       if (heroSub) {
         heroSub.textContent = depPct > 0
-          ? `بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — حجز بديبوزت ${depPct}% والباقي عند الاستلام`
+          ? `بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — أول طلب بعربون ${depPct}% بس، وبعد أول استلام طلباتك الجاية من غير عربون`
           : "بيجامات ناعمة، إكسسوارات رقيقة، وملابس عصرية — الدفع عند الاستلام مع المعاينة";
       }
 
@@ -2817,7 +2924,7 @@
       const footerNote = document.getElementById("footer-deposit-note");
       if (footerNote) {
         footerNote.textContent = depPct > 0
-          ? `تأكيد الحجز بتحويل ديبوزت ${depPct}% من إجمالي الطلب والباقي عند الاستلام مع المعاينة.`
+          ? `أول طلب بعربون ${depPct}% بس والباقي عند الاستلام مع المعاينة، وبعد أول استلام طلباتك الجاية من غير عربون.`
           : "الدفع بالكامل عند الاستلام مع المعاينة — من غير ديبوزت.";
       }
 
@@ -2912,6 +3019,34 @@
       document.getElementById("shipping-contact-view").classList.remove("hidden");
       highlightNavButtons("الشحن والتواصل");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // v63: jump to a storefront section (exchange policy / FAQ) from the
+    // trust bar, footer, or shipping page.
+    window.goToStoreSection = function (sectionId) {
+      appState.activeView = "store";
+      document.getElementById("shipping-contact-view").classList.add("hidden");
+      document.getElementById("storefront-view").classList.remove("hidden");
+      highlightNavButtons("الرئيسية");
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    // v63: FAQ accordion. Native <button> keeps it keyboard friendly;
+    // opening one answer closes the others.
+    window.toggleFaq = function (btn) {
+      if (!btn) return;
+      const panel = document.getElementById(btn.getAttribute("aria-controls") || "");
+      const willOpen = btn.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll(".faq-btn").forEach(b => {
+        b.setAttribute("aria-expanded", "false");
+        const p = document.getElementById(b.getAttribute("aria-controls") || "");
+        if (p) p.classList.add("hidden");
+      });
+      if (willOpen && panel) {
+        btn.setAttribute("aria-expanded", "true");
+        panel.classList.remove("hidden");
+      }
     };
 
     // =========================================================================
@@ -3537,6 +3672,46 @@
       // else: catalog not loaded yet — caller retries after load.
     }
 
+    // v63: «قد يعجبك أيضًا» — same category first, then newest. Published
+    // with a real price only, never the current product, max 4.
+    function relatedProductsFor(product, list, limit) {
+      if (!product || !Array.isArray(list)) return [];
+      const max = Number(limit) > 0 ? Number(limit) : 4;
+      return list
+        .filter(p => p && p.id !== product.id && isVisibleCatalogProduct(p))
+        .sort((a, b) => {
+          const sameA = a.category === product.category ? 0 : 1;
+          const sameB = b.category === product.category ? 0 : 1;
+          if (sameA !== sameB) return sameA - sameB;
+          const byTime = productSortTime(b) - productSortTime(a);
+          if (byTime) return byTime;
+          return String(b.id || "").localeCompare(String(a.id || ""));
+        })
+        .slice(0, max);
+    }
+    function relatedProductsHtml(product) {
+      const related = relatedProductsFor(product, appState.products, 4);
+      if (!related.length) return "";
+      const cards = related.map(item => {
+        const fb = createRoseGoldIllustrationUrl(item.category, item.name);
+        const img = sanitizeImageUrl(displayImage(item), fb);
+        const rid = escapeJsStr(item.id);
+        return `
+          <a href="?product=${encodeURIComponent(item.id)}" onclick="return openProductLink(event, '${rid}')" aria-label="عرض ${escapeHtml(item.name)}" class="qv-related-card block bg-white border border-blush-border rounded-2xl overflow-hidden shadow-sm hover:border-rosegold transition-colors cursor-pointer">
+            <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null; this.src='${fb}';" />
+            <span class="block px-2.5 py-2">
+              <span class="block text-[11px] sm:text-xs font-extrabold text-plum leading-snug line-clamp-2">${escapeHtml(item.name)}</span>
+              <span class="qv-price block text-xs sm:text-sm font-extrabold mt-0.5">${Number(item.price) || 0} ج.م${hasRealDiscount(item) ? ` <span class="text-[11px] text-plum-muted line-through font-bold">${Number(item.oldPrice) || 0} ج.م</span>` : ""}</span>
+            </span>
+          </a>`;
+      }).join("");
+      return `
+        <div class="sm:col-span-2 border-t border-blush-border px-5 sm:px-7 py-5">
+          <h4 class="font-amiri text-xl sm:text-2xl font-bold text-plum mb-3">قد يعجبك أيضًا</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">${cards}</div>
+        </div>`;
+    }
+
     // =========================================================================
     // 8. QUICK-VIEW MODAL
     // =========================================================================
@@ -3549,6 +3724,7 @@
 
       const modal = document.getElementById("quick-view-modal");
       const body = document.getElementById("quick-view-body");
+      const _qvWasOpen = !!modal && !modal.classList.contains("hidden");
       const selectedVar = getSelectedSize(product);
       const fallbackSvg = createRoseGoldIllustrationUrl(product.category, product.name);
       const _qvImgs = getProductImages(product);
@@ -3593,7 +3769,22 @@
               <span class="qv-price text-xl font-extrabold">${Number(product.price) || 0} ج.م</span>
               ${hasRealDiscount(product) ? `<span class="text-xs text-plum-muted line-through">${Number(product.oldPrice) || 0} ج.م</span>` : ""}
             </div>
-            <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">${escapeHtml(product.description || product.fabric)}</p>
+            ${(product.description || product.fabric) ? `<p class="text-xs sm:text-sm text-plum-muted leading-relaxed whitespace-pre-line">${escapeHtml(product.description || product.fabric)}</p>` : ""}
+            ${(() => {
+              const _desc = String(product.description || "").trim();
+              const _fabric = String(product.fabric || "").trim();
+              const _rows = [];
+              if (_fabric && _fabric !== _desc) _rows.push(["الخامة", _fabric]);
+              const _sizes = getProductSizes(product).filter(v => v && v !== "مقاس موحد");
+              if (_sizes.length) _rows.push(["المقاسات المتاحة", _sizes.join("، ")]);
+              const _colors = getProductColors(product).filter(Boolean);
+              if (_colors.length) _rows.push(["الألوان المتاحة", _colors.join("، ")]);
+              if (!_rows.length) return "";
+              return `<div class="bg-blush-soft rounded-xl border border-blush-border p-3 space-y-1.5">
+                <span class="block text-xs font-extrabold text-plum">تفاصيل المنتج</span>
+                ${_rows.map(r => `<p class="text-[11px] sm:text-xs text-plum-muted leading-relaxed"><strong class="text-plum">${escapeHtml(r[0])}:</strong> ${escapeHtml(r[1])}</p>`).join("")}
+              </div>`;
+            })()}
 
             ${getProductColors(product).length ? `
             <div class="pt-1">
@@ -3622,12 +3813,12 @@
 
             <div class="bg-blush-soft rounded-xl p-2.5 text-[11px] text-plum border border-blush-border">
               ${getDepositPercent() > 0
-                ? `✦ يحجز بديبوزت <strong>${getDepositPercent()}%</strong> من إجمالي الطلب والباقي عند الاستلام مع المعاينة.`
+                ? `✦ أول طلب بعربون <strong>${getDepositPercent()}%</strong> بس والباقي عند الاستلام مع المعاينة، وبعد أول استلام طلباتك الجاية من غير عربون.`
                 : "✦ الدفع بالكامل عند الاستلام مع المعاينة — من غير ديبوزت."}
             </div>
             <div class="flex flex-wrap gap-1.5 pt-1">
               <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔍 معاينة قبل الاستلام</span>
-              ${getProductSizes(product).length > 1 ? `<span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔄 استبدال المقاس خلال 7 أيام</span>` : ""}
+              ${getProductSizes(product).length > 1 ? `<span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔄 استبدال المقاس أو اللون خلال 14 يوم</span>` : ""}
               <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🚚 شحن لكل المحافظات</span>
             </div>
           </div>
@@ -3665,11 +3856,18 @@
           </button>
           </div>
         </div>
+        ${relatedProductsHtml(product)}
       `;
 
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      if (!_rerender) focusModal(modal);
+      if (!_rerender && _qvWasOpen) {
+        // Switched product from «قد يعجبك أيضًا»: back to the top of the
+        // modal, focus stays inside without stacking another opener.
+        const _scroller = modal.firstElementChild;
+        if (_scroller) _scroller.scrollTop = 0;
+        try { modal.focus({ preventScroll: true }); } catch (_) {}
+      } else if (!_rerender) focusModal(modal);
       // Swipe left/right on the main photo to flip between product photos
       // (touch-action: pan-y on the wrapper keeps vertical scrolling working).
       const _qvWrap = document.getElementById("quick-view-main-wrap");
@@ -3689,11 +3887,16 @@
       // Let the phone's system back button close the quick view instead of
       // leaving the store: one history entry per modal opening.
       setProductMeta(product);
-      if (!_rerender && !_quickViewHistoryPushed) {
+      if (!_rerender) {
         try {
           const cur = new URLSearchParams(window.location.search);
           const curId = cur.get("product") || cur.get("productId") || cur.get("p");
-          if (curId !== product.id) {
+          if (curId !== product.id && _qvWasOpen) {
+            // v63: switching from «قد يعجبك أيضًا» replaces the product in
+            // the URL instead of stacking history entries, so system back
+            // still closes the modal in one press and ?product= stays true.
+            const _u = new URL(window.location.href); _u.searchParams.set("product", product.id); _u.searchParams.delete("productId"); _u.searchParams.delete("p"); history.replaceState(history.state, "", _u.pathname + _u.search + _u.hash);
+          } else if (curId !== product.id && !_quickViewHistoryPushed) {
             const _u = new URL(window.location.href); _u.searchParams.set("product", product.id); _u.searchParams.delete("productId"); _u.searchParams.delete("p"); history.pushState({ qv: true }, "", _u.pathname + _u.search + _u.hash);
             _quickViewHistoryPushed = true;
           }
