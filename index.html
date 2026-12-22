@@ -43,6 +43,86 @@
       } catch (_) {}
     })();
   </script>
+  <!-- v64: Meta Pixel (dataset 1162780493318398). Storefront only: skipped
+       entirely on ?admin=1 so admin testing never pollutes the data, and
+       razanPixelDisable() stops it for the session once an admin signs in.
+       Only product/order values are sent — never customer name, phone or
+       address. If the pixel is blocked or fails to load, every call is a
+       no-op and the store keeps working. Requires the updated _headers
+       (connect.facebook.net in script-src, www.facebook.com in connect-src)
+       uploaded together with this file, or the CSP silently blocks it. -->
+  <script>
+    window.__razanPixelDisabled = false;
+    window.razanPixelDisable = function () { window.__razanPixelDisabled = true; };
+    window.razanPixelTrack = function (eventName, params) {
+      try {
+        if (window.__razanPixelDisabled || typeof window.fbq !== "function") return;
+        window.fbq("track", eventName, params || {});
+      } catch (_) {}
+    };
+    (function () {
+      try {
+        if (new URLSearchParams(window.location.search).get("admin") === "1") {
+          window.__razanPixelDisabled = true;
+          return;
+        }
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '1162780493318398');
+        fbq('track', 'PageView');
+      } catch (_) {}
+    })();
+  </script>
+  <!-- v66: TikTok Pixel (DCLBIVJC77UAJ64K5I20). Same rules as the Meta
+       pixel above: skipped entirely on ?admin=1, shares the
+       __razanPixelDisabled flag so razanPixelDisable() on admin sign-in
+       stops both pixels for the session, only product/order values are
+       sent (never customer name, phone or address, and ttq.identify is
+       never called), and every call is a no-op if the pixel is blocked
+       or fails to load. Requires the updated _headers
+       (analytics.tiktok.com in script-src and connect-src) uploaded
+       together with this file, or the CSP silently blocks it. -->
+  <script>
+    window.razanTiktokTrack = function (eventName, params) {
+      try {
+        if (window.__razanPixelDisabled || !window.ttq || typeof window.ttq.track !== "function") return;
+        window.ttq.track(eventName, params || {});
+      } catch (_) {}
+    };
+    (function () {
+      try {
+        if (window.__razanPixelDisabled ||
+            new URLSearchParams(window.location.search).get("admin") === "1") {
+          window.__razanPixelDisabled = true;
+          return;
+        }
+        !function (w, d, t) {
+          w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+          ttq.methods = ["page", "track", "instances", "debug", "on", "off", "once", "ready", "enableCookie", "disableCookie", "holdConsent", "revokeConsent", "grantConsent"];
+          ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); }; };
+          for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+          ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e; };
+          ttq.load = function (e, n) {
+            var r = "https://analytics.tiktok.com/i18n/pixel/events.js", o = n && n.partner;
+            ttq._i = ttq._i || {}; ttq._i[e] = []; ttq._i[e]._u = r;
+            ttq._t = ttq._t || {}; ttq._t[e] = +new Date;
+            ttq._o = ttq._o || {}; ttq._o[e] = n || {};
+            n = document.createElement("script"); n.type = "text/javascript"; n.async = !0;
+            n.src = r + "?sdkid=" + e + "&lib=" + t;
+            e = document.getElementsByTagName("script")[0]; e.parentNode.insertBefore(n, e);
+          };
+          ttq.load('DCLBIVJC77UAJ64K5I20');
+          ttq.page();
+        }(window, document, 'ttq');
+      } catch (_) {}
+    })();
+  </script>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -1483,7 +1563,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v63</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v66</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1517,6 +1597,9 @@
         </button>
         <button type="button" onclick="switchAdminTab('reviews')" id="admin-tab-btn-reviews" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
           آراء العميلات
+        </button>
+        <button type="button" onclick="switchAdminTab('report')" id="admin-tab-btn-report" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
+          تقرير المبيعات
         </button>
       </div>
 
@@ -1838,6 +1921,15 @@
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">التقييمات الحالية</h3>
           <div id="admin-reviews-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: SALES REPORT (v65, admin only, aggregates only) -->
+      <div id="admin-panel-report" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
+          <h3 class="text-sm font-extrabold text-plum">تقرير المبيعات</h3>
+          <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">من الطلبات المسجلة في الأدمن. الطلبات الملغية مستبعدة من كل الأرقام، وطلبات الاختبار بتظهر في التقرير لحد ما تتحذف من تبويب الطلبات. دوس على أي بطاقة أو فترة عشان تشوف تفاصيلها تحت.</p>
+          <div id="admin-sales-report" class="mt-4 space-y-4"></div>
         </div>
       </div>
 
@@ -2183,6 +2275,7 @@
       }).join("");
     }
     let _quickViewProductId = null;
+    let _pixelLastViewedProductId = null; // v64: one ViewContent per actual product open
     let _quickViewImgIdx = 0;
     let _qvColorJumpPending = false;
 
@@ -3732,6 +3825,21 @@
       const safeIdJs = escapeJsStr(product.id);
       const _sameQvProduct = _rerender && _quickViewProductId === product.id && !_qvColorJumpPending;
       _quickViewProductId = product.id;
+      if (_pixelLastViewedProductId !== product.id) {
+        _pixelLastViewedProductId = product.id;
+        window.razanPixelTrack && window.razanPixelTrack("ViewContent", {
+          content_ids: [String(product.id)],
+          content_name: String(product.name || ""),
+          content_type: "product",
+          value: Number(product.price) || 0,
+          currency: "EGP"
+        });
+        window.razanTiktokTrack && window.razanTiktokTrack("ViewContent", {
+          contents: [{ content_id: String(product.id), content_type: "product", content_name: String(product.name || ""), quantity: 1, price: Number(product.price) || 0 }],
+          value: Number(product.price) || 0,
+          currency: "EGP"
+        });
+      }
       _quickViewImgIdx = _sameQvProduct && _quickViewImgIdx < _qvImgs.length
         ? _quickViewImgIdx
         : colorImageIndex(product);
@@ -3915,6 +4023,7 @@
     };
 
     window.closeQuickViewModal = function (fromPopstate) {
+      _pixelLastViewedProductId = null; // v64: reopening a product is a new ViewContent
       const modal = document.getElementById("quick-view-modal");
       if (!modal || modal.classList.contains("hidden")) { _quickViewHistoryPushed = false; return; }
       modal.classList.add("hidden");
@@ -3999,6 +4108,18 @@
       }
 
       persistCart();
+      window.razanPixelTrack && window.razanPixelTrack("AddToCart", {
+        content_ids: [String(product.id)],
+        content_name: String(product.name || ""),
+        content_type: "product",
+        value: Number(product.price) || 0,
+        currency: "EGP"
+      });
+      window.razanTiktokTrack && window.razanTiktokTrack("AddToCart", {
+        contents: [{ content_id: String(product.id), content_type: "product", content_name: String(product.name || ""), quantity: 1, price: Number(product.price) || 0 }],
+        value: Number(product.price) || 0,
+        currency: "EGP"
+      });
       updateCartBadge();
       renderCartDrawer();
       showToast(`تمت إضافة "${product.name}" (${variant}) للسلة`);
@@ -5985,6 +6106,17 @@
         }
       }
       let { subtotal, discount, promoCode, shipping, grandTotal, depositRequired, remainingOnDelivery } = calculateCartTotals(gov);
+      window.razanPixelTrack && window.razanPixelTrack("InitiateCheckout", {
+        content_ids: _cartSnapshot.map(c => String(c.productId)),
+        num_items: _cartSnapshot.reduce((a, c) => a + (Number(c.qty) || 0), 0),
+        value: Number(grandTotal) || 0,
+        currency: "EGP"
+      });
+      window.razanTiktokTrack && window.razanTiktokTrack("InitiateCheckout", {
+        contents: _cartSnapshot.map(c => ({ content_id: String(c.productId), content_type: "product", content_name: String(c.name || ""), quantity: Number(c.qty) || 0, price: Number(c.price) || 0 })),
+        value: Number(grandTotal) || 0,
+        currency: "EGP"
+      });
 
       let orderRef = "#RZ-" + Math.floor(100000 + Math.random() * 900000);
       let _viaWorker = false;
@@ -6071,6 +6203,24 @@
         } else if (Math.abs(_cartSnapshot.reduce((a,c)=>a+(Number(c.price)||0)*(Number(c.qty)||0),0) - subtotal) > 0.01) {
           showToast("ملحوظة: أسعار بعض المنتجات اتحدثت، والإجمالي النهائي هو اللي في الطلب", "error");
         }
+      }
+      if (_viaWorker) {
+        const _pxItems = _workerItems || _cartSnapshot;
+        window.razanPixelTrack && window.razanPixelTrack("Purchase", {
+          content_ids: _pxItems.map(c => String(c.productId)),
+          contents: _pxItems.map(c => ({ id: String(c.productId), quantity: Number(c.qty) || 0, item_price: Number(c.price) || 0 })),
+          content_type: "product",
+          num_items: _pxItems.reduce((a, c) => a + (Number(c.qty) || 0), 0),
+          value: Number(grandTotal) || 0,
+          currency: "EGP",
+          order_id: String(orderRef || "")
+        });
+        window.razanTiktokTrack && window.razanTiktokTrack("CompletePayment", {
+          contents: _pxItems.map(c => ({ content_id: String(c.productId), content_type: "product", content_name: String(c.name || ""), quantity: Number(c.qty) || 0, price: Number(c.price) || 0 })),
+          value: Number(grandTotal) || 0,
+          currency: "EGP",
+          order_id: String(orderRef || "")
+        });
       }
       const nowStr = new Date().toLocaleString("ar-EG", {
         year: "numeric",
@@ -7876,6 +8026,7 @@
           } catch (_) {}
           const orderCountEl = document.getElementById("admin-order-count");
           if (orderCountEl) orderCountEl.textContent = appState.orders.length;
+          if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "report") renderAdminSalesReport();
           if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "orders") {
             renderAdminOrdersList();
           }
@@ -7955,7 +8106,10 @@
         ok = false;
       }
       if (!ok) _adminAuthCheckCache.delete(normalized);
-      if (ok) renderAdminAuthSource();
+      if (ok) {
+        renderAdminAuthSource();
+        try { window.razanPixelDisable && window.razanPixelDisable(); } catch (_) {} // v64: admin session, no pixel events
+      }
       return ok;
     }
 
@@ -8185,7 +8339,7 @@
 
     window.switchAdminTab = function (tab) {
       appState.adminTab = tab;
-      ["settings", "products", "orders", "promos", "reviews"].forEach(t => {
+      ["settings", "products", "orders", "promos", "reviews", "report"].forEach(t => {
         const panel = document.getElementById(`admin-panel-${t}`);
         const btn = document.getElementById(`admin-tab-btn-${t}`);
         if (btn) btn.setAttribute("aria-pressed", String(t === tab));
@@ -8207,6 +8361,7 @@
       if (tab === "orders") renderAdminOrdersList();
       if (tab === "promos") renderAdminPromosList();
       if (tab === "reviews") renderAdminReviewsList();
+      if (tab === "report") renderAdminSalesReport();
     };
 
     function readSettingsFromForm() {
@@ -9598,6 +9753,155 @@
           ${bostaShipmentHtml(o)}
         </div>
       `).join("");
+    }
+
+
+    // =========================================================================
+    // SALES REPORT (v65) — admin-only aggregates from appState.orders.
+    // No network, no customer names/phones. Cancelled orders are excluded.
+    // Orders carry no test flag, so test orders count until deleted.
+    // Deposit counts as collected once status reaches confirmed (pending =
+    // awaiting deposit, per ORDER_STATUSES hints). Paid-in-full (خالص) is
+    // reported separately and never double-counted as deposit.
+    // =========================================================================
+    let _salesReportPeriod = "month";
+    function _salesNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+    function _salesOrderTs(o) {
+      const ts = Number(o && o.createdAtTs);
+      return Number.isFinite(ts) && ts > 0 ? ts : null;
+    }
+    function _salesPeriodStart(period, now) {
+      const d = new Date(now);
+      if (period === "today") { d.setHours(0, 0, 0, 0); return d.getTime(); }
+      if (period === "week") { d.setHours(0, 0, 0, 0); return d.getTime() - 6 * 86400000; }
+      if (period === "month") { return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }
+      return null; // all
+    }
+    function computeSalesReport(orders, period, now) {
+      const start = _salesPeriodStart(period, now);
+      const all = Array.isArray(orders) ? orders : [];
+      let cancelledCount = 0, undatedCount = 0;
+      const included = [];
+      for (const o of all) {
+        if (!o) continue;
+        const ts = _salesOrderTs(o);
+        if (start !== null) {
+          if (ts === null) { undatedCount++; continue; }
+          if (ts < start || ts > now) continue;
+        }
+        if (orderStatusOf(o) === "cancelled") { cancelledCount++; continue; }
+        included.push(o);
+      }
+      const r = {
+        period, count: included.length, total: 0, average: 0,
+        depositCollected: 0, depositPending: 0, remainingOnDelivery: 0,
+        paidInFullCount: 0, paidInFullValue: 0,
+        cancelledCount, undatedCount, products: [], governorates: []
+      };
+      const prodMap = new Map(), govMap = new Map();
+      for (const o of included) {
+        const total = _salesNum(o.grandTotal);
+        r.total += total;
+        const status = orderStatusOf(o);
+        if (isOrderPaidInFull(o)) {
+          r.paidInFullCount++;
+          r.paidInFullValue += _salesNum(o.amountPaid ?? o.grandTotal);
+        } else {
+          const dep = _salesNum(o.depositRequired);
+          if (status === "pending") r.depositPending += dep; else r.depositCollected += dep;
+          if (status !== "delivered") {
+            r.remainingOnDelivery += (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
+              ? Number(o.remainingOnDelivery) : Math.max(0, total - dep);
+          }
+        }
+        const gov = String(o.governorate || "").trim() || "غير محددة";
+        const g = govMap.get(gov) || { name: gov, count: 0, total: 0 };
+        g.count++; g.total += total; govMap.set(gov, g);
+        for (const it of (Array.isArray(o.items) ? o.items : [])) {
+          if (!it) continue;
+          const qty = _salesNum(it.qty);
+          const value = _salesNum(it.price) * qty;
+          const key = String(it.productId || it.name || "منتج");
+          const p = prodMap.get(key) || { name: String(it.name || "منتج"), qty: 0, value: 0, variants: new Map() };
+          p.qty += qty; p.value += value;
+          const vName = String(it.variant || "").trim() || "بدون مقاس/لون";
+          const v = p.variants.get(vName) || { name: vName, qty: 0, value: 0 };
+          v.qty += qty; v.value += value; p.variants.set(vName, v);
+          prodMap.set(key, p);
+        }
+      }
+      r.average = r.count ? Math.round(r.total / r.count) : 0;
+      r.products = [...prodMap.values()]
+        .map(p => ({ name: p.name, qty: p.qty, value: p.value, variants: [...p.variants.values()].sort((a, b) => b.qty - a.qty) }))
+        .sort((a, b) => b.qty - a.qty || b.value - a.value);
+      r.governorates = [...govMap.values()].sort((a, b) => b.total - a.total || b.count - a.count);
+      return r;
+    }
+    function _salesFmt(n) { return Math.round(_salesNum(n)).toLocaleString("en-US") + " ج.م"; }
+    window.setSalesReportPeriod = function (period) {
+      _salesReportPeriod = period;
+      renderAdminSalesReport();
+    };
+    function renderAdminSalesReport() {
+      const box = document.getElementById("admin-sales-report");
+      if (!box) return;
+      const now = Date.now();
+      const periods = [["today", "اليوم"], ["week", "آخر 7 أيام"], ["month", "الشهر الحالي"], ["all", "الكل"]];
+      const summaries = {};
+      for (const [key] of periods) summaries[key] = computeSalesReport(appState.orders, key, now);
+      const sel = summaries[_salesReportPeriod] || summaries.month;
+      const card = (key, label) => {
+        const r = summaries[key];
+        const active = key === _salesReportPeriod;
+        return `<button type="button" aria-pressed="${active}" onclick="setSalesReportPeriod('${key}')" class="text-right rounded-2xl border p-3.5 cursor-pointer ${active ? "bg-blush-tint border-rosegold" : "bg-white border-blush-border hover:border-rosegold"}">
+          <span class="block text-[11px] font-bold text-plum-muted">${label}</span>
+          <span class="block text-base font-extrabold text-plum mt-1">${_salesFmt(r.total)}</span>
+          <span class="block text-[11px] text-plum-muted mt-0.5">${r.count} طلب · متوسط ${_salesFmt(r.average)}</span>
+        </button>`;
+      };
+      const moneyRow = (label, value, hint) => `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-blush-border last:border-0">
+          <span class="text-plum-muted">${label}${hint ? ` <span class="text-[10px]">(${hint})</span>` : ""}</span>
+          <strong class="text-plum">${value}</strong>
+        </div>`;
+      const productRows = sel.products.slice(0, 10).map((p, i) => `
+        <details class="border-b border-blush-border last:border-0 py-1.5">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer text-plum">
+            <span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span>
+            <span class="shrink-0">${p.qty} قطعة · ${_salesFmt(p.value)}</span>
+          </summary>
+          <div class="mt-1.5 space-y-1 text-[11px] text-plum-muted">
+            ${p.variants.map(v => `<div class="flex items-center justify-between gap-2"><span>${escapeHtml(v.name)}</span><span>${v.qty} قطعة · ${_salesFmt(v.value)}</span></div>`).join("")}
+          </div>
+        </details>`).join("");
+      const govRows = sel.governorates.map(g => `
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blush-border last:border-0">
+          <span class="font-bold text-plum">${escapeHtml(g.name)}</span>
+          <span class="text-plum-muted shrink-0">${g.count} طلب · ${_salesFmt(g.total)}</span>
+        </div>`).join("");
+      box.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${periods.map(([k, l]) => card(k, l)).join("")}</div>
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="rounded-2xl border border-blush-border p-3.5">
+            <h4 class="font-extrabold text-plum mb-1">الفلوس في الفترة المختارة</h4>
+            ${moneyRow("إجمالي المبيعات", _salesFmt(sel.total), sel.count + " طلب")}
+            ${moneyRow("متوسط قيمة الطلب", _salesFmt(sel.average))}
+            ${moneyRow("عربون مستلم فعلًا", _salesFmt(sel.depositCollected), "طلبات مؤكدة فأعلى")}
+            ${moneyRow("عربون لسه منتظر", _salesFmt(sel.depositPending), "قيد المراجعة")}
+            ${moneyRow("متبقي عند الاستلام", _salesFmt(sel.remainingOnDelivery), "طلبات لسه ما اتسلمتش")}
+            ${moneyRow("خالص — مدفوع بالكامل", _salesFmt(sel.paidInFullValue), sel.paidInFullCount + " طلب")}
+            ${sel.cancelledCount ? moneyRow("طلبات ملغية مستبعدة", sel.cancelledCount + " طلب") : ""}
+            ${sel.undatedCount ? moneyRow("طلبات بدون تاريخ", sel.undatedCount + " طلب", "تظهر في «الكل» بس") : ""}
+          </div>
+          <div class="rounded-2xl border border-blush-border p-3.5">
+            <h4 class="font-extrabold text-plum mb-1">الطلبات حسب المحافظة</h4>
+            ${govRows || '<p class="text-plum-muted py-2">لا توجد طلبات في الفترة دي.</p>'}
+          </div>
+        </div>
+        <div class="rounded-2xl border border-blush-border p-3.5 text-xs">
+          <h4 class="font-extrabold text-plum mb-1">أكتر المنتجات مبيعًا</h4>
+          <p class="text-[11px] text-plum-muted mb-1">دوس على المنتج عشان تشوف تفاصيل المقاسات والألوان.</p>
+          ${productRows || '<p class="text-plum-muted py-2">لا توجد منتجات مباعة في الفترة دي.</p>'}
+        </div>`;
     }
 
     // =========================================================================
