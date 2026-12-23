@@ -318,8 +318,14 @@
       position: sticky;
       bottom: 12px;
       z-index: 10;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), 0 0 0 8px #fff;
     }
+    html.dark #whatsapp-checkout-form button[type="submit"] {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), 0 0 0 8px #2b1b1f;
+    }
+    /* v74: room under the sticky confirm button so the last fields can
+       scroll clear of it instead of hiding underneath. */
+    #whatsapp-checkout-form { padding-bottom: 84px; }
     /* ================= LIQUID GLASS v15 =================
        Frosted glass over this file's own pink / rose-gold palette
        (blush #FFF8FA, rosegold #B76E79, plum #2B1B1F).
@@ -877,10 +883,11 @@
       <div class="border-t border-blush-border pt-7">
         <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">فلايرات العروض</h2>
         <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5 mb-4">أحدث عروض رزان في صور، دوسي على أي فلاير عشان يكبر</p>
-        <div id="flyers-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5"></div>
+        <div id="flyers-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4"></div>
       </div>
     </section>
-    <div id="flyer-lightbox" class="hidden fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-3" onclick="this.classList.add('hidden')" role="dialog" aria-label="فلاير مكبر">
+    <div id="flyer-lightbox" class="hidden fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-3" onclick="if(event.target===this) closeFlyerLightbox()" role="dialog" aria-modal="true" tabindex="-1" aria-label="فلاير مكبر">
+      <button type="button" onclick="closeFlyerLightbox()" aria-label="إغلاق" class="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-white text-plum text-lg font-bold flex items-center justify-center cursor-pointer shadow-lg">✕</button>
       <img id="flyer-lightbox-img" alt="فلاير عروض رزان مكبر" class="max-w-full max-h-full rounded-2xl">
     </div>
 
@@ -1536,7 +1543,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v73</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v76</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1891,10 +1898,11 @@
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-plum">فلايرات العروض</h3>
-            <p class="text-[11px] sm:text-xs text-plum-muted mt-1">ارفعي صورة فلاير من جهازك وهتظهر في قسم «فلايرات العروض» في المتجر على طول. لو مفيش فلايرات، القسم بيختفي من العميلات تمامًا.</p>
+            <p class="text-[11px] sm:text-xs text-plum-muted mt-1">ارفعي صورة فلاير أو كذا صورة مرة واحدة من جهازك وهتظهر في قسم «فلايرات العروض» في المتجر على طول. لو مفيش فلايرات، القسم بيختفي من العميلات تمامًا.</p>
           </div>
-          <label for="admin-flyer-file" class="inline-block px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة فلاير</label>
-          <input type="file" id="admin-flyer-file" accept="image/*" class="hidden" onchange="handleFlyerFile(this)" />
+          <label for="admin-flyer-file" id="admin-flyer-add-label" class="inline-block px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة فلايرات</label>
+          <input type="file" id="admin-flyer-file" accept="image/*" multiple class="hidden" onchange="handleFlyerFile(this)" />
+          <p id="admin-flyer-progress" class="hidden text-xs font-bold text-plum" aria-live="polite"></p>
           <div id="admin-flyers-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         </div>
       </div>
@@ -8846,7 +8854,14 @@
     const MAX_FLYERS = 12;
     function getFlyers() {
       const f = appState.settings && appState.settings.flyers;
-      return Array.isArray(f) ? f.filter(u => typeof u === "string" && u) : [];
+      if (!Array.isArray(f)) return [];
+      // v74: every flyer URL passes sanitizeImageUrl (https / legacy
+      // data:image only); anything else is dropped, never rendered.
+      // Legacy base64 flyers already in settings still display.
+      return f.map(u => sanitizeImageUrl(u, "")).filter(Boolean);
+    }
+    function hasLegacyBase64Flyers() {
+      return getFlyers().some(u => u.startsWith("data:"));
     }
     function renderFlyersSection() {
       const section = document.getElementById("flyers-section");
@@ -8855,27 +8870,36 @@
       const flyers = getFlyers();
       if (!flyers.length) { section.classList.add("hidden"); grid.innerHTML = ""; return; }
       section.classList.remove("hidden");
+      // v75: small thumbnails like product cards; tap opens full flyer.
       grid.innerHTML = flyers.map((u, i) =>
-        `<button type="button" onclick="openFlyerLightbox(${i})" class="block rounded-2xl overflow-hidden border border-blush-border shadow-sm cursor-pointer" aria-label="فلاير عروض رزان ${i + 1} — دوسي للتكبير"><img src="${escapeHtml(u)}" alt="فلاير عروض رزان ${i + 1}" loading="lazy" class="w-full h-auto block"></button>`
+        `<button type="button" onclick="openFlyerLightbox(${i})" class="block rounded-2xl overflow-hidden border border-blush-border shadow-sm cursor-pointer bg-white" aria-label="فلاير عروض رزان ${i + 1} — دوسي للتكبير"><span class="block overflow-hidden" style="aspect-ratio:3/4"><img src="${escapeHtml(u)}" alt="فلاير عروض رزان ${i + 1}" loading="lazy" class="w-full h-full object-cover object-top block"></span><span class="block py-2 text-[11px] sm:text-xs font-bold text-plum">فلاير ${i + 1} · دوسي للتكبير</span></button>`
       ).join("");
     }
     window.openFlyerLightbox = function (i) {
-      const u = getFlyers()[i];
+      const u = sanitizeImageUrl(getFlyers()[i], "");
       const box = document.getElementById("flyer-lightbox");
       const img = document.getElementById("flyer-lightbox-img");
       if (!u || !box || !img) return;
       img.src = u;
       box.classList.remove("hidden");
+      try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
+    };
+    window.closeFlyerLightbox = function () {
+      const box = document.getElementById("flyer-lightbox");
+      if (box) box.classList.add("hidden");
     };
     function renderAdminFlyers() {
       const list = document.getElementById("admin-flyers-list");
       if (!list) return;
       const flyers = getFlyers();
+      const legacyWarn = hasLegacyBase64Flyers()
+        ? '<p class="col-span-full text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">تنبيه: فيه فلاير قديم محفوظ كصورة داخل الإعدادات وده بيكبّر حجمها. احذفيه وضيفيه من جديد عشان يترفع كرابط.</p>'
+        : "";
       if (!flyers.length) {
-        list.innerHTML = '<p class="col-span-full text-xs text-plum-muted">مفيش فلايرات لسه — دوسي «إضافة فلاير» واختاري صورة من جهازك.</p>';
+        list.innerHTML = '<p class="col-span-full text-xs text-plum-muted">مفيش فلايرات لسه — دوسي «إضافة فلايرات» واختاري صورة أو كذا صورة من جهازك.</p>';
         return;
       }
-      list.innerHTML = flyers.map((u, i) => `
+      list.innerHTML = legacyWarn + flyers.map((u, i) => `
         <div class="rounded-2xl border border-blush-border overflow-hidden bg-white">
           <img src="${escapeHtml(u)}" alt="فلاير ${i + 1}" class="w-full h-auto block">
           <div class="flex items-center justify-between gap-1 p-2">
@@ -8887,6 +8911,19 @@
     }
     let _flyersSaving = false;
     async function saveFlyers(next, okMsg) {
+      // v74: never write a NEW base64 flyer into razan_store/settings —
+      // a few of them exceed Firestore's 1 MiB document limit and then
+      // every settings save fails. Legacy base64 already stored may be
+      // reordered/deleted, but not added to.
+      const prevFlyers = getFlyers();
+      if (next.some(u => typeof u === "string" && u.startsWith("data:") && !prevFlyers.includes(u))) {
+        showToast("رفع الفلاير فشل فما اتحفظش — جربي تاني، ولو استمرت المشكلة كلمينا", "error");
+        return false;
+      }
+      if (JSON.stringify(next).length > 200000) {
+        showToast("الفلايرات كبيرة على الإعدادات — احذفي فلاير قديم الأول", "error");
+        return false;
+      }
       if (_flyersSaving) { showToast("استني، الفلايرات بتتحفظ دلوقتي", "error"); return false; }
       _flyersSaving = true;
       const prev = getFlyers();
@@ -8895,7 +8932,7 @@
       renderFlyersSection();
       renderAdminFlyers();
       let saved = false;
-      try { saved = await syncSettingsToFirestore(); } catch (_) { saved = false; }
+      try { saved = await syncSettingsToFirestore(); } catch (e) { console.debug("flyers save failed", e); saved = false; }
       _flyersSaving = false;
       if (!saved) {
         appState.settings.flyers = prev;
@@ -8908,35 +8945,90 @@
       showToast(okMsg);
       return true;
     }
-    window.handleFlyerFile = function (input) {
-      const file = (input.files || [])[0];
-      input.value = "";
-      if (!file) return;
-      if (getFlyers().length >= MAX_FLYERS) { showToast(`الحد الأقصى ${MAX_FLYERS} فلاير — احذفي واحد الأول`, "error"); return; }
-      if (!((file.type && file.type.startsWith("image/")) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || ""))) {
-        showToast("اختاري ملف صورة", "error"); return;
+    // v76: add several flyers in one pick. Uploads run one by one through
+    // the same image Worker / Storage path as before; a failed image does
+    // not stop the rest, and settings are saved ONCE with all the URLs
+    // that succeeded (saveFlyers still rolls back if that save fails).
+    let _flyersUploading = false;
+    function setFlyerUploadUi(busy, text) {
+      const input = document.getElementById("admin-flyer-file");
+      const label = document.getElementById("admin-flyer-add-label");
+      const progress = document.getElementById("admin-flyer-progress");
+      if (input) input.disabled = !!busy;
+      if (label) {
+        label.style.opacity = busy ? "0.55" : "";
+        label.style.pointerEvents = busy ? "none" : "";
+        label.setAttribute("aria-disabled", busy ? "true" : "false");
       }
-      showToast("بنرفع الفلاير…");
-      compressImageFile(file, async (dataUrl) => {
-        if (!dataUrl) { showToast("الصورة ما اتقرتش — جربي صورة تانية", "error"); return; }
-        // Same upload path as product photos: image Worker first,
-        // Firebase Storage second, compressed base64 last.
-        let url = "";
-        try { url = await uploadImageDataUrlToStorage(dataUrl, "flyer"); } catch (_) { url = ""; }
-        if (!url) {
-          if (dataUrl.length > 400000) { showToast("الصورة كبيرة ورفعها فشل — جربي صورة أصغر", "error"); return; }
-          url = dataUrl;
+      if (progress) {
+        progress.textContent = text || "";
+        progress.classList.toggle("hidden", !text);
+      }
+    }
+    function compressFlyerFile(file) {
+      return new Promise((resolve) => {
+        try { compressImageFile(file, (dataUrl) => resolve(dataUrl || ""), 1200, 0.85); }
+        catch (e) { console.debug("flyer compress failed", e); resolve(""); }
+      });
+    }
+    window.handleFlyerFile = async function (input) {
+      const picked = Array.from((input && input.files) || []);
+      if (input) input.value = "";
+      if (!picked.length) return;
+      if (_flyersUploading || _flyersSaving) { showToast("استني، الفلايرات بتترفع دلوقتي", "error"); return; }
+      const room = MAX_FLYERS - getFlyers().length;
+      if (room <= 0) { showToast(`الحد الأقصى ${MAX_FLYERS} فلاير — احذفي واحد الأول`, "error"); return; }
+      // Anything past the 12-flyer limit is refused BEFORE any upload.
+      const excess = Math.max(0, picked.length - room);
+      const files = picked.slice(0, room);
+      if (excess) showToast(`الحد الأقصى ${MAX_FLYERS} فلاير — هنرفع أول ${files.length} بس والباقي (${excess}) مش هيتضاف`, "error");
+      _flyersUploading = true;
+      const urls = [];
+      let failed = 0;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          setFlyerUploadUi(true, `جارٍ رفع ${i + 1} من ${files.length}…`);
+          if (!((file.type && file.type.startsWith("image/")) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || ""))) { failed++; continue; }
+          const dataUrl = await compressFlyerFile(file);
+          if (!dataUrl) { failed++; continue; }
+          // v74: image Worker first, Firebase Storage second — and NO
+          // base64 fallback into settings (see saveFlyers guard).
+          let url = "";
+          try { url = await uploadImageDataUrlToStorage(dataUrl, "flyer"); } catch (e) { console.debug("flyer upload failed", e); url = ""; }
+          if (!url || url.startsWith("data:")) { failed++; continue; }
+          urls.push(url);
         }
-        await saveFlyers([...getFlyers(), url], "تمت إضافة الفلاير وظهر في المتجر");
-      }, 1200, 0.85);
+        const parts = [];
+        if (urls.length) parts.push(`اتضاف ${urls.length} فلاير`);
+        if (failed) parts.push(`فشل ${failed}`);
+        if (excess) parts.push(`واترفض ${excess} عشان حد الـ${MAX_FLYERS}`);
+        const summary = parts.join(" و");
+        if (!urls.length) {
+          setFlyerUploadUi(false, summary ? `ما اتضافش حاجة — ${summary}. اتأكدي من النت وجربي تاني` : "");
+          showToast("رفع الفلايرات فشل فما اتضافش حاجة — اتأكدي من النت وجربي تاني", "error");
+          return;
+        }
+        setFlyerUploadUi(true, "بنحفظ الفلايرات…");
+        const saved = await saveFlyers([...getFlyers(), ...urls], `تمت الإضافة وظهرت في المتجر — ${summary}`);
+        setFlyerUploadUi(false, saved ? `خلصنا — ${summary}` : "ما اتحفظش — رجعنا للفلايرات القديمة، جربي تاني");
+      } finally {
+        _flyersUploading = false;
+        const inputEl = document.getElementById("admin-flyer-file");
+        const labelEl = document.getElementById("admin-flyer-add-label");
+        if (inputEl) inputEl.disabled = false;
+        if (labelEl) { labelEl.style.opacity = ""; labelEl.style.pointerEvents = ""; labelEl.setAttribute("aria-disabled", "false"); }
+      }
     };
     window.deleteFlyer = async function (i) {
+      if (_flyersUploading) { showToast("استني، الفلايرات بتترفع دلوقتي", "error"); return; }
       const flyers = getFlyers();
       if (i < 0 || i >= flyers.length) return;
       if (!confirm("حذف الفلاير ده من المتجر؟")) return;
       await saveFlyers(flyers.filter((_, j) => j !== i), "تم حذف الفلاير");
     };
     window.moveFlyer = async function (i, dir) {
+      if (_flyersUploading) { showToast("استني، الفلايرات بتترفع دلوقتي", "error"); return; }
       const flyers = getFlyers();
       const j = i + dir;
       if (i < 0 || j < 0 || i >= flyers.length || j >= flyers.length) return;
@@ -10687,6 +10779,7 @@
     // the topmost open one; Tab is trapped inside it.
     function _topmostDialog() {
       const stack = [
+        ["flyer-lightbox", () => closeFlyerLightbox()],
         ["edit-product-modal", () => closeEditProductModal()],
         ["google-auth-modal", () => closeGoogleAuthModal()],
         ["admin-modal", () => closeAdminModal()],
