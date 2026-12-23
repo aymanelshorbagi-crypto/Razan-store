@@ -128,7 +128,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8FA'/%3E%3Cpath d='M22 48V17H34.5C40.5 17 44.3 20.2 44.3 25.3C44.3 29.5 41.5 32.4 37.2 33.3L45.7 48H40.1L32.5 34H27.1V48H22ZM27.1 30.1H33.8C37.5 30.1 39.6 28.2 39.6 25.3C39.6 22.4 37.5 20.7 33.8 20.7H27.1V30.1Z' fill='%23B76E79'/%3E%3C/svg%3E">
   <title>رزان | RAZAN — بيجامات، إكسسوارات وملابس أنيقة</title>
-  <meta name="description" content="متجر رزان — بيجامات قطن وستان، إكسسوارات، ملابس كاجوال. ديبوزت 25% والباقي عند الاستلام، شحن لكل المحافظات." />
+  <meta name="description" content="متجر رزان — بيجامات قطن وستان، إكسسوارات، ملابس كاجوال. ديبوزت 25% والباقي عند الاستلام، الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب، وشحن مجاني للطلبات من 1200 ج.م فأكثر." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RAZAN | رزان" />
   <meta property="og:title" content="رزان | RAZAN — بيجامات، إكسسوارات وملابس أنيقة" />
@@ -151,7 +151,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- v72: order email is sent server-side by the Order Worker. The site
-       loads no email library and holds no email keys. -->
+       loads no email library and holds no email keys. v73: that email must
+       say shipping is confirmed on WhatsApp after the order (or free at
+       1200+ EGP pre-discount) — the Worker owns the email text. -->
   <script>
     /* RAZAN dark mode: saved choice wins, otherwise respect device preference */
     (function () { try { var s = localStorage.getItem('razan_theme'); var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; if (dark) document.documentElement.classList.add('dark'); } catch (e) {} })();
@@ -588,7 +590,7 @@
   <!-- 1. SLIM ANNOUNCEMENT BAR & STICKY BOUTIQUE HEADER                     -->
   <!-- ===================================================================== -->
   <div class="bg-blush-soft/90 border-b border-blush-border py-1.5 px-3 text-center text-[11px] sm:text-xs font-medium text-plum-muted">
-    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>شحن لجميع المحافظات</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rose-readable font-bold">حجز بديبوزت 25%</span><span id="free-shipping-note" class="text-rose-readable font-bold hidden"></span></span>
+    <span class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5"><span>الشحن حسب المحافظة ويتأكد على واتساب بعد الطلب</span><span>دفع عند الاستلام</span><span id="hero-deposit-pill" class="text-rose-readable font-bold">حجز بديبوزت 25%</span><span id="free-shipping-note" class="text-rose-readable font-bold hidden"></span></span>
   </div>
 
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blush-border">
@@ -925,11 +927,11 @@
           </div>
           <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
             <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-3" onclick="toggleFaq(this)"><span>ليه فيه عربون؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
-            <div id="faq-panel-3" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed"><span id="faq-deposit-text">أول طلب بعربون <span data-deposit-pct>25%</span> بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتخصم بالكامل من إجمالي الفاتورة والباقي عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك.</span></div>
+            <div id="faq-panel-3" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed"><span id="faq-deposit-text">أول طلب بعربون <span data-deposit-pct>25%</span> بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن، وبيتخصم بالكامل منه، والباقي (ومعاه الشحن بعد ما يتحدد ويتأكد على واتساب) عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك.</span></div>
           </div>
           <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
             <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-4" onclick="toggleFaq(this)"><span>الشحن بياخد قد إيه وبكام؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
-            <!-- v72: filled by renderShippingRates() from SHIPPING_RATES -->
+            <!-- v73: filled by renderShippingInfo() from SHIPPING_ZONES (ETAs only, no prices) -->
             <div id="faq-panel-4" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed"><span id="faq-shipping-text"></span></div>
           </div>
           <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
@@ -958,7 +960,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-5 sm:p-7 border border-blush-border shadow-sm">
       <div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-plum">الشحن والتوصيل ونظام حجز الديبوزت</h2>
-        <p class="text-xs sm:text-sm text-plum-muted mt-1">كل التفاصيل الخاصة بمواعيد الشحن للمحافظات، خطوات تأكيد الطلب، وطرق التواصل المباشر.</p>
+        <p class="text-xs sm:text-sm text-plum-muted mt-1">مواعيد الشحن للمحافظات، وازاي الشحن بيتحدد حسب المحافظة ويتأكد على واتساب بعد الطلب، وخطوات تأكيد الطلب وطرق التواصل المباشر.</p>
       </div>
       <button type="button" onclick="navigateToStore('الكل')" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm hover:opacity-95 transition-all cursor-pointer">
         ← العودة للتسوق
@@ -976,21 +978,21 @@
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">1</div>
           <h3 class="text-sm font-extrabold text-plum">اختاري منتجاتك وأكدي على واتساب</h3>
           <p class="text-xs text-plum-muted mt-1.5 leading-relaxed">
-            أضيفي البيجامات أو الإكسسوارات أو الملابس للسلة، أدخلي عنوانك واضغطي على "تأكيد الطلب على واتساب" ليتم تسجيل فاتورتك برقم مرجعي.
+            أضيفي البيجامات أو الإكسسوارات أو الملابس للسلة، أدخلي عنوانك ومحافظتك واضغطي على "تأكيد الطلب" ليتم تسجيل فاتورتك برقم مرجعي — وبعد الطلب هنأكد معاكي الشحن حسب محافظتك على واتساب.
           </p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">2</div>
           <h3 class="text-sm font-extrabold text-plum" id="step2-deposit-title">حولي ديبوزت 25% وابعتي الإيصال</h3>
           <p class="text-xs text-plum-muted mt-1.5 leading-relaxed" id="step2-deposit-desc">
-            يتم تحويل ديبوزت 25% من إجمالي الطلب على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.
+            يتم تحويل ديبوزت 25% من إجمالي المنتجات بعد الخصم دون الشحن على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.
           </p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-blush-border shadow-sm">
           <div class="w-9 h-9 rounded-full rose-gold-gradient text-white font-extrabold text-sm flex items-center justify-center mb-3">3</div>
           <h3 class="text-sm font-extrabold text-plum">استلمي شحنتك وادفعي الباقي عند الاستلام</h3>
           <p class="text-xs text-plum-muted mt-1.5 leading-relaxed" id="step3-desc">
-            يُخصم مبلغ الديبوزت بالكامل من إجمالي الفاتورة، وتدفعي المتبقي فقط للمندوب عند استلام الشحنة مع حق المعاينة الكاملة.
+            يُخصم مبلغ الديبوزت بالكامل من إجمالي المنتجات بعد الخصم، وتدفعي المتبقي ومعاه الشحن اللي اتأكد على واتساب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة. والطلبات من 1200 ج.م فأكثر (قبل الخصم) شحنها مجاني.
           </p>
         </div>
       </div>
@@ -1001,7 +1003,7 @@
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm">
         <h2 class="text-base sm:text-lg font-extrabold text-plum mb-4 flex items-center gap-2">
           <svg class="w-5 h-5 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-          <span>أسعار ومواعيد الشحن للمحافظات</span>
+          <span>مواعيد الشحن للمحافظات</span>
         </h2>
         <div class="overflow-hidden rounded-2xl border border-blush-border">
           <table class="w-full text-right text-xs sm:text-sm">
@@ -1009,13 +1011,14 @@
               <tr>
                 <th class="py-3 px-4">المحافظة / المنطقة</th>
                 <th class="py-3 px-4">مدة التوصيل</th>
-                <th class="py-3 px-4">تكلفة الشحن</th>
+                <th class="py-3 px-4">الشحن</th>
               </tr>
             </thead>
-            <!-- v72: rows generated by renderShippingRates() from SHIPPING_RATES -->
+            <!-- v73: rows generated by renderShippingInfo() from SHIPPING_ZONES (ETAs only, no prices) -->
             <tbody id="shipping-rates-tbody" class="divide-y divide-blush-border bg-white"></tbody>
           </table>
         </div>
+        <p id="shipping-page-note" class="text-[11px] sm:text-xs text-plum-muted leading-relaxed mt-3"></p>
       </div>
 
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm space-y-4">
@@ -1267,7 +1270,7 @@
             <h3 class="text-xs sm:text-sm font-extrabold text-plum">نظام الدفع بالديبوزت (عربون جدية الحجز)</h3>
           </div>
           <p id="cart-deposit-explanation" class="text-[11px] sm:text-xs text-plum leading-relaxed">
-            لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت 25% من إجمالي الطلب</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم من إجمالي الفاتورة والباقي يُدفع عند الاستلام مع المندوب.
+            لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت 25% من إجمالي المنتجات بعد الخصم دون الشحن</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم منه، والباقي ومعاه الشحن بعد ما يتحدد ويتأكد على واتساب يُدفع عند الاستلام مع المندوب.
           </p>
 
           <div class="grid grid-cols-1 gap-2 pt-1">
@@ -1315,8 +1318,8 @@
           <div>
             <label for="checkout-gov" class="block text-xs font-bold text-plum mb-1">المحافظة <span class="text-rose-500">*</span></label>
             <select id="checkout-gov" autocomplete="address-level1" onchange="updateCartFinancials()" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-xs sm:text-sm text-plum focus:bg-white focus:outline-none focus:border-rosegold cursor-pointer">
-              <option value="">اختاري المحافظة لحساب الشحن...</option>
-              <!-- v72: governorate options generated by renderShippingRates() from SHIPPING_RATES -->
+              <option value="">اختاري المحافظة...</option>
+              <!-- v73: governorate options generated by renderShippingInfo() from SHIPPING_ZONES (names only, no prices) -->
             </select>
             <p id="err-checkout-gov" class="hidden text-[11px] text-rose-600 font-semibold mt-1">يرجى اختيار المحافظة.</p>
           </div>
@@ -1376,20 +1379,21 @@
               <span>خصم كود الخصم:</span>
               <span id="summary-discount" class="font-bold">0 ج.م</span>
             </div>
-            <div class="flex items-center justify-between text-xs text-plum-muted">
-              <span>مصاريف الشحن:</span>
-              <span id="summary-shipping" class="font-bold text-plum">يُحدد باختيار المحافظة</span>
+            <div class="flex items-center justify-between gap-2 text-xs text-plum-muted">
+              <span class="shrink-0">مصاريف الشحن:</span>
+              <span id="summary-shipping" class="font-bold text-plum text-left">الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب</span>
             </div>
             <div class="flex items-center justify-between text-xs font-bold text-plum pt-1.5 border-t border-blush-border">
-              <span>الإجمالي الكلي للطلب:</span>
+              <span id="summary-grand-label">الإجمالي دون الشحن:</span>
               <span id="summary-grand-total">0 ج.م</span>
             </div>
+            <p id="summary-shipping-note" class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 leading-relaxed"></p>
             <div class="flex items-center justify-between text-xs font-extrabold text-rosegold bg-white px-2.5 py-1.5 rounded-xl border border-rosegold/30">
               <span>قيمة الديبوزت المطلوب تحويله الآن:</span>
               <span id="summary-deposit">0 ج.م</span>
             </div>
             <div class="flex items-center justify-between text-sm font-extrabold text-plum pt-1">
-              <span>المتبقي للدفع عند الاستلام:</span>
+              <span id="summary-remaining-label">المتبقي للدفع عند الاستلام:</span>
               <span id="summary-remaining" class="text-rosegold-hover">0 ج.م</span>
             </div>
           </div>
@@ -1419,7 +1423,7 @@
         <span dir="ltr" style="unicode-bidi:isolate" class="px-3 py-1 rounded-full bg-blush-tint text-rosegold text-xs font-extrabold" id="modal-order-ref">#RZ-123456</span>
         <h3 class="text-lg sm:text-xl font-extrabold text-plum mt-2">تم تجهيز طلبك بنجاح!</h3>
         <p id="modal-deposit-reminder" class="text-xs sm:text-sm text-plum-muted mt-1.5 leading-relaxed">
-          لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت 25% من إجمالي الطلب</strong> وإرسال صورة التحويل (سكرين شوت) في محادثة واتساب.
+          لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت 25% من إجمالي المنتجات بعد الخصم دون الشحن</strong> وإرسال صورة التحويل (سكرين شوت) في محادثة واتساب.
         </p>
       </div>
 
@@ -1430,6 +1434,7 @@
         </div>
         <p id="modal-order-status-note" class="text-[11px] text-plum-muted mt-1.5 leading-relaxed">هنأكد طلبك أول ما يوصلنا تحويل الديبوزت، وهنبعتلك رسالة واتساب بالتأكيد. احتفظي برقم الطلب للمتابعة.</p>
       </div>
+      <p id="modal-shipping-note" class="hidden text-xs font-bold text-plum bg-blush-soft border border-blush-border rounded-2xl px-3.5 py-2.5 leading-relaxed"></p>
 
       <div id="modal-payment-details" class="bg-blush-soft rounded-2xl p-3.5 border border-blush-border text-right space-y-2 text-xs">
         <div class="flex items-center justify-between">
@@ -1531,7 +1536,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v72</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v73</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1839,7 +1844,7 @@
             <input type="checkbox" id="promo-new-active" checked class="accent-[#B76E79]" /> الكود مفعّل
           </label>
           <button type="button" onclick="addAdminPromo()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة الكود</button>
-          <p id="promo-panel-note" class="text-[11px] text-plum-muted leading-relaxed">العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. الديبوزت 25% بيتحسب بعد الخصم، والشحن المجاني (فوق 1200 ج.م) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.</p>
+          <p id="promo-panel-note" class="text-[11px] text-plum-muted leading-relaxed">العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. الديبوزت 25% بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن، والشحن نفسه بيتحدد حسب المحافظة ويتأكد على واتساب بعد الطلب وبيتسجل من بطاقة الطلب. والشحن المجاني (من 1200 ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.</p>
         </div>
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">أكواد الخصم الحالية</h3>
@@ -2913,7 +2918,7 @@
 
     function syncSettingsToUI() {
       applyGlassOpacity();
-      renderShippingRates(); // v72: table + governorate select + FAQ from SHIPPING_RATES
+      renderShippingInfo(); // v73: ETA table + governorate select + FAQ from SHIPPING_ZONES (no prices)
       if (typeof renderFlyersSection === "function") renderFlyersSection();
       const { whatsapp, vodafone, instapay } = appState.settings;
       const depPct = getDepositPercent();
@@ -2930,17 +2935,17 @@
       if (_trustDepSub) _trustDepSub.textContent = depPct > 0 ? "وبعد أول استلام من غير عربون" : "مع المعاينة قبل الدفع";
       const _faqDep = document.getElementById("faq-deposit-text");
       if (_faqDep) _faqDep.innerHTML = depPct > 0
-        ? `أول طلب بعربون <span data-deposit-pct>${depPct}%</span> بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتخصم بالكامل من إجمالي الفاتورة والباقي عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك.`
-        : "حاليًا مفيش عربون — الدفع بالكامل عند الاستلام بعد المعاينة.";
+        ? `أول طلب بعربون <span data-deposit-pct>${depPct}%</span> بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن وبيتخصم بالكامل منه، والباقي ومعاه الشحن بعد ما يتحدد ويتأكد على واتساب عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك.`
+        : "حاليًا مفيش عربون — الدفع بالكامل عند الاستلام بعد المعاينة، والشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب (ومجاني للطلبات من " + FREE_SHIPPING_THRESHOLD + " ج.م فأكثر قبل الخصم).";
 
       // The top bar must never advertise a different free-shipping number than
       // the cart applies, so the text is built from the cart's own constant.
       // If that ever fails, the span stays hidden and the bar is unchanged.
       renderFreeShippingNote();
       const _sh = document.getElementById("steps-heading"); if (_sh) _sh.textContent = depPct > 0 ? "خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)" : "خطوات تأكيد الطلب — الدفع عند الاستلام";
-      const _s3 = document.getElementById("step3-desc"); if (_s3) _s3.textContent = depPct > 0 ? "يُخصم مبلغ الديبوزت بالكامل من إجمالي الفاتورة، وتدفعي المتبقي فقط للمندوب عند استلام الشحنة مع حق المعاينة الكاملة." : "ادفعي إجمالي الطلب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة.";
+      const _s3 = document.getElementById("step3-desc"); if (_s3) _s3.textContent = (depPct > 0 ? "يُخصم مبلغ الديبوزت بالكامل من إجمالي المنتجات بعد الخصم، وتدفعي المتبقي ومعاه الشحن اللي اتأكد على واتساب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة." : "ادفعي إجمالي المنتجات بعد الخصم ومعاه الشحن اللي اتأكد على واتساب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة.") + ` والطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر (قبل الخصم) شحنها مجاني.`;
       const _pn = document.getElementById("promo-panel-note");
-      if (_pn) _pn.textContent = `العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. ${depPct > 0 ? `الديبوزت ${depPct}% بيتحسب بعد الخصم` : "مفيش ديبوزت — الدفع بالكامل عند الاستلام"}، والشحن المجاني (من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.`;
+      if (_pn) _pn.textContent = `العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. ${depPct > 0 ? `الديبوزت ${depPct}% بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن` : "مفيش ديبوزت — الدفع بالكامل عند الاستلام"}، والشحن بيتحدد حسب المحافظة ويتأكد على واتساب بعد الطلب وبيتسجل من بطاقة الطلب قبل بوسطة. والشحن المجاني (من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.`;
 
       const heroSub = document.getElementById("hero-subtext");
       if (heroSub) {
@@ -2952,8 +2957,8 @@
       const cartExp = document.getElementById("cart-deposit-explanation");
       if (cartExp) {
         cartExp.innerHTML = depPct > 0
-          ? `لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت ${depPct}% من إجمالي الطلب</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم من إجمالي الفاتورة والباقي يُدفع عند الاستلام مع المندوب.`
-          : `مفيش ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong> مع المعاينة قبل الدفع.`;
+          ? `لتأكيد طلبك وحجز القطع قبل النفاد، يتم تحويل <strong class="text-rose-readable">ديبوزت ${depPct}% من إجمالي المنتجات بعد الخصم دون الشحن</strong> أولاً عبر فودافون كاش أو إنستاباي، ويُخصم منه، والباقي ومعاه الشحن بعد ما يتحدد ويتأكد على واتساب يُدفع عند الاستلام مع المندوب.`
+          : `مفيش ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong> مع المعاينة قبل الدفع، والشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب.`;
       }
       // v49: displayed numbers are tel: links; keep href in sync with settings.
       const _setTel = (el, num) => {
@@ -2983,8 +2988,8 @@
       const step2Desc = document.getElementById("step2-deposit-desc");
       if (step2Title) step2Title.textContent = depPct > 0 ? `حولي ديبوزت ${depPct}% وابعتي الإيصال` : "الدفع عند الاستلام بالكامل";
       if (step2Desc) step2Desc.textContent = depPct > 0
-        ? `يتم تحويل ديبوزت ${depPct}% من إجمالي الطلب على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.`
-        : "مفيش ديبوزت ولا تحويل مقدم — ادفعي إجمالي الطلب للمندوب عند الاستلام بعد المعاينة.";
+        ? `يتم تحويل ديبوزت ${depPct}% من إجمالي المنتجات بعد الخصم دون الشحن على فودافون كاش أو إنستاباي وإرسال صورة التحويل (سكرين شوت) في نفس محادثة الواتساب لتثبيت الحجز فوراً.`
+        : "مفيش ديبوزت ولا تحويل مقدم — ادفعي إجمالي المنتجات بعد الخصم ومعاه الشحن اللي هيتأكد على واتساب للمندوب عند الاستلام بعد المعاينة.";
 
       const socialLinks = [
         ["social-instagram", appState.settings.instagramUrl],
@@ -3004,8 +3009,8 @@
       const footerNote = document.getElementById("footer-deposit-note");
       if (footerNote) {
         footerNote.textContent = depPct > 0
-          ? `أول طلب بعربون ${depPct}% بس والباقي عند الاستلام مع المعاينة، وبعد أول استلام طلباتك الجاية من غير عربون.`
-          : "الدفع بالكامل عند الاستلام مع المعاينة — من غير ديبوزت.";
+          ? `أول طلب بعربون ${depPct}% بس من إجمالي المنتجات بعد الخصم دون الشحن والباقي عند الاستلام مع المعاينة، وبعد أول استلام طلباتك الجاية من غير عربون. الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب، ومجاني للطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر قبل الخصم.`
+          : `الدفع بالكامل عند الاستلام مع المعاينة — من غير ديبوزت. الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب، ومجاني للطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر قبل الخصم.`;
       }
 
       const modalVf = document.getElementById("modal-vf-num");
@@ -3916,7 +3921,7 @@
             <div class="flex flex-wrap gap-1.5 pt-1">
               <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔍 معاينة قبل الاستلام</span>
               ${getProductSizes(product).length > 1 ? `<span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🔄 استبدال المقاس أو اللون خلال 14 يوم</span>` : ""}
-              <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🚚 شحن لكل المحافظات</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum">🚚 الشحن يتحدد على واتساب بعد الطلب</span>
             </div>
           </div>
 
@@ -4178,43 +4183,82 @@
       if (badge) badge.textContent = count;
     }
 
-    // v72: ONE shipping table for the whole site. The shipping-page table,
-    // the cart governorate <select> and the FAQ shipping text are all
-    // generated from SHIPPING_RATES by renderShippingRates(), and the cart
-    // maths reads the same rates — change a price here and every surface
-    // follows. (The Order Worker keeps its own copy server-side; change
-    // both together.) Labels/ETAs/rates copied verbatim from the old
-    // static HTML.
+    // v73: shipping is NOT priced in the cart any more. The customer orders
+    // without a fixed shipping fee; shipping depends on her governorate and
+    // is determined + confirmed on WhatsApp AFTER the order, then recorded
+    // by the admin on the order (see registerOrderShipping) before Bosta.
+    // The one standing promise kept: orders whose PRE-discount product
+    // subtotal is >= FREE_SHIPPING_THRESHOLD ship FREE, said explicitly,
+    // with no later shipping charge. SHIPPING_ZONES therefore carries only
+    // governorates + delivery ETAs — no prices anywhere on the site. The
+    // Order Worker (v7) mirrors this: shippingFee 0 + shippingPending true
+    // (false when free), grandTotal without shipping. An older Worker that
+    // still returns a real shippingFee is displayed as-is (see checkout).
     const FREE_SHIPPING_THRESHOLD = 1200;
-    const SHIPPING_RATES = [
-      { label: "محافظة الشرقية", faqLabel: "الشرقية", eta: "24 - 48 ساعة", faqEta: "24–48 ساعة", rate: 50, governorates: ["الشرقية"] },
-      { label: "القاهرة والجيزة", faqLabel: "القاهرة والجيزة", eta: "2 - 3 أيام عمل", faqEta: "2–3 أيام عمل", rate: 60, governorates: ["القاهرة", "الجيزة"] },
-      { label: "الإسكندرية ومحافظات الدلتا", faqLabel: "الإسكندرية ومحافظات الدلتا", eta: "2 - 3 أيام عمل", faqEta: "2–3 أيام عمل", rate: 65, governorates: ["الإسكندرية", "الدقهلية", "الغربية", "المنوفية", "القليوبية", "البحيرة", "كفر الشيخ", "دمياط"] },
-      { label: "الصعيد ومدن القناة والمحافظات الحدودية", faqLabel: "الصعيد ومدن القناة والمحافظات الحدودية", eta: "3 - 4 أيام عمل", faqEta: "3–4 أيام عمل", rate: 75, governorates: ["بورسعيد", "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "مطروح", "شمال سيناء", "جنوب سيناء", "الوادي الجديد"] }
+    const SHIPPING_PENDING_TEXT = "الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب";
+    const SHIPPING_ZONES = [
+      { label: "محافظة الشرقية", faqLabel: "الشرقية", eta: "24 - 48 ساعة", faqEta: "24–48 ساعة", governorates: ["الشرقية"] },
+      { label: "القاهرة والجيزة", faqLabel: "القاهرة والجيزة", eta: "2 - 3 أيام عمل", faqEta: "2–3 أيام عمل", governorates: ["القاهرة", "الجيزة"] },
+      { label: "الإسكندرية ومحافظات الدلتا", faqLabel: "الإسكندرية ومحافظات الدلتا", eta: "2 - 3 أيام عمل", faqEta: "2–3 أيام عمل", governorates: ["الإسكندرية", "الدقهلية", "الغربية", "المنوفية", "القليوبية", "البحيرة", "كفر الشيخ", "دمياط"] },
+      { label: "الصعيد ومدن القناة والمحافظات الحدودية", faqLabel: "الصعيد ومدن القناة والمحافظات الحدودية", eta: "3 - 4 أيام عمل", faqEta: "3–4 أيام عمل", governorates: ["بورسعيد", "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "مطروح", "شمال سيناء", "جنوب سيناء", "الوادي الجديد"] }
     ];
 
-    function renderShippingRates() {
+    function isFreeShippingSubtotal(subtotal) {
+      return (Number(subtotal) || 0) >= FREE_SHIPPING_THRESHOLD;
+    }
+    // One reading of an order's shipping for every surface (success modal,
+    // WhatsApp, invoice, admin card, tracking):
+    //  pending — shippingPending true: not determined yet, never shown as
+    //            0 or "free";
+    //  amount  — a real recorded fee (incl. old-Worker orders);
+    //  free    — shipping recorded as exactly 0 and not pending (free at
+    //            1200+, or an admin recorded 0);
+    //  unknown — no usable shipping field (very old orders).
+    function orderShippingState(order) {
+      if (!order) return { kind: "unknown", amount: 0 };
+      if (order.shippingPending === true) return { kind: "pending", amount: 0 };
+      const raw = order.shipping;
+      const valid = raw != null && typeof raw !== "boolean" &&
+        !(typeof raw === "string" && !raw.trim()) && Number.isFinite(Number(raw));
+      if (!valid) return { kind: "unknown", amount: 0 };
+      const amount = Number(raw);
+      return amount > 0 ? { kind: "amount", amount } : { kind: "free", amount: 0 };
+    }
+    function orderShippingText(order) {
+      const st = orderShippingState(order);
+      if (st.kind === "pending") return SHIPPING_PENDING_TEXT;
+      if (st.kind === "amount") return `${st.amount} ج.م`;
+      if (st.kind === "free") return "مجاني 🎉";
+      return "غير محدد";
+    }
+
+    function renderShippingInfo() {
       const tbody = document.getElementById("shipping-rates-tbody");
       if (tbody) {
-        tbody.innerHTML = SHIPPING_RATES.map(r => `
+        tbody.innerHTML = SHIPPING_ZONES.map(r => `
               <tr>
                 <td class="py-3 px-4 font-bold text-plum">${escapeHtml(r.label)}</td>
                 <td class="py-3 px-4 text-plum-muted">${escapeHtml(r.eta)}</td>
-                <td class="py-3 px-4 font-extrabold text-rosegold">${r.rate} ج.م</td>
+                <td class="py-3 px-4 font-bold text-rosegold">يتحدد ويتأكد على واتساب بعد الطلب</td>
               </tr>`).join("");
+      }
+      const pageNote = document.getElementById("shipping-page-note");
+      if (pageNote) {
+        pageNote.textContent = `${SHIPPING_PENDING_TEXT}، فمفيش سعر شحن ثابت بيظهر في السلة. والشحن مجاني صراحة للطلبات اللي إجمالي منتجاتها ${FREE_SHIPPING_THRESHOLD} ج.م أو أكتر قبل الخصم — دي شحنها مجاني ومش هيتضاف لها أي شحن بعد الطلب.`;
       }
       const govSelect = document.getElementById("checkout-gov");
       if (govSelect) {
         const selected = govSelect.value;
-        govSelect.innerHTML = `<option value="">اختاري المحافظة لحساب الشحن...</option>` +
-          SHIPPING_RATES.flatMap(r => r.governorates.map(g =>
-            `<option value="${escapeHtml(g)}">${escapeHtml(g)} (شحن ${r.rate} ج.م)</option>`)).join("");
+        govSelect.innerHTML = `<option value="">اختاري المحافظة...</option>` +
+          SHIPPING_ZONES.flatMap(r => r.governorates.map(g =>
+            `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`)).join("");
         if (selected) govSelect.value = selected;
       }
       const faq = document.getElementById("faq-shipping-text");
       if (faq) {
-        faq.textContent = SHIPPING_RATES.map(r => `${r.faqLabel}: ${r.rate} ج.م (${r.faqEta}).`).join(" ") +
-          `\nوالشحن مجاني للطلبات اللي إجمالي منتجاتها ${FREE_SHIPPING_THRESHOLD} ج.م أو أكتر قبل الخصم.`;
+        faq.textContent = `${SHIPPING_PENDING_TEXT}، فمفيش سعر شحن ثابت في السلة. مدة التوصيل التقريبية: ` +
+          SHIPPING_ZONES.map(r => `${r.faqLabel} ${r.faqEta}`).join("، ") +
+          `. والشحن مجاني صراحة للطلبات اللي إجمالي منتجاتها ${FREE_SHIPPING_THRESHOLD} ج.م أو أكتر قبل الخصم — دي شحنها مجاني ومش هيتضاف لها أي شحن بعد الطلب.`;
       }
     }
 
@@ -4239,13 +4283,6 @@
       return grandTotal > 0 ? Math.round(grandTotal * rate) : 0;
     }
 
-    function getShippingRateForGov(gov, subtotal) {
-      if ((subtotal || 0) >= FREE_SHIPPING_THRESHOLD) return 0;
-      if (!gov) return 0;
-      const zone = SHIPPING_RATES.find(r => r.governorates.includes(gov));
-      // Unknown governorate keeps the old behaviour: the highest zone rate.
-      return zone ? zone.rate : SHIPPING_RATES[SHIPPING_RATES.length - 1].rate;
-    }
 
     // =========================================================================
     // PROMO CODES (أكواد الخصم) — v72
@@ -4395,18 +4432,23 @@
       }, 600);
     }
 
-    // Single source of truth for cart money: subtotal -> promo discount ->
-    // shipping (the free-shipping threshold uses the PRE-discount subtotal, so
-    // a code never costs the customer her free shipping) -> grand total -> deposit.
+    // Single source of truth for cart money (v73): subtotal -> promo discount
+    // -> grand total WITHOUT shipping -> deposit on that total. Shipping is
+    // pending (determined + confirmed on WhatsApp after the order) unless
+    // the PRE-discount subtotal reaches the free-shipping threshold, so a
+    // code never costs the customer her free shipping. The governorate is
+    // still required at checkout, it just no longer prices anything here.
     function calculateCartTotals(gov) {
       const subtotal = appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       const promo = getAppliedPromo();
       const discount = promo ? calcPromoDiscount(promo, subtotal) : 0;
-      const shipping = getShippingRateForGov(gov, subtotal);
-      const grandTotal = Math.max(0, subtotal - discount + shipping);
+      const freeShipping = isFreeShippingSubtotal(subtotal);
+      const shippingPending = subtotal > 0 && !freeShipping;
+      const shipping = 0;
+      const grandTotal = Math.max(0, subtotal - discount);
       const depositRequired = calcDeposit(grandTotal);
       const remainingOnDelivery = Math.max(0, grandTotal - depositRequired);
-      return { subtotal, discount, promoCode: (promo && discount > 0) ? promo.code : null, shipping, grandTotal, depositRequired, remainingOnDelivery }; // v56
+      return { subtotal, discount, promoCode: (promo && discount > 0) ? promo.code : null, shipping, shippingPending, freeShipping, grandTotal, depositRequired, remainingOnDelivery };
     }
 
     function renderPromoState() {
@@ -5817,7 +5859,7 @@
                  (!getAppliedPromo() || _promoVerifiedSubtotal !== t.subtotal)) {
         schedulePromoRevalidation();
       }
-      const { subtotal, discount, shipping, grandTotal, depositRequired, remainingOnDelivery } = t;
+      const { subtotal, discount, shippingPending, freeShipping, grandTotal, depositRequired, remainingOnDelivery } = t;
 
       const subEl = document.getElementById("summary-subtotal");
       const shipEl = document.getElementById("summary-shipping");
@@ -5830,10 +5872,24 @@
       if (subEl) subEl.textContent = `${subtotal} ج.م`;
       if (discRow) discRow.classList.toggle("hidden", !(discount > 0));
       if (discEl) discEl.textContent = `-${discount} ج.م${t.promoCode ? ` (${t.promoCode})` : ""}`;
-      if (shipEl) shipEl.textContent = shipping > 0 ? `${shipping} ج.م` : (gov || subtotal >= FREE_SHIPPING_THRESHOLD ? "مجاني 🎉" : "يُحدد باختيار المحافظة"); // v56: actual shipping
+      // v73: no fixed shipping price is ever shown. Free (1200+ before
+      // discount) is said explicitly; otherwise shipping is pending and
+      // every total is labelled "without shipping".
+      if (shipEl) shipEl.textContent = freeShipping ? "مجاني 🎉" : SHIPPING_PENDING_TEXT;
+      const grandLabelEl = document.getElementById("summary-grand-label");
+      if (grandLabelEl) grandLabelEl.textContent = freeShipping ? "الإجمالي الكلي للطلب (الشحن مجاني):" : "الإجمالي دون الشحن:";
       if (grandEl) grandEl.textContent = `${grandTotal} ج.م`;
-      if (depEl) depEl.textContent = depositRequired > 0 ? `${depositRequired} ج.م (${grandTotal > 0 ? Math.round(depositRequired * 100 / grandTotal) : getDepositPercent()}%)` : "بدون ديبوزت"; // v56: actual deposit
-      if (remEl) remEl.textContent = `${remainingOnDelivery} ج.م`;
+      const shipNoteEl = document.getElementById("summary-shipping-note");
+      if (shipNoteEl) {
+        shipNoteEl.classList.toggle("hidden", !shippingPending);
+        shipNoteEl.textContent = shippingPending
+          ? "تنبيه: الإجمالي والمتبقي دول دون الشحن — الشحن حسب محافظتك وهيتحدد ويتأكد معاكي على واتساب بعد الطلب، وهيتضاف للمتبقي عند الاستلام."
+          : "";
+      }
+      if (depEl) depEl.textContent = depositRequired > 0 ? `${depositRequired} ج.م (${grandTotal > 0 ? Math.round(depositRequired * 100 / grandTotal) : getDepositPercent()}% من إجمالي المنتجات بعد الخصم)` : "بدون ديبوزت";
+      const remLabelEl = document.getElementById("summary-remaining-label");
+      if (remLabelEl) remLabelEl.textContent = shippingPending ? "المتبقي عند الاستلام (دون الشحن):" : "المتبقي للدفع عند الاستلام:";
+      if (remEl) remEl.textContent = shippingPending ? `${remainingOnDelivery} ج.م + الشحن` : `${remainingOnDelivery} ج.م`;
       renderPromoState();
 
       const progEl = document.getElementById("free-shipping-progress");
@@ -5843,10 +5899,10 @@
           progEl.classList.add("hidden");
         } else if (subtotal >= FREE_SHIPPING_THRESHOLD) {
           progEl.classList.remove("hidden");
-          progEl.textContent = "🎉 مبروك! طلبك مؤهل للشحن المجاني";
+          progEl.textContent = "🎉 مبروك! شحن طلبك مجاني — مش هيتضاف أي شحن بعد الطلب";
         } else {
           progEl.classList.remove("hidden");
-          progEl.textContent = `أضيفي ${FREE_SHIPPING_THRESHOLD - subtotal} ج.م للوصول للشحن المجاني (الطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر)`;
+          progEl.textContent = `أضيفي ${FREE_SHIPPING_THRESHOLD - subtotal} ج.م للوصول للشحن المجاني (الطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر قبل الخصم) — ولو طلبك أقل من كده فالشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب`;
         }
       }
     };
@@ -6275,7 +6331,7 @@
           return;
         }
       }
-      let { subtotal, discount, promoCode, shipping, grandTotal, depositRequired, remainingOnDelivery } = calculateCartTotals(gov);
+      let { subtotal, discount, promoCode, shipping, shippingPending, grandTotal, depositRequired, remainingOnDelivery } = calculateCartTotals(gov);
       window.razanPixelTrack && window.razanPixelTrack("InitiateCheckout", {
         content_ids: _cartSnapshot.map(c => String(c.productId)),
         num_items: _cartSnapshot.reduce((a, c) => a + (Number(c.qty) || 0), 0),
@@ -6321,17 +6377,27 @@
           return;
         }
         // v56: validate Worker success before touching cart/stock.
+        // v73: Worker v7 answers shippingFee 0 + shippingPending true (false
+        // when free at 1200+ pre-discount) and grandTotal WITHOUT shipping,
+        // deposit on the after-discount product total. The two money
+        // equations below already accept that exactly (0 shipping), with no
+        // mismatch warning. Backward compatible: an older Worker (v6) that
+        // still returns a real shippingFee inside grandTotal passes the
+        // same equations and is shown as-is. A pending flag together with a
+        // non-zero fee is contradictory and rejected.
         const _num = v => (v == null || typeof v === "boolean" || (typeof v === "string" && !v.trim())) ? NaN : Number(v);
         const _w = {
           subtotal: _num(_workerRes.subtotal), discount: _num(_workerRes.discount),
           shipping: _num(_workerRes.shippingFee), grandTotal: _num(_workerRes.grandTotal),
           depositRequired: _num(_workerRes.depositRequired), remainingOnDelivery: _num(_workerRes.remainingOnDelivery)
         };
+        const _wPendingRaw = _workerRes.shippingPending === true;
         const _wValid = typeof _workerRes.orderId === "string" && _workerRes.orderId.trim() &&
           Object.values(_w).every(v => Number.isFinite(v) && v >= 0) &&
           Math.abs(_w.subtotal - _w.discount + _w.shipping - _w.grandTotal) <= 1 &&
           Math.abs(_w.depositRequired + _w.remainingOnDelivery - _w.grandTotal) <= 1 &&
-          _w.discount <= _w.subtotal + 1;
+          _w.discount <= _w.subtotal + 1 &&
+          !(_wPendingRaw && _w.shipping > 0);
         if (!_wValid) {
           showToast("وصل رد مش مفهوم من خادم الطلبات — الطلب ممكن يكون اتسجل، فما تعيديش الإرسال. السلة زي ما هي، وكلمينا واتساب للتأكيد.", "error");
           return;
@@ -6342,6 +6408,17 @@
         discount = _w.discount;
         promoCode = discount > 0 ? (_workerRes.promoCode || promoCode) : null;
         shipping = _w.shipping;
+        // v73 effective pending: explicit true wins, except the free
+        // promise (1200+ pre-discount) which is never pending. A real fee
+        // (old Worker) is never pending. Shipping 0 below the threshold
+        // with NO flag at all is treated as pending rather than promising
+        // "free" the Worker never said; an explicit false is trusted as
+        // free. The admin can record the actual fee on a pending order.
+        shippingPending = isFreeShippingSubtotal(_w.subtotal) ? false
+          : _wPendingRaw ? true
+          : _w.shipping > 0 ? false
+          : _workerRes.shippingPending === false ? false
+          : true;
         grandTotal = _w.grandTotal;
         depositRequired = _w.depositRequired;
         remainingOnDelivery = _w.remainingOnDelivery;
@@ -6422,6 +6499,7 @@
         promoCode: promoCode || null,
         discount,
         shipping,
+        shippingPending: shippingPending === true,
         grandTotal,
         depositRequired,
         remainingOnDelivery,
@@ -6511,10 +6589,10 @@
         `───────────────`,
         `💵 *إجمالي المنتجات:* ${subtotal} ج.م`,
         discount > 0 ? `🎟️ *خصم كود ${promoCode}:* -${discount} ج.م` : null,
-        `🚚 *مصاريف الشحن (${gov}):* ${shipping === 0 ? "مجاني 🎉" : shipping + " ج.م"}`,
-        `💰 *الإجمالي الكلي للطلب:* ${grandTotal} ج.م`,
-        depositRequired > 0 ? `💎 *قيمة الديبوزت المطلوب تحويله الآن (${_depositPctShown}%):* ${depositRequired} ج.م` : `💎 *الديبوزت:* بدون ديبوزت — الدفع بالكامل عند الاستلام`,
-        `📦 *المتبقي للدفع عند الاستلام:* ${remainingOnDelivery} ج.م`,
+        `🚚 *مصاريف الشحن (${gov}):* ${shippingPending ? "الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب" : (shipping > 0 ? shipping + " ج.م" : "مجاني 🎉")}`,
+        shippingPending ? `💰 *الإجمالي دون الشحن:* ${grandTotal} ج.م (الشحن هيتضاف للمتبقي بعد تأكيده على واتساب)` : `💰 *الإجمالي الكلي للطلب:* ${grandTotal} ج.م`,
+        depositRequired > 0 ? `💎 *قيمة الديبوزت المطلوب تحويله الآن (${_depositPctShown}% من إجمالي المنتجات بعد الخصم):* ${depositRequired} ج.م` : `💎 *الديبوزت:* بدون ديبوزت — الدفع بالكامل عند الاستلام`,
+        shippingPending ? `📦 *المتبقي عند الاستلام:* ${remainingOnDelivery} ج.م + الشحن (يتحدد ويتأكد على واتساب)` : `📦 *المتبقي للدفع عند الاستلام:* ${remainingOnDelivery} ج.م`,
         depositRequired > 0 ? `💳 *طريقة تحويل الديبوزت:* ${transferTarget}` : null,
         `───────────────`,
         depositRequired > 0 ? `سأقوم بإرسال صورة إيصال تحويل الديبوزت الآن لتأكيد الحجز 🌸` : `برجاء تأكيد الطلب 🌸`
@@ -6556,7 +6634,7 @@
       const _noDeposit = !(Number(order.depositRequired) > 0);
       document.getElementById("modal-deposit-reminder").innerHTML = _noDeposit
         ? `طلبك من غير ديبوزت — <strong class="text-rose-readable">الدفع بالكامل عند الاستلام</strong>. ابعتي الطلب عبر زر واتساب بالأسفل للتأكيد.`
-        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${Number(order.depositRequired) || 0} ج.م (${(typeof order.depositPercent === "number" && Number.isFinite(order.depositPercent)) ? Number(order.depositPercent) : (Number(order.grandTotal) > 0 ? Math.round((Number(order.depositRequired) || 0) * 100 / Number(order.grandTotal)) : getDepositPercent())}% من إجمالي الطلب)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
+        : `لإتمام حجز القطع، يرجى تحويل <strong class="text-rose-readable">ديبوزت ${Number(order.depositRequired) || 0} ج.م (${(typeof order.depositPercent === "number" && Number.isFinite(order.depositPercent)) ? Number(order.depositPercent) : (Number(order.grandTotal) > 0 ? Math.round((Number(order.depositRequired) || 0) * 100 / Number(order.grandTotal)) : getDepositPercent())}% من إجمالي المنتجات بعد الخصم دون الشحن)</strong> وإرسال الفاتورة وصورة التحويل (سكرين شوت) عبر زر واتساب بالأسفل.`;
       const _chip = document.getElementById("modal-order-status-chip");
       if (_chip) _chip.textContent = _noDeposit ? "قيد المراجعة — الدفع عند الاستلام" : "قيد المراجعة — بانتظار الديبوزت";
       const _note = document.getElementById("modal-order-status-note");
@@ -6565,6 +6643,21 @@
         : "هنأكد طلبك أول ما يوصلنا تحويل الديبوزت، وهنبعتلك رسالة واتساب بالتأكيد. احتفظي برقم الطلب للمتابعة.";
       const _payBox = document.getElementById("modal-payment-details");
       if (_payBox) _payBox.classList.toggle("hidden", _noDeposit);
+      // v73: say the shipping state plainly on the success screen — pending
+      // is never dressed up as 0/free, free is explicit, a real fee (old
+      // Worker) is shown as charged.
+      const _shipNote = document.getElementById("modal-shipping-note");
+      if (_shipNote) {
+        const _st = orderShippingState(order);
+        _shipNote.textContent = _st.kind === "pending"
+          ? `🚚 الشحن حسب محافظتك (${order.governorate || ""}) وهيتحدد ويتأكد معاكي على واتساب بعد الطلب، وهيتضاف للمتبقي عند الاستلام. الإجمالي الحالي دون الشحن.`
+          : _st.kind === "free"
+            ? "🚚 شحن طلبك مجاني 🎉 — مش هيتضاف أي شحن بعد الطلب."
+            : _st.kind === "amount"
+              ? `🚚 مصاريف الشحن: ${_st.amount} ج.م (داخلة في إجمالي الطلب).`
+              : "";
+        _shipNote.classList.toggle("hidden", !_shipNote.textContent);
+      }
 
       const linkEl = document.getElementById("modal-whatsapp-launch-link");
       if (linkEl) linkEl.href = waUrl;
@@ -6623,15 +6716,15 @@
           <div style="font-size:13px; line-height:2; margin-top:14px; border-top:1px solid #ccc; padding-top:10px;">
             <div>إجمالي المنتجات: <strong>${_n(order.subtotal)} ج.م</strong></div>
             ${_n(order.discount) > 0 ? `<div>خصم كود ${escapeHtml(order.promoCode || "")}: <strong>-${_n(order.discount)} ج.م</strong></div>` : ""}
-            <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${_n(order.shipping) > 0 ? _n(order.shipping) + " ج.م" : (order.shipping != null && String(order.shipping).trim() !== "" && Number.isFinite(Number(order.shipping)) ? "مجاني" : "غير محدد")}</strong></div>
-            <div>الإجمالي الكلي: <strong>${_n(order.grandTotal)} ج.م</strong></div>
+            <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${escapeHtml(orderShippingText(order))}</strong></div>
+            <div>${orderShippingState(order).kind === "pending" ? "الإجمالي دون الشحن" : "الإجمالي الكلي"}: <strong>${_n(order.grandTotal)} ج.م</strong>${orderShippingState(order).kind === "pending" ? " (الشحن هيتضاف للمتبقي بعد تأكيده على واتساب)" : ""}</div>
             ${isOrderPaidInFull(order)
-              ? `<div>✅ خالص — مدفوع بالكامل: <strong>${_n(order.amountPaid ?? order.grandTotal)} ج.م</strong></div>
-            <div>المتبقي: <strong>0 ج.م</strong></div>`
+              ? `<div>✅ خالص — المدفوع: <strong>${_n(order.amountPaid ?? order.grandTotal)} ج.م</strong></div>
+            <div>المتبقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
               : (Number(order.depositRequired) > 0
-                ? `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? _n(order.depositPercent) : (Number(order.grandTotal) > 0 ? Math.round(_n(order.depositRequired) * 100 / _n(order.grandTotal)) : getDepositPercent())}% — ${escapeHtml(order.depositMethod)}): <strong>${_n(order.depositRequired)} ج.م</strong></div>
-            <div>المتبقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م</strong></div>`
-                : `<div>بدون ديبوزت — الدفع بالكامل عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م</strong></div>`)}
+                ? `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? _n(order.depositPercent) : (Number(order.grandTotal) > 0 ? Math.round(_n(order.depositRequired) * 100 / _n(order.grandTotal)) : getDepositPercent())}% من إجمالي المنتجات بعد الخصم دون الشحن — ${escapeHtml(order.depositMethod)}): <strong>${_n(order.depositRequired)} ج.م</strong></div>
+            <div>المتبقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
+                : `<div>بدون ديبوزت — الدفع عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`)}
             ${!isOrderPaidInFull(order) && Number(order.depositRequired) > 0 ? `<div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>` : ""}
           </div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
@@ -9770,8 +9863,10 @@
     const _paidInFullSaving = new Set();
     const _orderMutating = new Set(); // v54: per-order status/delete lock
     const _bostaCreating = new Set(); // v54
-    // v55: one mutation at a time per order across status/delete/paid/Bosta.
-    function _orderBusy(id) { return _orderMutating.has(id) || _paidInFullSaving.has(id) || _bostaCreating.has(id); }
+    const _shippingSaving = new Set(); // v73: recording the actual shipping fee
+    // v55: one mutation at a time per order across status/delete/paid/Bosta
+    // (v73: + shipping recording).
+    function _orderBusy(id) { return _orderMutating.has(id) || _paidInFullSaving.has(id) || _bostaCreating.has(id) || _shippingSaving.has(id); }
     function isOrderPaidInFull(o) { return !!o && o.paidInFull === true; }
     function orderPaidInFullChip(o) {
       return isOrderPaidInFull(o)
@@ -9780,9 +9875,16 @@
     }
     function orderPaymentHtml(o) {
       const saving = _paidInFullSaving.has(o.id);
+      const _shipPending = orderShippingState(o).kind === "pending";
       if (isOrderPaidInFull(o)) {
-        return `<span class="text-emerald-700">مدفوع بالكامل: ${Number(o.amountPaid ?? o.grandTotal) || 0} ج.م</span>
-            <span class="text-plum">المتبقي: 0 ج.م</span>
+        // v73: "خالص" can predate the shipping fee; once shipping is
+        // recorded the remaining is that fee, so show the real remaining,
+        // never a hardcoded 0.
+        const _remPaid = (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
+          ? Number(o.remainingOnDelivery)
+          : Math.max(0, (Number(o.grandTotal) || 0) - (Number(o.amountPaid ?? o.grandTotal) || 0));
+        return `<span class="text-emerald-700">المدفوع: ${Number(o.amountPaid ?? o.grandTotal) || 0} ج.م</span>
+            <span class="text-plum">المتبقي عند الاستلام: ${_remPaid} ج.م${_shipPending ? " + الشحن لاحقًا" : ""}</span>
             <button type="button" ${saving ? "disabled" : ""} onclick="undoOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-white border border-blush-border text-plum-muted text-[11px] font-extrabold cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "إلغاء خالص"}</button>`;
       }
       const button = orderStatusOf(o) === "cancelled" ? "" :
@@ -9791,9 +9893,108 @@
         ? Number(o.remainingOnDelivery)
         : Math.max(0, (Number(o.grandTotal) || 0) - (Number(o.depositRequired) || 0));
       return `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${Number(o.depositRequired) || 0} ج.م</span>
-            <span class="text-plum">المتبقي عند الاستلام: ${_remainingShown} ج.م</span>
+            <span class="text-plum">المتبقي عند الاستلام: ${_remainingShown} ج.م${_shipPending ? " + الشحن لاحقًا" : ""}</span>
             ${button}`;
     }
+    // v73: record the actual shipping fee on a shippingPending order.
+    // Bosta collects remainingOnDelivery, so this must happen BEFORE the
+    // Bosta shipment is created (creation is blocked while pending).
+    function orderShippingHtml(o) {
+      const st = orderShippingState(o);
+      if (st.kind === "pending") {
+        if (orderStatusOf(o) === "cancelled") {
+          return `<div class="pt-1 text-[11px] font-bold text-plum-muted bg-blush-soft border border-blush-border rounded-xl px-3 py-2">🚚 الشحن ما اتحددش (الطلب ملغي — مفيش تسجيل شحن).</div>`;
+        }
+        const saving = _shippingSaving.has(o.id);
+        return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 space-y-2">
+          <p>🚚 الشحن لسه ما اتحددش — سجّليه هنا قبل إنشاء شحنة بوسطة عشان مبلغ التحصيل عند الاستلام يشمله.${o.bostaTrackingNumber ? " تنبيه: شحنة بوسطة للطلب ده اتعملت بالفعل، والتسجيل هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة." : ""}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5">مبلغ الشحن (ج.م):
+              <input type="text" inputmode="decimal" data-ship-input="${escapeHtml(o.id)}" id="ship-input-${escapeHtml(o.id)}" placeholder="مثال: 65" ${saving ? "disabled" : ""} class="w-24 rounded-lg border border-amber-300 bg-white px-2 py-1.5 text-xs font-extrabold text-plum focus:outline-none focus:border-rosegold" />
+            </label>
+            <button type="button" ${saving ? "disabled" : ""} onclick="registerOrderShipping('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-extrabold hover:bg-amber-700 transition-colors cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "تسجيل الشحن"}</button>
+          </div>
+        </div>`;
+      }
+      if (st.kind === "amount") {
+        return `<div class="pt-1 text-[11px] font-bold text-plum-muted">🚚 الشحن المسجل: ${st.amount} ج.م</div>`;
+      }
+      if (st.kind === "free") {
+        return `<div class="pt-1 text-[11px] font-bold text-emerald-700">🚚 الشحن: مجاني</div>`;
+      }
+      return "";
+    }
+    window.registerOrderShipping = async function (id) {
+      if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
+      let order = appState.orders.find(o => o.id === id);
+      if (!order || orderShippingState(order).kind !== "pending") { showToast("الطلب ده شحنه مش منتظر تسجيل — راجعيه", "error"); renderAdminOrdersList(); return; }
+      if (orderStatusOf(order) === "cancelled") { showToast("الطلب الملغي ما يتسجلش له شحن", "error"); return; }
+      // Read + validate BEFORE locking/re-rendering, so the typed amount
+      // is never wiped by the lock's re-render.
+      const input = document.getElementById("ship-input-" + id);
+      const rawText = normalizeArabicDigits(input ? input.value : "").replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
+      if (!/^\d+(\.\d{1,2})?$/.test(rawText)) {
+        showToast("اكتبي مبلغ شحن صحيح بالأرقام (صفر أو أكتر، من غير علامة سالب) وبعدين دوسي تسجيل الشحن", "error");
+        if (input) input.focus();
+        return;
+      }
+      const amount = Math.round(Number(rawText) * 100) / 100;
+      if (!Number.isFinite(amount) || amount < 0 || amount > 100000) {
+        showToast("مبلغ الشحن مش مظبوط — راجعي الرقم وحاولي تاني", "error");
+        return;
+      }
+      const base = {
+        grandTotal: Number(order.grandTotal) || 0,
+        shipping: Number(order.shipping) || 0,
+        depositRequired: Number(order.depositRequired) || 0,
+        amountPaid: Number(order.amountPaid ?? order.grandTotal) || 0,
+        paidInFull: isOrderPaidInFull(order)
+      };
+      // Pending orders carry shipping 0, so new grand = old grand + fee;
+      // subtracting any (inconsistent) old fee first avoids double-counting.
+      const newGrandTotal = Math.round((base.grandTotal - base.shipping + amount) * 100) / 100;
+      const newRemaining = Math.max(0, Math.round((newGrandTotal - (base.paidInFull ? base.amountPaid : base.depositRequired)) * 100) / 100);
+      _shippingSaving.add(id); // lock BEFORE confirm, like paid-in-full
+      try {
+        const bostaWarning = order.bostaTrackingNumber
+          ? "\nتنبيه: شحنة بوسطة اتعملت بالفعل، والتسجيل هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة."
+          : "\nسجّلي الشحن قبل إنشاء شحنة بوسطة عشان التحصيل يشمله.";
+        if (!window.confirm(`تأكيد تسجيل شحن الطلب ${order.id}؟\nالشحن: ${amount} ج.م\nالإجمالي: ${base.grandTotal} ← ${newGrandTotal} ج.م\nالمتبقي عند الاستلام هيبقى: ${newRemaining} ج.م${bostaWarning}`)) return;
+        order = appState.orders.find(o => o.id === id) || order; // re-find after confirm
+        if (orderShippingState(order).kind !== "pending" || orderStatusOf(order) === "cancelled" ||
+            (Number(order.grandTotal) || 0) !== base.grandTotal ||
+            (Number(order.depositRequired) || 0) !== base.depositRequired ||
+            isOrderPaidInFull(order) !== base.paidInFull ||
+            (base.paidInFull && (Number(order.amountPaid ?? order.grandTotal) || 0) !== base.amountPaid)) {
+          showToast("بيانات الطلب اتغيرت — راجعيه وسجّلي الشحن من جديد", "error");
+          return;
+        }
+        const snapshot = { ...order };
+        order.shipping = amount;
+        delete order.shippingPending;
+        order.shippingRegisteredAt = Date.now();
+        order.grandTotal = newGrandTotal;
+        order.remainingOnDelivery = newRemaining;
+        // Undoing "خالص" later must restore the remaining WITH shipping.
+        if (base.paidInFull && order.paidInFullPreviousRemaining != null) {
+          order.paidInFullPreviousRemaining = newRemaining;
+        }
+        order.updatedAt = Date.now();
+        persistData();
+        renderAdminOrdersList();
+        const res = await saveOrderWithTimeout(order);
+        if (res !== "ok") {
+          restoreOrderSnapshot(snapshot);
+          showToast("الشحن ما اتحفظش في قاعدة البيانات، فرجع الطلب زي ما كان (الشحن لسه منتظر التسجيل). اتأكدي من النت ودخول الأدمن وحاولي تاني", "error");
+          return;
+        }
+        showToast(`اتسجل شحن الطلب ${order.id}: ${amount} ج.م — الإجمالي ${newGrandTotal} ج.م والمتبقي عند الاستلام ${newRemaining} ج.م`);
+      } catch (e) { console.warn(e); showToast("تعذر تسجيل الشحن — جربي تاني", "error"); }
+      finally {
+        _shippingSaving.delete(id);
+        renderAdminOrdersList();
+      }
+    };
     function restoreOrderSnapshot(snapshot) {
       const idx = appState.orders.findIndex(o => o.id === snapshot.id);
       if (idx >= 0) appState.orders[idx] = snapshot;
@@ -9834,7 +10035,8 @@
       const bostaWarning = order.bostaTrackingNumber
         ? "\nتنبيه: شحنة بوسطة للطلب ده اتعملت بالفعل، والتعليم هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة."
         : "";
-      if (!window.confirm(`تأكيد: الطلب ${order.id} اتدفع بالكامل؟\nإجمالي الطلب: ${total} ج.م\nالمتبقي هيبقى: 0 ج.م${bostaWarning}`)) return;
+      const _shipPendingWarn = orderShippingState(order).kind === "pending";
+      if (!window.confirm(`تأكيد: الطلب ${order.id} اتدفع بالكامل؟\n${_shipPendingWarn ? "إجمالي الطلب دون الشحن" : "إجمالي الطلب"}: ${total} ج.م\n${_shipPendingWarn ? "تنبيه: الشحن لسه ما اتحددش — خالص هنا على الإجمالي دون الشحن، والمتبقي هيبقى مبلغ الشحن بعد تسجيله من بطاقة الطلب." : "المتبقي هيبقى: 0 ج.م"}${bostaWarning}`)) return;
       order = appState.orders.find(o => o.id === id) || order; // v56: re-find after confirm
       if (isOrderPaidInFull(order) || orderStatusOf(order) === "cancelled") { showToast("حالة الطلب اتغيرت — راجعيه قبل التعليم", "error"); return; }
       total = Number(order.grandTotal) || 0;
@@ -9911,7 +10113,10 @@
           <span class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-extrabold">🚚 بوسطة: ${escapeHtml(o.bostaTrackingNumber)}</span>
         </div>`;
       }
-      if (o && isOrderPaidInFull(o) && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
+      if (o && orderShippingState(o).kind === "pending" && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
+        return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🚚 إنشاء شحنة بوسطة مقفول لحد ما تسجّلي الشحن من بطاقة الطلب، عشان مبلغ التحصيل عند الاستلام يشمل الشحن.</div>`;
+      }
+      if (o && isOrderPaidInFull(o) && !(Number(o.remainingOnDelivery) > 0) && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
         return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🚚 إنشاء شحنة بوسطة مقفول للطلب الخالص، عشان المندوب ما يحصّلش مبلغ اتدفع بالفعل. اشحنيه يدويًا بمبلغ تحصيل 0.</div>`;
       }
       if (o && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
@@ -9926,6 +10131,10 @@
     function renderAdminOrdersList() {
       const container = document.getElementById("admin-orders-list");
       if (!container) return;
+      // v73: a re-render (e.g. an orders snapshot) must not wipe a shipping
+      // amount the admin is in the middle of typing.
+      const _shipInputValues = {};
+      container.querySelectorAll("[data-ship-input]").forEach(el => { _shipInputValues[el.getAttribute("data-ship-input")] = el.value; });
 
       if (appState.orders.length === 0) {
         container.innerHTML = `
@@ -9961,7 +10170,7 @@
           <p class="text-plum-muted"><strong class="text-plum">العنوان:</strong> ${escapeHtml(o.governorate)} - ${escapeHtml(o.address)}</p>
           <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${Number(i.qty) || 0}`).join(" • ")}</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-extrabold">
-            <span class="text-plum">الإجمالي: ${Number(o.grandTotal) || 0} ج.م</span>
+            <span class="text-plum">${orderShippingState(o).kind === "pending" ? "الإجمالي دون الشحن" : "الإجمالي"}: ${Number(o.grandTotal) || 0} ج.م</span>
             ${orderPaymentHtml(o)}
             <label class="flex items-center gap-1.5 text-[11px] font-bold text-plum-muted">تحديث الحالة:
               <select aria-label="حالة الطلب ${escapeHtml(o.id)}" ${_orderMutating.has(o.id) ? "disabled" : ""} onchange="setOrderStatus('${escapeJsStr(o.id)}', this.value)" class="rounded-lg border border-blush-border bg-white px-2 py-1 text-[11px] font-bold text-plum cursor-pointer">
@@ -9969,9 +10178,14 @@
               </select>
             </label>
           </div>
+          ${orderShippingHtml(o)}
           ${bostaShipmentHtml(o)}
         </div>
       `).join("");
+      container.querySelectorAll("[data-ship-input]").forEach(el => {
+        const v = _shipInputValues[el.getAttribute("data-ship-input")];
+        if (v) el.value = v;
+      });
     }
 
 
@@ -10014,7 +10228,7 @@
       const r = {
         period, count: included.length, total: 0, average: 0,
         depositCollected: 0, depositPending: 0, remainingOnDelivery: 0,
-        paidInFullCount: 0, paidInFullValue: 0,
+        paidInFullCount: 0, paidInFullValue: 0, shippingPendingCount: 0,
         cancelledCount, undatedCount, products: [], governorates: []
       };
       const prodMap = new Map(), govMap = new Map();
@@ -10022,9 +10236,15 @@
         const total = _salesNum(o.grandTotal);
         r.total += total;
         const status = orderStatusOf(o);
+        if (orderShippingState(o).kind === "pending") r.shippingPendingCount++;
         if (isOrderPaidInFull(o)) {
           r.paidInFullCount++;
           r.paidInFullValue += _salesNum(o.amountPaid ?? o.grandTotal);
+          // v73: shipping recorded after "خالص" leaves a real remaining.
+          if (status !== "delivered") {
+            r.remainingOnDelivery += (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
+              ? Number(o.remainingOnDelivery) : Math.max(0, total - _salesNum(o.amountPaid ?? o.grandTotal));
+          }
         } else {
           const dep = _salesNum(o.depositRequired);
           if (status === "pending") r.depositPending += dep; else r.depositCollected += dep;
@@ -10108,6 +10328,7 @@
             ${moneyRow("عربون لسه منتظر", _salesFmt(sel.depositPending), "قيد المراجعة")}
             ${moneyRow("متبقي عند الاستلام", _salesFmt(sel.remainingOnDelivery), "طلبات لسه ما اتسلمتش")}
             ${moneyRow("خالص — مدفوع بالكامل", _salesFmt(sel.paidInFullValue), sel.paidInFullCount + " طلب")}
+            ${sel.shippingPendingCount ? moneyRow("طلبات شحنها لسه ما اتسجلش", sel.shippingPendingCount + " طلب", "إجماليها ومتبقيها دون الشحن لحد التسجيل") : ""}
             ${sel.cancelledCount ? moneyRow("طلبات ملغية مستبعدة", sel.cancelledCount + " طلب") : ""}
             ${sel.undatedCount ? moneyRow("طلبات بدون تاريخ", sel.undatedCount + " طلب", "تظهر في «الكل» بس") : ""}
           </div>
@@ -10285,6 +10506,10 @@
       // v56: explicit confirm with order + COD before any shipment exists.
       const _bOrder = appState.orders.find(o => o.id === orderId);
       if (!_bOrder) return;
+      if (orderShippingState(_bOrder).kind === "pending") {
+        showToast("سجّلي الشحن من بطاقة الطلب الأول قبل إنشاء شحنة بوسطة، عشان مبلغ التحصيل يشمل الشحن", "error");
+        return;
+      }
       const _cod = Number(_bOrder.remainingOnDelivery) || 0;
       if (!window.confirm(`تأكيد إنشاء شحنة بوسطة حقيقية للطلب ${_bOrder.id}؟\nالعميلة: ${_bOrder.customerName || ""} — ${_bOrder.governorate || ""}\nالمبلغ اللي المندوب هيحصّله عند الاستلام: ${_cod} ج.م\nدوسي موافق بس لو الطلب جاهز للشحن فعلًا.`)) return;
       _bostaCreating.add(orderId); renderAdminOrdersList();
@@ -10301,7 +10526,11 @@
         showToast(`الطلب ده له شحنة بوسطة أصلًا — رقم التتبع ${order.bostaTrackingNumber}. ما تعمليش شحنة تانية.`, "error");
         return;
       }
-      if (isOrderPaidInFull(order)) {
+      if (orderShippingState(order).kind === "pending") {
+        showToast("سجّلي الشحن من بطاقة الطلب الأول قبل إنشاء شحنة بوسطة، عشان مبلغ التحصيل يشمل الشحن", "error");
+        return;
+      }
+      if (isOrderPaidInFull(order) && !(Number(order.remainingOnDelivery) > 0)) {
         showToast("الطلب خالص ومدفوع بالكامل — إنشاء شحنة بوسطة من هنا مقفول عشان المندوب ما يحصّلش الفلوس تاني. اشحنيه يدويًا بمبلغ تحصيل 0", "error");
         return;
       }
@@ -10433,10 +10662,11 @@
         return;
       }
       const st = ORDER_STATUSES[status] || ORDER_STATUSES.pending;
+      const _trackPending = order && orderShippingState(order).kind === "pending";
       const totalsLine = order
         ? (isOrderPaidInFull(order)
-          ? `<p class="font-extrabold text-emerald-700">✅ خالص — مدفوع بالكامل: ${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م — المتبقي: 0 ج.م</p>`
-          : `<p class="font-extrabold text-plum">الإجمالي: ${Number(order.grandTotal) || 0} ج.م — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.depositRequired) || 0))} ج.م</p>`)
+          ? `<p class="font-extrabold text-emerald-700">✅ خالص — المدفوع: ${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.amountPaid ?? order.grandTotal) || 0))} ج.م${_trackPending ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</p>`
+          : `<p class="font-extrabold text-plum">${_trackPending ? "الإجمالي دون الشحن" : "الإجمالي"}: ${Number(order.grandTotal) || 0} ج.م — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.depositRequired) || 0))} ج.م${_trackPending ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</p>`)
         : `<p class="text-plum-muted">لو محتاجة تفاصيل الطلب كلمينا واتساب.</p>`;
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
