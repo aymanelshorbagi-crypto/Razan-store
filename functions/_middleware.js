@@ -29,6 +29,10 @@ const FIRESTORE_TIMEOUT_MS = 2500;
 // Light fields only. "images" is included because older products may only
 // have an https URL there (thumbnail can be a data: URI); we take the first
 // https entry and ignore the rest.
+// v74: "images" is NOT in the first mask — a legacy product could carry
+// megabytes of base64 there and the edge would pull it all just to find
+// one https URL. It is fetched in a second masked read only when
+// image/thumbnail yield no https URL (see fetchProduct).
 const FIELD_MASK = [
   "name",
   "price",
@@ -36,7 +40,6 @@ const FIELD_MASK = [
   "stock",
   "description",
   "image",
-  "images",
   "thumbnail",
 ];
 const PRODUCT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -130,7 +133,7 @@ export function buildOgTags(product, productId) {
     ? cleanText(priceText + " ج.م — " + desc, 200)
     : cleanText(
         priceText +
-          " ج.م — ديبوزت 25% والباقي عند الاستلام، شحن لكل المحافظات. اطلبي من متجر رزان.",
+          " ج.م — ديبوزت بسيط والباقي عند الاستلام، شحن لكل المحافظات. اطلبي من متجر رزان.",
         200
       );
   const title = name + " | RAZAN رزان";
@@ -181,9 +184,9 @@ export function buildHeadSnippet(tags) {
 // Firestore read (public REST, masked, short timeout, short edge cache)
 // ---------------------------------------------------------------------------
 
-async function fetchProduct(productId) {
+async function fetchProductFields(productId, fields) {
   const params = new URLSearchParams();
-  for (const field of FIELD_MASK) params.append("mask.fieldPaths", field);
+  for (const field of fields) params.append("mask.fieldPaths", field);
   const url =
     "https://firestore.googleapis.com/v1/projects/" +
     PROJECT_ID +
@@ -210,6 +213,17 @@ async function fetchProduct(productId) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchProduct(productId) {
+  const product = await fetchProductFields(productId, FIELD_MASK);
+  if (!product) return null;
+  if (pickHttpsImage(product)) return product;
+  // No https image in the light fields: one extra masked read for the
+  // images array only, so OG still finds a photo on older products.
+  const extra = await fetchProductFields(productId, ["images"]);
+  if (extra && Array.isArray(extra.images)) product.images = extra.images;
+  return product;
 }
 
 // ---------------------------------------------------------------------------
@@ -268,16 +282,17 @@ export async function onRequest(context) {
     .on('meta[property="og:description"]', setContent(tags.description))
     .on('meta[property="og:url"]', setContent(tags.url))
     .on('meta[property="og:image"]', setContent(tags.image))
-    // The static 1200x630 size hints describe og-image.jpg, not the product
-    // photo — drop them so crawlers measure the real image.
+    // The static 1200x630 size hints describe og-image.jpg. Drop them only
+    // for a real product photo; when the fallback default image is used
+    // they are correct and stay.
     .on('meta[property="og:image:width"]', {
       element(el) {
-        el.remove();
+        if (tags.image !== DEFAULT_IMAGE) el.remove();
       },
     })
     .on('meta[property="og:image:height"]', {
       element(el) {
-        el.remove();
+        if (tags.image !== DEFAULT_IMAGE) el.remove();
       },
     })
     .on('meta[name="twitter:card"]', setContent("summary_large_image"))
