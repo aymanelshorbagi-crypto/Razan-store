@@ -1,0 +1,293 @@
+// Cloudflare Pages Function (middleware): dynamic Open Graph / Twitter /
+// JSON-LD tags for product deep links (/?product=<id>) on razan-store.pages.dev.
+//
+// Why middleware: the store is a single static index.html, so WhatsApp /
+// Facebook / Telegram crawlers (which do not run JS) always saw the generic
+// store OG tags. This intercepts ONLY the root document when a product id is
+// present, reads that one product from the public Firestore REST API with a
+// field mask (light fields only), and rewrites the meta tags in flight with
+// HTMLRewriter. Everything else passes through untouched — including
+// /sitemap.xml, which is served by functions/sitemap.xml.js (more specific
+// route wins; this middleware also explicitly skips non-root paths).
+//
+// Safety rules:
+// - Draft products (status === "draft"), price <= 0, missing name, missing
+//   document, Firestore error or timeout => the original page, unchanged.
+//   (Mirrors the storefront's own isVisibleCatalogProduct check.)
+// - Only https image URLs are used; data: URIs never go into OG tags.
+// - All product text is escaped before it lands in an attribute or JSON-LD.
+// - No secrets: razan_products is publicly readable by design (storefront
+//   catalog), and only the masked fields below are requested.
+//
+// Upload: place this file at functions/_middleware.js in the Pages project
+// root, next to the existing functions/sitemap.xml.js.
+
+const PROJECT_ID = "razan-store-7585a";
+const SITE_ORIGIN = "https://razan-store.pages.dev";
+const DEFAULT_IMAGE = SITE_ORIGIN + "/og-image.jpg";
+const FIRESTORE_TIMEOUT_MS = 2500;
+// Light fields only. "images" is included because older products may only
+// have an https URL there (thumbnail can be a data: URI); we take the first
+// https entry and ignore the rest.
+const FIELD_MASK = [
+  "name",
+  "price",
+  "status",
+  "stock",
+  "description",
+  "image",
+  "images",
+  "thumbnail",
+];
+const PRODUCT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+
+// ---------------------------------------------------------------------------
+// Pure helpers (exported for tests; no Workers APIs in this section)
+// ---------------------------------------------------------------------------
+
+export function escapeAttr(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function cleanText(value, maxLen) {
+  const text = String(value == null ? "" : value)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= maxLen) return text;
+  return text.slice(0, maxLen - 1).trimEnd() + "…";
+}
+
+// Firestore REST typed value -> plain JS value (only the shapes we mask for).
+function unwrapValue(v) {
+  if (!v || typeof v !== "object") return undefined;
+  if (typeof v.stringValue === "string") return v.stringValue;
+  if (typeof v.integerValue === "string") return Number(v.integerValue);
+  if (typeof v.doubleValue === "number") return v.doubleValue;
+  if (typeof v.booleanValue === "boolean") return v.booleanValue;
+  if (v.arrayValue && Array.isArray(v.arrayValue.values)) {
+    return v.arrayValue.values.map(unwrapValue);
+  }
+  return undefined;
+}
+
+// Firestore REST document JSON -> plain product object, or null.
+export function parseFirestoreProduct(doc) {
+  if (!doc || typeof doc !== "object" || !doc.fields) return null;
+  const f = doc.fields;
+  return {
+    name: unwrapValue(f.name),
+    price: unwrapValue(f.price),
+    status: unwrapValue(f.status),
+    stock: unwrapValue(f.stock),
+    description: unwrapValue(f.description),
+    image: unwrapValue(f.image),
+    images: unwrapValue(f.images),
+    thumbnail: unwrapValue(f.thumbnail),
+  };
+}
+
+export function pickHttpsImage(product) {
+  const candidates = [];
+  if (product) {
+    candidates.push(product.image);
+    if (Array.isArray(product.images)) candidates.push(...product.images);
+    candidates.push(product.thumbnail);
+  }
+  for (const c of candidates) {
+    if (typeof c !== "string" || c.length > 2048) continue;
+    try {
+      const u = new URL(c.trim());
+      if (u.protocol === "https:") return u.href;
+    } catch {
+      // Not a URL (e.g. a data: URI or junk) — skip it.
+    }
+  }
+  return null;
+}
+
+// Returns the tag set for a product, or null when the product must not be
+// exposed in OG tags (draft / no price / no name) — caller serves the
+// original page unchanged in that case.
+export function buildOgTags(product, productId) {
+  if (!product || typeof product !== "object") return null;
+  const name = cleanText(product.name, 90);
+  const price = Number(product.price);
+  if (!name) return null;
+  if (product.status === "draft") return null;
+  if (!Number.isFinite(price) || price <= 0) return null;
+
+  const url = SITE_ORIGIN + "/?product=" + encodeURIComponent(productId);
+  const image = pickHttpsImage(product) || DEFAULT_IMAGE;
+  const priceText = Number.isInteger(price) ? String(price) : price.toFixed(2);
+  const desc = cleanText(product.description, 160);
+  const description = desc
+    ? cleanText(priceText + " ج.م — " + desc, 200)
+    : cleanText(
+        priceText +
+          " ج.م — ديبوزت 25% والباقي عند الاستلام، شحن لكل المحافظات. اطلبي من متجر رزان.",
+        200
+      );
+  const title = name + " | RAZAN رزان";
+  const availability =
+    Number(product.stock) > 0
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock";
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: name,
+    description: description,
+    image: image,
+    url: url,
+    offers: {
+      "@type": "Offer",
+      url: url,
+      priceCurrency: "EGP",
+      price: price,
+      availability: availability,
+    },
+  };
+
+  return { title, description, image, url, price, priceText, availability, jsonLd };
+}
+
+// Extra tags that do not exist in the static HTML and are appended to <head>.
+// Every interpolated value is attribute-escaped; the JSON-LD payload has
+// "<" escaped so product text can never break out of the <script> element.
+export function buildHeadSnippet(tags) {
+  const json = JSON.stringify(tags.jsonLd)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+  return (
+    '<meta property="product:price:amount" content="' +
+    escapeAttr(tags.priceText) +
+    '" />' +
+    '<meta property="product:price:currency" content="EGP" />' +
+    '<script type="application/ld+json">' +
+    json +
+    "</script>"
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Firestore read (public REST, masked, short timeout, short edge cache)
+// ---------------------------------------------------------------------------
+
+async function fetchProduct(productId) {
+  const params = new URLSearchParams();
+  for (const field of FIELD_MASK) params.append("mask.fieldPaths", field);
+  const url =
+    "https://firestore.googleapis.com/v1/projects/" +
+    PROJECT_ID +
+    "/databases/(default)/documents/razan_products/" +
+    encodeURIComponent(productId) +
+    "?" +
+    params.toString();
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FIRESTORE_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+      // Public catalog data; a 2-minute edge cache keeps crawler bursts off
+      // Firestore. Worst case a just-published product shows generic OG for
+      // up to 2 minutes — the page itself is never cached by this.
+      cf: { cacheTtl: 120, cacheEverything: true },
+    });
+    if (!res.ok) return null; // 404 = no such product; anything else = fall back
+    return parseFirestoreProduct(await res.json());
+  } catch {
+    return null; // timeout / network / bad JSON — serve the page unchanged
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Middleware entry point
+// ---------------------------------------------------------------------------
+
+export async function onRequest(context) {
+  const { request } = context;
+
+  // Only the root HTML document with a product id is rewritten. Every other
+  // path (assets, /sitemap.xml, /404.html, ...) and every non-GET request
+  // passes straight through.
+  if (request.method !== "GET") return context.next();
+  const url = new URL(request.url);
+  if (url.pathname !== "/" && url.pathname !== "/index.html") {
+    return context.next();
+  }
+  const productId =
+    url.searchParams.get("product") ||
+    url.searchParams.get("productId") ||
+    url.searchParams.get("p");
+  if (!productId || !PRODUCT_ID_RE.test(productId)) return context.next();
+
+  // Fetch the product and the static page in parallel so the rewrite adds
+  // at most the Firestore round-trip, never a serial wait.
+  const [product, response] = await Promise.all([
+    fetchProduct(productId),
+    context.next(),
+  ]);
+
+  const tags = buildOgTags(product, productId);
+  if (!tags) return response;
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("text/html")) return response;
+
+  const setContent = (value) => ({
+    element(el) {
+      el.setAttribute("content", value);
+    },
+  });
+
+  return new HTMLRewriter()
+    .on("title", {
+      element(el) {
+        el.setInnerContent(tags.title);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute("href", tags.url);
+      },
+    })
+    .on('meta[name="description"]', setContent(tags.description))
+    .on('meta[property="og:type"]', setContent("product"))
+    .on('meta[property="og:title"]', setContent(tags.title))
+    .on('meta[property="og:description"]', setContent(tags.description))
+    .on('meta[property="og:url"]', setContent(tags.url))
+    .on('meta[property="og:image"]', setContent(tags.image))
+    // The static 1200x630 size hints describe og-image.jpg, not the product
+    // photo — drop them so crawlers measure the real image.
+    .on('meta[property="og:image:width"]', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .on('meta[property="og:image:height"]', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .on('meta[name="twitter:card"]', setContent("summary_large_image"))
+    .on('meta[name="twitter:title"]', setContent(tags.title))
+    .on('meta[name="twitter:description"]', setContent(tags.description))
+    .on('meta[name="twitter:image"]', setContent(tags.image))
+    .on("head", {
+      element(el) {
+        el.append(buildHeadSnippet(tags), { html: true });
+      },
+    })
+    .transform(response);
+}
