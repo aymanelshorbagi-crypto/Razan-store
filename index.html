@@ -1563,7 +1563,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v66</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v67</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1757,6 +1757,8 @@
               <option value="إكسسوارات">إكسسوارات</option>
               <option value="ملابس">ملابس</option>
               <option value="مكياج">مكياج</option>
+              <option value="سليبرز">سليبرز</option>
+              <option value="مجات">مجات</option>
               <option value="العروض">العروض</option>
             </select>
             <button type="button" id="bulk-prod-btn" onclick="handleBulkAddProducts()" class="ms-auto px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60">إضافة الكل للمتجر</button>
@@ -1778,6 +1780,8 @@
                 <option value="إكسسوارات">إكسسوارات</option>
                 <option value="ملابس">ملابس</option>
                 <option value="مكياج">مكياج</option>
+                <option value="سليبرز">سليبرز</option>
+                <option value="مجات">مجات</option>
                 <option value="العروض">العروض</option>
               </select>
             </div>
@@ -1956,6 +1960,8 @@
             <option value="إكسسوارات">إكسسوارات</option>
             <option value="ملابس">ملابس</option>
             <option value="مكياج">مكياج</option>
+            <option value="سليبرز">سليبرز</option>
+            <option value="مجات">مجات</option>
             <option value="العروض">العروض</option>
           </select>
         </div>
@@ -2414,7 +2420,7 @@
     // post published after that choice imports even if v21 is uploaded
     // later, while older posts already represented in the store do not.
     const FACEBOOK_AUTO_DRAFT_BASELINE = "2026-12-18T02:03:50.000Z";
-    const FACEBOOK_DRAFT_CATEGORIES = ["بيجامات", "إكسسوارات", "ملابس", "مكياج", "العروض"];
+    const FACEBOOK_DRAFT_CATEGORIES = ["بيجامات", "إكسسوارات", "ملابس", "مكياج", "سليبرز", "مجات", "العروض"];
     const FACEBOOK_IMPORTED_POST_IDS_CAP = 500;
 
     function mergeFacebookImportedPostIds(...lists) {
@@ -3235,7 +3241,7 @@
     // =========================================================================
     // 7. MAIN CATALOG FILTER TABS & PRODUCT GRID RENDERING
     // =========================================================================
-    const FILTER_TABS = ["الكل", "بيجامات", "إكسسوارات", "ملابس", "مكياج", "العروض"];
+    const FILTER_TABS = ["الكل", "بيجامات", "إكسسوارات", "ملابس", "مكياج", "سليبرز", "مجات", "العروض"];
 
     function renderCategoryTabs() {
       const container = document.getElementById("category-tabs");
@@ -3452,6 +3458,8 @@
         "إكسسوارات": "قسم الإكسسوارات المطلية",
         "ملابس": "قسم الملابس",
         "مكياج": "قسم المكياج",
+        "سليبرز": "قسم السليبرز",
+        "مجات": "قسم المجات",
         "العروض": "الأكثر طلباً وعروض التوفير"
       };
       if (heading) heading.textContent = headingMap[appState.selectedCategory] || "منتجات رزان";
@@ -8482,11 +8490,12 @@
       const inp = document.getElementById("add-prod-sizes");
       if (!inp) return;
       // v56: never overwrite sizes she typed herself.
-      const _defaults = ["S, M, L, XL", "مقاس موحد", ""];
+      const _defaults = ["S, M, L, XL", "مقاس موحد", "37, 38, 39, 40, 41", ""];
       if (inp.value.trim() && !_defaults.includes(inp.value.trim())) return;
       if (cat === "بيجامات") inp.value = "S, M, L, XL";
       else if (cat === "إكسسوارات") inp.value = "مقاس موحد";
-      else if (cat === "مكياج" || cat === "العروض") inp.value = "مقاس موحد";
+      else if (cat === "سليبرز") inp.value = "37, 38, 39, 40, 41";
+      else if (cat === "مكياج" || cat === "مجات" || cat === "العروض") inp.value = "مقاس موحد";
       else inp.value = "S, M, L, XL";
     };
 
@@ -8884,11 +8893,12 @@
     };
 
     // ---- إضافة جماعية: سطر لكل منتج، الأجزاء بـ | أو Tab (لصق من إكسيل/نوتس) ----
-    const BULK_CATEGORIES = ["بيجامات", "إكسسوارات", "ملابس", "مكياج", "العروض"];
+    const BULK_CATEGORIES = ["بيجامات", "إكسسوارات", "ملابس", "مكياج", "سليبرز", "مجات", "العروض"];
     const BULK_MAX_LINES = 50;
     function bulkNormAr(str) { return String(str || "").replace(/[أإآ]/g, "ا").trim(); }
     function bulkDefaultSizes(cat) {
-      return (cat === "إكسسوارات" || cat === "مكياج") ? ["مقاس موحد"] : ["S", "M", "L", "XL"];
+      if (cat === "سليبرز") return ["37", "38", "39", "40", "41"];
+      return (cat === "إكسسوارات" || cat === "مكياج" || cat === "مجات") ? ["مقاس موحد"] : ["S", "M", "L", "XL"];
     }
     // Pure parser: returns { items, problems }. A bad line never blocks the good ones.
     function parseBulkProducts(text, defaultCat, existingKeys) {
