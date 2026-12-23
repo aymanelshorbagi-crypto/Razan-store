@@ -150,10 +150,8 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- EmailJS is loaded on demand (see ensureEmailJs in the script below): it is
-       only needed when an order notification is actually sent, so shoppers never
-       download it and no third-party script is wired before that moment.
-       Configured in Admin > Settings. -->
+  <!-- v72: order email is sent server-side by the Order Worker. The site
+       loads no email library and holds no email keys. -->
   <script>
     /* RAZAN dark mode: saved choice wins, otherwise respect device preference */
     (function () { try { var s = localStorage.getItem('razan_theme'); var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; if (dark) document.documentElement.classList.add('dark'); } catch (e) {} })();
@@ -872,12 +870,24 @@
       </div>
     </section>
 
+    <!-- v71: FLYERS (admin-managed, hidden when empty) -->
+    <section id="flyers-section" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="فلايرات العروض">
+      <div class="border-t border-blush-border pt-7">
+        <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">فلايرات العروض</h2>
+        <p class="text-[11px] sm:text-xs text-plum-muted mt-0.5 mb-4">أحدث عروض رزان في صور، دوسي على أي فلاير عشان يكبر</p>
+        <div id="flyers-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5"></div>
+      </div>
+    </section>
+    <div id="flyer-lightbox" class="hidden fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-3" onclick="this.classList.add('hidden')" role="dialog" aria-label="فلاير مكبر">
+      <img id="flyer-lightbox-img" alt="فلاير عروض رزان مكبر" class="max-w-full max-h-full rounded-2xl">
+    </div>
+
     <!-- v63: EXCHANGE POLICY -->
     <section id="exchange-policy" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="سياسة الاستبدال والإرجاع">
       <div class="border-t border-blush-border pt-7">
         <h2 class="font-amiri text-2xl sm:text-4xl font-bold text-plum">سياسة الاستبدال والإرجاع</h2>
         <p class="text-xs sm:text-sm text-plum-muted mt-1">عشان تطلبي وإنتي مطمئنة، دي قواعد الاستبدال والإرجاع عندنا بكل وضوح:</p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mt-4">
           <div class="bg-white rounded-2xl border border-blush-border p-4 sm:p-5 shadow-sm">
             <h3 class="text-sm font-extrabold text-plum mb-1.5">🔄 استبدال مقاس أو لون</h3>
             <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">تقدري تستبدلي المقاس أو اللون خلال <strong class="text-plum">14 يوم</strong> من الاستلام، بشرط المنتج يكون بحالته الأصلية ومن غير استخدام. شحن الاستبدال على العميلة.</p>
@@ -889,6 +899,10 @@
           <div class="bg-white rounded-2xl border border-blush-border p-4 sm:p-5 shadow-sm">
             <h3 class="text-sm font-extrabold text-plum mb-1.5">💎 الإكسسوارات</h3>
             <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">الإكسسوارات لا تُسترجع ولا تُستبدل إلا لو فيها <strong class="text-plum">عيب تصنيع</strong>، وده حفاظًا على النظافة وسلامة كل عميلاتنا.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-blush-border p-4 sm:p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold text-plum mb-1.5">☕ المجات</h3>
+            <p class="text-xs sm:text-sm text-plum-muted leading-relaxed">لو وصلك المج مكسور، صوّريه وهو لسه في تغليفه وابعتيلنا الصورة على واتساب <strong class="text-plum">في نفس يوم الاستلام</strong>، وهنبدّله أو نرجّعلك فلوسه.</p>
           </div>
         </div>
         <p class="text-xs sm:text-sm text-plum-muted mt-3">وكمان ليكي حق معاينة الشحنة قدام المندوب قبل دفع المبلغ المتبقي. لأي استبدال، كلمينا على واتساب برقم الطلب وهنرتب معاكي كل حاجة.</p>
@@ -915,12 +929,12 @@
           </div>
           <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
             <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-4" onclick="toggleFaq(this)"><span>الشحن بياخد قد إيه وبكام؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
-            <div id="faq-panel-4" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">الشرقية: 50 ج.م (24–48 ساعة). القاهرة والجيزة: 60 ج.م (2–3 أيام عمل). الإسكندرية ومحافظات الدلتا: 65 ج.م (2–3 أيام عمل). الصعيد ومدن القناة والمحافظات الحدودية: 75 ج.م (3–4 أيام عمل).
-والشحن مجاني للطلبات اللي إجمالي منتجاتها 1200 ج.م أو أكتر قبل الخصم.</div>
+            <!-- v72: filled by renderShippingRates() from SHIPPING_RATES -->
+            <div id="faq-panel-4" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed"><span id="faq-shipping-text"></span></div>
           </div>
           <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
             <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-5" onclick="toggleFaq(this)"><span>أقدر أستبدل أو أرجّع؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
-            <div id="faq-panel-5" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">استبدال المقاس أو اللون متاح خلال 14 يوم من الاستلام والمنتج بحالته الأصلية، وشحن الاستبدال على العميلة. لو الغلط مننا أو فيه عيب تصنيع، الاستبدال أو الاسترجاع على حسابنا بالكامل. الإكسسوارات لا تُسترجع إلا لعيب تصنيع.</div>
+            <div id="faq-panel-5" class="faq-panel hidden px-4 pb-4 text-xs sm:text-sm text-plum-muted leading-relaxed">استبدال المقاس أو اللون متاح خلال 14 يوم من الاستلام والمنتج بحالته الأصلية، وشحن الاستبدال على العميلة. لو الغلط مننا أو فيه عيب تصنيع، الاستبدال أو الاسترجاع على حسابنا بالكامل. الإكسسوارات لا تُسترجع إلا لعيب تصنيع. ولو وصلك مج مكسور، صوّريه وهو في تغليفه وابعتيلنا الصورة على واتساب في نفس يوم الاستلام وهنبدّله أو نرجّعلك فلوسه.</div>
           </div>
           <div class="bg-white rounded-2xl border border-blush-border shadow-sm overflow-hidden">
             <h3><button type="button" class="faq-btn w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right text-sm font-extrabold text-plum cursor-pointer" aria-expanded="false" aria-controls="faq-panel-6" onclick="toggleFaq(this)"><span>طرق الدفع إيه؟</span><svg class="faq-chevron w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></h3>
@@ -998,28 +1012,8 @@
                 <th class="py-3 px-4">تكلفة الشحن</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-blush-border bg-white">
-              <tr>
-                <td class="py-3 px-4 font-bold text-plum">محافظة الشرقية</td>
-                <td class="py-3 px-4 text-plum-muted">24 - 48 ساعة</td>
-                <td class="py-3 px-4 font-extrabold text-rosegold">50 ج.م</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-bold text-plum">القاهرة والجيزة</td>
-                <td class="py-3 px-4 text-plum-muted">2 - 3 أيام عمل</td>
-                <td class="py-3 px-4 font-extrabold text-rosegold">60 ج.م</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-bold text-plum">الإسكندرية ومحافظات الدلتا</td>
-                <td class="py-3 px-4 text-plum-muted">2 - 3 أيام عمل</td>
-                <td class="py-3 px-4 font-extrabold text-rosegold">65 ج.م</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-bold text-plum">الصعيد ومدن القناة والمحافظات الحدودية</td>
-                <td class="py-3 px-4 text-plum-muted">3 - 4 أيام عمل</td>
-                <td class="py-3 px-4 font-extrabold text-rosegold">75 ج.م</td>
-              </tr>
-            </tbody>
+            <!-- v72: rows generated by renderShippingRates() from SHIPPING_RATES -->
+            <tbody id="shipping-rates-tbody" class="divide-y divide-blush-border bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -1322,33 +1316,7 @@
             <label for="checkout-gov" class="block text-xs font-bold text-plum mb-1">المحافظة <span class="text-rose-500">*</span></label>
             <select id="checkout-gov" autocomplete="address-level1" onchange="updateCartFinancials()" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-xs sm:text-sm text-plum focus:bg-white focus:outline-none focus:border-rosegold cursor-pointer">
               <option value="">اختاري المحافظة لحساب الشحن...</option>
-              <option value="الشرقية">الشرقية (شحن 50 ج.م)</option>
-              <option value="القاهرة">القاهرة (شحن 60 ج.م)</option>
-              <option value="الجيزة">الجيزة (شحن 60 ج.م)</option>
-              <option value="الإسكندرية">الإسكندرية (شحن 65 ج.م)</option>
-              <option value="الدقهلية">الدقهلية (شحن 65 ج.م)</option>
-              <option value="الغربية">الغربية (شحن 65 ج.م)</option>
-              <option value="المنوفية">المنوفية (شحن 65 ج.م)</option>
-              <option value="القليوبية">القليوبية (شحن 65 ج.م)</option>
-              <option value="البحيرة">البحيرة (شحن 65 ج.م)</option>
-              <option value="كفر الشيخ">كفر الشيخ (شحن 65 ج.م)</option>
-              <option value="دمياط">دمياط (شحن 65 ج.م)</option>
-              <option value="بورسعيد">بورسعيد (شحن 75 ج.م)</option>
-              <option value="الإسماعيلية">الإسماعيلية (شحن 75 ج.م)</option>
-              <option value="السويس">السويس (شحن 75 ج.م)</option>
-              <option value="الفيوم">الفيوم (شحن 75 ج.م)</option>
-              <option value="بني سويف">بني سويف (شحن 75 ج.م)</option>
-              <option value="المنيا">المنيا (شحن 75 ج.م)</option>
-              <option value="أسيوط">أسيوط (شحن 75 ج.م)</option>
-              <option value="سوهاج">سوهاج (شحن 75 ج.م)</option>
-              <option value="قنا">قنا (شحن 75 ج.م)</option>
-              <option value="الأقصر">الأقصر (شحن 75 ج.م)</option>
-              <option value="أسوان">أسوان (شحن 75 ج.م)</option>
-              <option value="البحر الأحمر">البحر الأحمر (شحن 75 ج.م)</option>
-              <option value="مطروح">مطروح (شحن 75 ج.م)</option>
-              <option value="شمال سيناء">شمال سيناء (شحن 75 ج.م)</option>
-              <option value="جنوب سيناء">جنوب سيناء (شحن 75 ج.م)</option>
-              <option value="الوادي الجديد">الوادي الجديد (شحن 75 ج.م)</option>
+              <!-- v72: governorate options generated by renderShippingRates() from SHIPPING_RATES -->
             </select>
             <p id="err-checkout-gov" class="hidden text-[11px] text-rose-600 font-semibold mt-1">يرجى اختيار المحافظة.</p>
           </div>
@@ -1563,7 +1531,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v67</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v72</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1597,6 +1565,9 @@
         </button>
         <button type="button" onclick="switchAdminTab('reviews')" id="admin-tab-btn-reviews" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
           آراء العميلات
+        </button>
+        <button type="button" onclick="switchAdminTab('flyers')" id="admin-tab-btn-flyers" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
+          فلايرات العروض
         </button>
         <button type="button" onclick="switchAdminTab('report')" id="admin-tab-btn-report" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-plum border border-blush-border shrink-0 cursor-pointer">
           تقرير المبيعات
@@ -1704,26 +1675,8 @@
         </div>
 
         <div class="pt-4 border-t border-blush-border">
-          <h4 class="text-sm font-extrabold text-plum mb-1">إشعار إيميل لكل طلب (EmailJS — مجاني)</h4>
-          <p class="text-[11px] text-plum-muted mb-3 leading-relaxed">كل طلب جديد هيتبعت إيميل تلقائياً للإيميل الثابت في خانة To Email جوه قالب EmailJS — حتى لو العميلة ما بعتتش واتساب. الخطوات: اعملي حساب مجاني على emailjs.com بحساب جوجل، اربطي Gmail كخدمة (Add New Service)، اعملي قالب إيميل (Email Templates) وحطي إيميلك ثابت في خانة To Email والمتغيرات اللي تحت في المحتوى، وبعدين حطي هنا الـ Public Key والـ Service ID والـ Template ID واضغطي حفظ الإعدادات. متغيرات القالب: <span dir="ltr">{{order_id}} {{customer_name}} {{customer_phone}} {{governorate}} {{address}} {{items_text}} {{subtotal}} {{discount}} {{promo_code}} {{shipping}} {{grand_total}} {{deposit_required}} {{remaining}} {{deposit_method}} {{created_at}}</span></p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="admin-set-emailjs-key" class="block text-xs font-bold text-plum mb-1">Public Key</label>
-              <input type="text" id="admin-set-emailjs-key" form="admin-settings-form" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-            </div>
-            <div>
-              <label for="admin-set-emailjs-service" class="block text-xs font-bold text-plum mb-1">Service ID</label>
-              <input type="text" id="admin-set-emailjs-service" form="admin-settings-form" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-            </div>
-            <div>
-              <label for="admin-set-emailjs-template" class="block text-xs font-bold text-plum mb-1">Template ID</label>
-              <input type="text" id="admin-set-emailjs-template" form="admin-settings-form" dir="ltr" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" onclick="sendTestOrderEmail()" class="px-5 py-2.5 rounded-full bg-plum text-white text-xs font-bold shadow-sm cursor-pointer">إرسال إيميل تجريبي</button>
-            <span class="text-[11px] text-plum-muted self-center">الزرار ده بيحفظ الإعدادات الأول وبعدين يبعت إيميل تجريبي بطلب وهمي.</span>
-          </div>
+          <h4 class="text-sm font-extrabold text-plum mb-1">إشعار إيميل لكل طلب</h4>
+          <p class="text-[11px] text-plum-muted leading-relaxed">إيميل الطلب بيتبعت تلقائياً من السيرفر (Order Worker) مع كل طلب جديد — مفيش مفاتيح إيميل في الموقع ولا حاجة تتظبط هنا. لو الإيميل ما وصلش، الطلب نفسه بيكون مسجل عادي في تبويب الطلبات.</p>
         </div>
 
       </div>
@@ -1925,6 +1878,19 @@
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
           <h3 class="text-sm font-extrabold text-plum mb-3">التقييمات الحالية</h3>
           <div id="admin-reviews-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB: FLYERS (v71, admin adds offer flyer images) -->
+      <div id="admin-panel-flyers" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-plum">فلايرات العروض</h3>
+            <p class="text-[11px] sm:text-xs text-plum-muted mt-1">ارفعي صورة فلاير من جهازك وهتظهر في قسم «فلايرات العروض» في المتجر على طول. لو مفيش فلايرات، القسم بيختفي من العميلات تمامًا.</p>
+          </div>
+          <label for="admin-flyer-file" class="inline-block px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة فلاير</label>
+          <input type="file" id="admin-flyer-file" accept="image/*" class="hidden" onchange="handleFlyerFile(this)" />
+          <div id="admin-flyers-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         </div>
       </div>
 
@@ -2405,14 +2371,28 @@
       facebookImportedPostIds: [],
       depositPercent: 25,
       glassOpacity: 68,
-      // v44: the order-email recipient is fixed in the EmailJS template's
-      // To Email field, so no notify address is stored in the public-read
-      // settings document any more.
-      emailjsPublicKey: "",
-      emailjsServiceId: "", // v56: no baked-in service id; saved Firestore value wins
-      emailjsTemplateId: ""
+      // v72: order email is sent server-side by the Order Worker, so no
+      // email keys live in this public-read settings document any more.
+      // purgeLegacyEmailSettings() + deleteField on save remove the old
+      // emailjs* fields wherever they still exist.
+      // v71: offer flyers the admin adds herself (image URLs, in order).
+      // Stored in this same public-read settings doc; writes stay admin-only.
+      flyers: []
     };
 
+
+    // v72: strip legacy order-email fields (notifyEmail + emailjs*) from any
+    // settings object before it is cached or written back, so the old keys
+    // can never be re-published. The Firestore purge itself is deleteField
+    // in syncSettingsToFirestore().
+    function purgeLegacyEmailSettings(settings) {
+      if (!settings || typeof settings !== "object") return settings;
+      delete settings.notifyEmail;
+      delete settings.emailjsPublicKey;
+      delete settings.emailjsServiceId;
+      delete settings.emailjsTemplateId;
+      return settings;
+    }
 
     // FACEBOOK AUTO DRAFT PURE HELPERS START
     // v21: new Page posts become hidden draft products when an admin opens
@@ -2644,9 +2624,15 @@
           appState.settings = { ...DEFAULT_SETTINGS, ..._safeParse(savedSettings, {}) };
         }
         appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
-        // v44: purge the old notify address from cached settings so it can
+        // v72: purge legacy email fields from cached settings so they can
         // never be written back to the public-read settings document.
-        delete appState.settings.notifyEmail;
+        purgeLegacyEmailSettings(appState.settings);
+        // v72: admin orders and the promo-code list are never persisted on
+        // a visitor device any more — drop the legacy keys on first run.
+        // Orders live in session memory after admin sign-in; a customer
+        // verifies one promo code through the Order Worker instead.
+        try { localStorage.removeItem(STORAGE_KEYS.ORDERS); } catch (_) {}
+        try { localStorage.removeItem(STORAGE_KEYS.PROMOS); } catch (_) {}
         if (appState.settings.depositPercent == null) {
           appState.settings.depositPercent = 25;
           delete appState.settings.deposit;
@@ -2658,19 +2644,9 @@
             appState.products = parsedProds;
           }
         }
-        const savedOrders = (() => { try { return localStorage.getItem(STORAGE_KEYS.ORDERS); } catch (_) { return null; } })();
-        if (savedOrders) {
-          const parsedOrders = _safeParse(savedOrders, null);
-          if (Array.isArray(parsedOrders)) {
-            appState.orders = parsedOrders;
-            appState.orders.forEach(normalizeOrderStatus);
-          }
-        }
-        const savedPromos = (() => { try { return localStorage.getItem(STORAGE_KEYS.PROMOS); } catch (_) { return null; } })();
-        if (savedPromos) {
-          const parsedPromos = _safeParse(savedPromos, null);
-          if (Array.isArray(parsedPromos)) appState.promos = parsedPromos.filter(p => p && p.code);
-        }
+        // v72: orders/promos are NOT loaded from localStorage (see purge
+        // above). appState.orders / appState.promos start empty and are
+        // filled in memory only after admin sign-in.
         const savedReviews = (() => { try { return localStorage.getItem(STORAGE_KEYS.REVIEWS); } catch (_) { return null; } })();
         if (savedReviews) {
           const parsedReviews = _safeParse(savedReviews, null);
@@ -2711,7 +2687,8 @@
     function persistCart() {
       try {
         localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(appState.cart));
-        localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(appState.promos));
+        // v72: only the customer's own applied code is kept — never the
+        // promo-code list. It is re-verified via the Worker on next visit.
         localStorage.setItem(STORAGE_KEYS.APPLIED_PROMO, appState.appliedPromoCode || "");
       } catch (e) {
         console.warn("Cart save skipped:", e.message);
@@ -2878,11 +2855,13 @@
 
     function persistData() {
       try {
-        delete appState.settings.notifyEmail;
+        purgeLegacyEmailSettings(appState.settings);
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
-        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
+        // v72: the full admin orders list and promo-code list stay in
+        // session memory only — never persisted to localStorage.
+        try { localStorage.removeItem(STORAGE_KEYS.ORDERS); } catch (_) {}
+        try { localStorage.removeItem(STORAGE_KEYS.PROMOS); } catch (_) {}
         localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(appState.cart));
-        localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(appState.promos));
         localStorage.setItem(STORAGE_KEYS.APPLIED_PROMO, appState.appliedPromoCode || "");
       } catch (e) {
         console.warn("Storage save skipped:", e.message);
@@ -2934,6 +2913,8 @@
 
     function syncSettingsToUI() {
       applyGlassOpacity();
+      renderShippingRates(); // v72: table + governorate select + FAQ from SHIPPING_RATES
+      if (typeof renderFlyersSection === "function") renderFlyersSection();
       const { whatsapp, vodafone, instapay } = appState.settings;
       const depPct = getDepositPercent();
 
@@ -4197,13 +4178,59 @@
       if (badge) badge.textContent = count;
     }
 
+    // v72: ONE shipping table for the whole site. The shipping-page table,
+    // the cart governorate <select> and the FAQ shipping text are all
+    // generated from SHIPPING_RATES by renderShippingRates(), and the cart
+    // maths reads the same rates — change a price here and every surface
+    // follows. (The Order Worker keeps its own copy server-side; change
+    // both together.) Labels/ETAs/rates copied verbatim from the old
+    // static HTML.
     const FREE_SHIPPING_THRESHOLD = 1200;
+    const SHIPPING_RATES = [
+      { label: "محافظة الشرقية", faqLabel: "الشرقية", eta: "24 - 48 ساعة", faqEta: "24–48 ساعة", rate: 50, governorates: ["الشرقية"] },
+      { label: "القاهرة والجيزة", faqLabel: "القاهرة والجيزة", eta: "2 - 3 أيام عمل", faqEta: "2–3 أيام عمل", rate: 60, governorates: ["القاهرة", "الجيزة"] },
+      { label: "الإسكندرية ومحافظات الدلتا", faqLabel: "الإسكندرية ومحافظات الدلتا", eta: "2 - 3 أيام عمل", faqEta: "2–3 أيام عمل", rate: 65, governorates: ["الإسكندرية", "الدقهلية", "الغربية", "المنوفية", "القليوبية", "البحيرة", "كفر الشيخ", "دمياط"] },
+      { label: "الصعيد ومدن القناة والمحافظات الحدودية", faqLabel: "الصعيد ومدن القناة والمحافظات الحدودية", eta: "3 - 4 أيام عمل", faqEta: "3–4 أيام عمل", rate: 75, governorates: ["بورسعيد", "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "مطروح", "شمال سيناء", "جنوب سيناء", "الوادي الجديد"] }
+    ];
+
+    function renderShippingRates() {
+      const tbody = document.getElementById("shipping-rates-tbody");
+      if (tbody) {
+        tbody.innerHTML = SHIPPING_RATES.map(r => `
+              <tr>
+                <td class="py-3 px-4 font-bold text-plum">${escapeHtml(r.label)}</td>
+                <td class="py-3 px-4 text-plum-muted">${escapeHtml(r.eta)}</td>
+                <td class="py-3 px-4 font-extrabold text-rosegold">${r.rate} ج.م</td>
+              </tr>`).join("");
+      }
+      const govSelect = document.getElementById("checkout-gov");
+      if (govSelect) {
+        const selected = govSelect.value;
+        govSelect.innerHTML = `<option value="">اختاري المحافظة لحساب الشحن...</option>` +
+          SHIPPING_RATES.flatMap(r => r.governorates.map(g =>
+            `<option value="${escapeHtml(g)}">${escapeHtml(g)} (شحن ${r.rate} ج.م)</option>`)).join("");
+        if (selected) govSelect.value = selected;
+      }
+      const faq = document.getElementById("faq-shipping-text");
+      if (faq) {
+        faq.textContent = SHIPPING_RATES.map(r => `${r.faqLabel}: ${r.rate} ج.م (${r.faqEta}).`).join(" ") +
+          `\nوالشحن مجاني للطلبات اللي إجمالي منتجاتها ${FREE_SHIPPING_THRESHOLD} ج.م أو أكتر قبل الخصم.`;
+      }
+    }
+
+    // v72: the deposit percent is clamped to [0, 50] everywhere — admin
+    // form, storefront display, and validation of the Order Worker
+    // response — consistent with the Worker. The current 25% is unchanged.
+    function clampDepositPercent(value) {
+      const v = Number(normalizeArabicDigits(value));
+      return Number.isFinite(v) ? Math.min(50, Math.max(0, v)) : 25;
+    }
 
     function getDepositPercent() {
       const raw = appState.settings.depositPercent;
       if (raw == null || typeof raw === "boolean" || (typeof raw === "string" && !raw.trim())) return 25;
       const v = Number(normalizeArabicDigits(raw));
-      if (!isNaN(v)) return Math.min(50, Math.max(0, v));
+      if (!isNaN(v)) return clampDepositPercent(v);
       return 25;
     }
 
@@ -4215,25 +4242,29 @@
     function getShippingRateForGov(gov, subtotal) {
       if ((subtotal || 0) >= FREE_SHIPPING_THRESHOLD) return 0;
       if (!gov) return 0;
-      if (gov === "الشرقية") return 50;
-      if (gov === "القاهرة" || gov === "الجيزة") return 60;
-      const deltaAndAlex = ["الإسكندرية", "الدقهلية", "الغربية", "المنوفية", "القليوبية", "البحيرة", "كفر الشيخ", "دمياط"];
-      if (deltaAndAlex.includes(gov)) return 65;
-      return 75;
+      const zone = SHIPPING_RATES.find(r => r.governorates.includes(gov));
+      // Unknown governorate keeps the old behaviour: the highest zone rate.
+      return zone ? zone.rate : SHIPPING_RATES[SHIPPING_RATES.length - 1].rate;
     }
 
     // =========================================================================
-    // PROMO CODES (أكواد الخصم)
-    // A promo is { id, code, type: "percent"|"fixed", value, minOrder, active }.
-    // Codes are stored in the `razan_promos` Firestore collection (public read:
-    // codes are meant to be shared) and mirrored in localStorage. The admin
-    // manages them from the "أكواد الخصم" tab; the customer applies one code
-    // per order in the cart drawer.
+    // PROMO CODES (أكواد الخصم) — v72
+    // A promo is { id, code, type: "percent"|"fixed", value, minOrder, active }
+    // in the `razan_promos` Firestore collection. Visitors NEVER read that
+    // collection and never store the code list: the customer verifies ONE
+    // code through the Order Worker (POST {orderWorkerUrl}/promo), which
+    // answers { ok:true, valid:true, discountType:"percent"|"amount",
+    // discountValue:N } or { ok:true, valid:false }. Only the verified
+    // discount for her own applied code is kept, in session memory.
+    // The full list is read/managed by the admin only, after sign-in
+    // (startPromosRealtimeListener). The Worker re-checks the code again
+    // server-side at order time, so this display discount is an estimate.
     // =========================================================================
     function normalizePromoCode(code) {
       return normalizeArabicDigits(code || "").trim().toUpperCase().replace(/\s+/g, "");
     }
 
+    // Admin list lookup only (appState.promos is filled after admin sign-in).
     function findPromo(code) {
       const c = normalizePromoCode(code);
       if (!c) return null;
@@ -4241,7 +4272,7 @@
     }
 
     function calcPromoDiscount(promo, subtotal) {
-      if (!promo || !promo.active) return 0;
+      if (!promo || promo.active === false) return 0;
       if ((promo.minOrder || 0) > 0 && subtotal < promo.minOrder) return 0;
       if (promo.type === "percent") {
         const pct = Math.max(0, Math.min(90, Number(promo.value) || 0));
@@ -4250,10 +4281,118 @@
       return Math.min(subtotal, Math.max(0, Number(promo.value) || 0));
     }
 
+    // The customer's verified promo: { code, type:"percent"|"fixed", value }.
+    // Session memory only — a reload re-verifies the saved code (the code
+    // alone is kept in localStorage, never the list).
+    let _appliedPromo = null;
+    let _promoVerifiedSubtotal = null;
+    let _promoVerifySeq = 0;
+    let _promoVerifying = false;
+    let _promoRevalidateTimer = null;
+
     function getAppliedPromo() {
-      if (!appState.appliedPromoCode) return null;
-      const p = findPromo(appState.appliedPromoCode);
-      return p && p.active ? p : null;
+      if (!appState.appliedPromoCode || !_appliedPromo) return null;
+      return normalizePromoCode(_appliedPromo.code) === normalizePromoCode(appState.appliedPromoCode)
+        ? _appliedPromo : null;
+    }
+
+    function clearAppliedPromo() {
+      _promoVerifySeq++; // invalidate any in-flight verification
+      appState.appliedPromoCode = "";
+      _appliedPromo = null;
+      _promoVerifiedSubtotal = null;
+      if (_promoRevalidateTimer) { clearTimeout(_promoRevalidateTimer); _promoRevalidateTimer = null; }
+    }
+
+    function setPromoMsg(text, ok) {
+      const msgEl = document.getElementById("promo-code-msg");
+      if (!msgEl) return;
+      if (!text) { msgEl.textContent = ""; msgEl.classList.add("hidden"); return; }
+      msgEl.textContent = text;
+      msgEl.classList.remove("hidden");
+      msgEl.className = "text-[11px] font-bold " + (ok ? "text-emerald-700" : "text-red-600");
+    }
+
+    // One-code verification through the Order Worker. Resolves to
+    // { status:"valid", promo } | { status:"invalid" } | { status:"error" }.
+    // Network/Worker failure is "error": the caller shows a clear Arabic
+    // message and applies NO discount.
+    async function verifyPromoWithWorker(code) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        let res;
+        try {
+          res = await fetch(getOrderWorkerUrl() + "/promo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code }),
+            signal: controller.signal
+          });
+        } finally { clearTimeout(timer); }
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || data.ok !== true) return { status: "error" };
+        if (data.valid === false) return { status: "invalid" };
+        if (data.valid !== true) return { status: "error" };
+        const value = Number(data.discountValue);
+        if ((data.discountType !== "percent" && data.discountType !== "amount") ||
+            !Number.isFinite(value) || value <= 0) return { status: "error" };
+        return {
+          status: "valid",
+          promo: { code, type: data.discountType === "percent" ? "percent" : "fixed", value }
+        };
+      } catch (_) {
+        return { status: "error" };
+      }
+    }
+
+    // Re-verify the applied code (cart changed / restored after reload /
+    // just before checkout). Returns the verify status; on invalid/error
+    // the code and its discount are cleared — never a silent discount.
+    async function verifyAppliedPromo() {
+      const code = normalizePromoCode(appState.appliedPromoCode);
+      if (!code) return "none";
+      if (_promoVerifying) return "busy";
+      _promoVerifying = true;
+      const seq = ++_promoVerifySeq;
+      try {
+        const result = await verifyPromoWithWorker(code);
+        if (seq !== _promoVerifySeq || normalizePromoCode(appState.appliedPromoCode) !== code) {
+          return "stale"; // removed/replaced meanwhile — leave state alone
+        }
+        if (result.status === "valid") {
+          _appliedPromo = result.promo;
+          _promoVerifiedSubtotal = appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+          return "valid";
+        }
+        clearAppliedPromo();
+        persistCart();
+        return result.status; // "invalid" | "error"
+      } finally {
+        _promoVerifying = false;
+      }
+    }
+
+    // Debounced re-verification when the cart total moves under an applied
+    // code (or a saved code still needs its first verification).
+    function schedulePromoRevalidation() {
+      if (!appState.appliedPromoCode || _promoVerifying) return;
+      if (_promoRevalidateTimer) clearTimeout(_promoRevalidateTimer);
+      _promoRevalidateTimer = setTimeout(async () => {
+        _promoRevalidateTimer = null;
+        const status = await verifyAppliedPromo();
+        if (status === "invalid") {
+          showToast("كود الخصم لم يعد صالحاً لهذا الطلب، فشيلناه", "error");
+          setPromoMsg("الكود لم يعد صالحاً لهذا الطلب", false);
+        } else if (status === "error") {
+          showToast("تعذر التحقق من كود الخصم دلوقتي، فشيلنا الخصم — حاولي تطبيقه تاني", "error");
+          setPromoMsg("تعذر التحقق من الكود دلوقتي — مفيش خصم مطبق، حاولي تاني", false);
+        }
+        if (status === "valid" || status === "invalid" || status === "error") {
+          updateCartFinancials();
+          renderPromoState();
+        }
+      }, 600);
     }
 
     // Single source of truth for cart money: subtotal -> promo discount ->
@@ -4286,53 +4425,59 @@
         if (promo) input.value = promo.code;
         else if (!appState.appliedPromoCode) input.value = "";
       }
-      if (applyBtn) applyBtn.disabled = !!promo;
-      if (!promo && !appState.appliedPromoCode) {
-        const msgEl = document.getElementById("promo-code-msg");
-        if (msgEl) { msgEl.textContent = ""; msgEl.classList.add("hidden"); }
-      }
+      if (applyBtn) applyBtn.disabled = !!promo || _promoVerifying;
+      if (!promo && !appState.appliedPromoCode) setPromoMsg("", true);
     }
 
-    window.applyPromoCode = function () {
+    window.applyPromoCode = async function () {
       if (_checkoutSubmitting) { showToast("الطلب بيتبعت دلوقتي — استني يخلص الأول", "error"); return; }
+      if (_promoVerifying) { setPromoMsg("جاري التحقق من الكود — استني ثواني", false); return; }
       const input = document.getElementById("promo-code-input");
-      const msgEl = document.getElementById("promo-code-msg");
+      const applyBtn = document.getElementById("promo-apply-btn");
       const code = normalizePromoCode(input?.value);
-      const setMsg = (t, ok) => {
-        if (!msgEl) return;
-        msgEl.textContent = t;
-        msgEl.classList.remove("hidden");
-        msgEl.className = "text-[11px] font-bold " + (ok ? "text-emerald-700" : "text-red-600");
-      };
-      if (!code) { setMsg("اكتبي كود الخصم الأول", false); return; }
-      const promo = findPromo(code);
-      if (!promo) { setMsg("الكود غير صحيح", false); return; }
-      if (!promo.active) { setMsg("الكود متوقف حالياً", false); return; }
-      const subtotal = appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      if ((promo.minOrder || 0) > 0 && subtotal < promo.minOrder) {
-        setMsg(`الكود يشتغل للطلبات من ${promo.minOrder} ج.م فأكثر`, false);
-        return;
+      if (!code) { setPromoMsg("اكتبي كود الخصم الأول", false); return; }
+      _promoVerifying = true;
+      const seq = ++_promoVerifySeq;
+      if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = "جاري التحقق..."; }
+      try {
+        const result = await verifyPromoWithWorker(code);
+        if (seq !== _promoVerifySeq) return; // removed/replaced meanwhile
+        if (result.status === "error") {
+          setPromoMsg("تعذر التحقق من الكود دلوقتي — اتأكدي من النت وحاولي تاني، ومفيش خصم اتطبق", false);
+          return;
+        }
+        if (result.status === "invalid") { setPromoMsg("الكود غير صحيح", false); return; }
+        const subtotal = appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        if (calcPromoDiscount(result.promo, subtotal) <= 0) {
+          setPromoMsg("الكود غير صالح لهذا الطلب", false);
+          return;
+        }
+        appState.appliedPromoCode = result.promo.code;
+        _appliedPromo = result.promo;
+        _promoVerifiedSubtotal = subtotal;
+        persistCart();
+        updateCartFinancials();
+        renderPromoState();
+        setPromoMsg(`تم تطبيق الكود ${result.promo.code} 🎉`, true);
+      } finally {
+        _promoVerifying = false;
+        if (applyBtn) { applyBtn.textContent = "تطبيق"; applyBtn.disabled = !!getAppliedPromo(); }
       }
-      if (calcPromoDiscount(promo, subtotal) <= 0) { setMsg("الكود غير صالح لهذا الطلب", false); return; }
-      appState.appliedPromoCode = promo.code;
-      persistCart();
-      updateCartFinancials();
-      renderPromoState();
-      setMsg(`تم تطبيق الكود ${promo.code} 🎉`, true);
     };
 
     window.removePromoCode = function () {
       if (_checkoutSubmitting) { showToast("الطلب بيتبعت دلوقتي — استني يخلص الأول", "error"); return; }
-      appState.appliedPromoCode = "";
+      clearAppliedPromo();
       persistCart();
       updateCartFinancials();
       renderPromoState();
-      const msgEl = document.getElementById("promo-code-msg");
-      if (msgEl) { msgEl.textContent = ""; msgEl.classList.add("hidden"); }
+      setPromoMsg("", true);
     };
 
+    // v72: the admin promo list is session-memory only. This just purges
+    // the legacy localStorage copy wherever admin promo actions run.
     function persistPromos() {
-      try { localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(appState.promos)); } catch (_) {}
+      try { localStorage.removeItem(STORAGE_KEYS.PROMOS); } catch (_) {}
     }
 
     async function syncPromoToFirestore(promo, createOnly) {
@@ -4427,13 +4572,15 @@
       const _removedIdx = appState.promos.findIndex(p => p.id === id);
       const removed = appState.promos[_removedIdx];
       const _prevAppliedPromo = appState.appliedPromoCode;
+      const _prevAppliedPromoObj = _appliedPromo;
       appState.promos = appState.promos.filter(p => p.id !== id);
-      if (appState.appliedPromoCode && !findPromo(appState.appliedPromoCode)) appState.appliedPromoCode = "";
+      if (appState.appliedPromoCode && !findPromo(appState.appliedPromoCode)) clearAppliedPromo();
       persistCart();
       const _delSaved = await deletePromoFromFirestore({ id });
       if (!_delSaved && removed) {
         appState.promos.splice(Math.min(Math.max(_removedIdx, 0), appState.promos.length), 0, removed);
         appState.appliedPromoCode = _prevAppliedPromo;
+        _appliedPromo = _prevAppliedPromoObj;
         persistCart(); renderAdminPromosList(); updateCartFinancials();
         showToast("تعذر حذف كود الخصم من Firestore — لسه موجود، جربي تاني", "error");
         return;
@@ -4449,12 +4596,17 @@
       const promo = appState.promos.find(p => p.id === id);
       if (!promo) return;
       _adminPromoToggleBusy = true;
+      const _prevAppliedPromo = appState.appliedPromoCode;
+      const _prevAppliedPromoObj = _appliedPromo;
       try {
         promo.active = !promo.active;
+        if (!promo.active && normalizePromoCode(appState.appliedPromoCode) === normalizePromoCode(promo.code)) clearAppliedPromo();
         persistCart(); renderAdminPromosList(); updateCartFinancials();
         const _togSaved = await setPromoActiveInFirestore(promo);
         if (!_togSaved) {
           promo.active = !promo.active;
+          appState.appliedPromoCode = _prevAppliedPromo;
+          _appliedPromo = _prevAppliedPromoObj;
           persistCart(); renderAdminPromosList();
           showToast("تعذر حفظ حالة كود الخصم في Firestore — جربي تاني", "error");
         }
@@ -5022,6 +5174,7 @@
           appState.settings.facebookImportedPostIds
         )
       });
+      purgeLegacyEmailSettings(appState.settings); // v72
       const _cloudImported = new Set(mergeFacebookImportedPostIds(data.facebookImportedPostIds));
       const _pendingImported = _fbImportedPending();
       (appState.settings.facebookImportedPostIds || []).forEach(id => { if (!_cloudImported.has(String(id))) _pendingImported.add(String(id)); });
@@ -5247,10 +5400,10 @@
             updatedAt: Date.now()
           }, { merge: true });
         }
-        appState.settings = normalizeFacebookAutoDraftSettings({
+        appState.settings = purgeLegacyEmailSettings(normalizeFacebookAutoDraftSettings({
           ...appState.settings,
           facebookImportedPostIds: mergedIds
-        });
+        })); // v72
         try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings)); } catch (_) {}
         ids.forEach(id => _pendingImported.delete(id));
         _saveFbImportedPending(_pendingImported);
@@ -5644,21 +5797,25 @@
         </div>`).join("");
     }
 
-    let _promosLoaded = false;
     window.updateCartFinancials = function () {
       const gov = document.getElementById("checkout-gov")?.value || "";
       let t = calculateCartTotals(gov);
-      // A code that no longer qualifies (deactivated, or the cart dropped
-      // below its minimum) is cleared instead of silently giving 0 discount.
+      // v72: an applied code is re-verified through the Worker when the
+      // cart total moves (or once after a reload restores the saved code).
+      // A verified code whose discount rounds to 0 is cleared instead of
+      // silently giving 0 discount.
       if (appState.appliedPromoCode && t.subtotal <= 0) {
-        appState.appliedPromoCode = "";
+        clearAppliedPromo();
         persistCart();
         t = calculateCartTotals(gov);
-      } else if (_promosLoaded && appState.appliedPromoCode && (!t.promoCode || (t.discount <= 0 && t.subtotal > 0))) {
-        appState.appliedPromoCode = "";
+      } else if (appState.appliedPromoCode && getAppliedPromo() && t.discount <= 0 && t.subtotal > 0) {
+        clearAppliedPromo();
         persistCart();
         showToast("كود الخصم لم يعد صالحاً لهذا الطلب", "error");
         t = calculateCartTotals(gov);
+      } else if (appState.appliedPromoCode &&
+                 (!getAppliedPromo() || _promoVerifiedSubtotal !== t.subtotal)) {
+        schedulePromoRevalidation();
       }
       const { subtotal, discount, shipping, grandTotal, depositRequired, remainingOnDelivery } = t;
 
@@ -6099,17 +6256,22 @@
       // v56 snapshot: cart controls are locked during checkout, and only
       // the ordered lines/quantities are removed afterwards.
       const _cartSnapshot = appState.cart.map(c => ({ ...c }));
-      // Re-validate the promo at checkout: a code deactivated after it was
-      // applied must not silently discount the order — and must not let
-      // checkout continue at a higher price without her re-submitting.
+      // v72: re-validate the promo through the Worker at checkout: a code
+      // deactivated after it was applied must not silently discount the
+      // order — and checkout must not continue at a higher price without
+      // her re-submitting. Network failure = no discount, same stop.
       if (appState.appliedPromoCode) {
+        while (_promoVerifying) await new Promise(r => setTimeout(r, 200));
+        const _promoStatus = appState.appliedPromoCode ? await verifyAppliedPromo() : "none";
         const _t = calculateCartTotals(gov);
-        if (!_t.promoCode || (_t.discount <= 0 && _t.subtotal > 0)) {
-          appState.appliedPromoCode = "";
+        if (_promoStatus !== "valid" || !_t.promoCode || (_t.discount <= 0 && _t.subtotal > 0)) {
+          clearAppliedPromo();
           persistCart();
           renderPromoState();
           updateCartFinancials();
-          showToast("كود الخصم لم يعد صالحاً لهذا الطلب، فوقفنا الإرسال — راجعي الإجمالي الجديد ودوسي تأكيد تاني لو مناسب", "error");
+          showToast(_promoStatus === "error"
+            ? "تعذر التحقق من كود الخصم دلوقتي، فوقفنا الإرسال من غير خصم — راجعي الإجمالي ودوسي تأكيد تاني لو مناسب"
+            : "كود الخصم لم يعد صالحاً لهذا الطلب، فوقفنا الإرسال — راجعي الإجمالي الجديد ودوسي تأكيد تاني لو مناسب", "error");
           return;
         }
       }
@@ -6186,9 +6348,9 @@
         const _rawPct = _workerRes.depositPercent;
         const _derivedPct = grandTotal > 0 ? Math.round(depositRequired * 100 / grandTotal) : 0;
         if (_rawPct != null && typeof _rawPct !== "boolean" && !(typeof _rawPct === "string" && !_rawPct.trim()) && Number.isFinite(Number(_rawPct)) && Math.abs(Number(_rawPct) - _derivedPct) <= 1.5) {
-          _depositPctShown = Math.min(100, Math.max(0, Number(_rawPct))); // v56: no silent 50 clamp
+          _depositPctShown = clampDepositPercent(_rawPct); // v72: [0,50] like the UI and the Worker
         } else {
-          _depositPctShown = _derivedPct; // v56: label derived from amounts
+          _depositPctShown = clampDepositPercent(_derivedPct); // v72: label derived from amounts, same clamp
         }
         // v55: Worker items are the invoice truth whenever usable (any length);
         // key/image are preserved from the matching cart line (not in response).
@@ -6301,7 +6463,8 @@
         orderRecord._pendingSync = true;
         showToast("تعذّر حفظ الطلب في المتجر — من فضلك ابعتي رسالة الواتساب اللي هتظهر دلوقتي، والطلب هيوصلنا منها وهنأكده معاكي", "error");
       }
-      sendOrderEmail(orderRecord); // v54: email goes to admin, no customer toast
+      // v72: order email is sent server-side by the Order Worker; the site
+      // sends nothing, and an email failure can never break the order.
       // Aggregate quantities per product (the same product can sit in
       // several cart lines with different sizes/colors) and decrement each
       // product once, atomically, via increment(-qty).
@@ -6366,7 +6529,7 @@
       const _orderedByKey = {};
       _cartSnapshot.forEach(c => { _orderedByKey[c.key] = (_orderedByKey[c.key] || 0) + (Number(c.qty) || 0); });
       appState.cart = appState.cart.map(c => ({ ...c, qty: (Number(c.qty) || 0) - (_orderedByKey[c.key] || 0) })).filter(c => c.qty > 0);
-      if (!appState.cart.length) appState.appliedPromoCode = "";
+      if (!appState.cart.length) clearAppliedPromo();
       const _promoMsg = document.getElementById("promo-code-msg");
       if (_promoMsg) { _promoMsg.textContent = ""; _promoMsg.classList.add("hidden"); }
       persistData();
@@ -6490,6 +6653,7 @@
       // open the invoice in a new tab and print from there. If the popup is
       // blocked, fall back to printing the current page's invoice area.
       const win = window.open("", "_blank");
+      if (win) { try { win.opener = null; } catch (_) {} } // v72: sever opener
       if (!win || win.closed) {
         const area = document.getElementById("invoice-print-area");
         if (area) area.innerHTML = buildInvoiceBody(order);
@@ -6578,97 +6742,8 @@
     };
 
     // =========================================================================
-    // =========================================================================
-    // ORDER EMAIL NOTIFICATION (EmailJS, free tier). Sends one email per order
-    // to the address fixed in the EmailJS template. Never blocks checkout.
-    // =========================================================================
-    // EmailJS is fetched the first time an order email is actually sent (or the
-    // admin sends a test one). Until then the library is not loaded at all.
-    // Any failure resolves false and the caller keeps its old behaviour: the
-    // order still goes through WhatsApp, only the email is skipped.
-    let _emailJsPromise = null;
-    function ensureEmailJs() {
-      if (typeof emailjs !== "undefined") return Promise.resolve(true);
-      if (_emailJsPromise) return _emailJsPromise;
-      _emailJsPromise = new Promise((resolve) => {
-        let settled = false;
-        const finish = (ok) => { if (!settled) { settled = true; if (!ok) _emailJsPromise = null; resolve(ok); } }; // v56: retry after failure
-        try {
-          const script = document.createElement("script");
-          script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
-          script.async = true;
-          script.onload = () => finish(typeof emailjs !== "undefined");
-          script.onerror = () => finish(false);
-          document.head.appendChild(script);
-          setTimeout(() => finish(typeof emailjs !== "undefined"), 8000);
-        } catch (_) {
-          finish(false);
-        }
-      });
-      return _emailJsPromise;
-    }
-
-    async function sendOrderEmail(order, cfgOverride) {
-      const s = cfgOverride || appState.settings;
-      if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId) return false;
-      if (!(await ensureEmailJs())) { console.warn("EmailJS library not loaded"); return false; }
-      const itemsText = (order.items || []).map(i => escapeHtml(`${i.name} (${i.variant}) × ${i.qty} = ${i.price * i.qty} ج.م`)).join("<br>");
-      try {
-        emailjs.init({ publicKey: s.emailjsPublicKey });
-        await emailjs.send(s.emailjsServiceId, s.emailjsTemplateId, {
-          order_id: order.id,
-          customer_name: escapeHtml(order.customerName || ""),
-          customer_phone: order.phone,
-          governorate: escapeHtml(order.governorate || ""),
-          address: escapeHtml(order.address || ""),
-          notes: escapeHtml(order.notes || ""),
-          items_text: itemsText,
-          subtotal: order.subtotal,
-          discount: order.discount || 0,
-          promo_code: escapeHtml(order.promoCode || ""),
-          shipping: order.shipping,
-          grand_total: order.grandTotal,
-          deposit_required: order.depositRequired,
-          remaining: order.remainingOnDelivery,
-          deposit_method: escapeHtml(order.depositMethod || ""),
-          created_at: order.createdAt
-        });
-        return true;
-      } catch (e) {
-        console.warn("Order email failed:", e);
-        return false;
-      }
-    }
-
-    let _testEmailBusy = false;
-    window.sendTestOrderEmail = function () {
-      if (_testEmailBusy) { showToast("الإيميل التجريبي بيتبعت دلوقتي — استني", "error"); return; }
-      // v54: test only — never save settings as a side effect.
-      const _g = id => (document.getElementById(id)?.value || "").trim();
-      const s = {
-        emailjsPublicKey: _g("admin-set-emailjs-key") || appState.settings.emailjsPublicKey,
-        emailjsServiceId: _g("admin-set-emailjs-service") || appState.settings.emailjsServiceId,
-        emailjsTemplateId: _g("admin-set-emailjs-template") || appState.settings.emailjsTemplateId
-      };
-      if (!s.emailjsPublicKey || !s.emailjsServiceId || !s.emailjsTemplateId) {
-        showToast("كمّلي بيانات EmailJS الأول (Public Key و Service ID و Template ID)", "error");
-        return;
-      }
-      const testOrder = {
-        id: "#RZ-TEST", customerName: "عميلة تجريبية", phone: "01012345678",
-        governorate: "الشرقية", address: "عنوان تجريبي", notes: "إيميل تجريبي من لوحة الإدارة",
-        items: [{ name: "بيجامة تجريبية", variant: "M", qty: 1, price: 100 }],
-        subtotal: 100, shipping: 50, grandTotal: 150,
-        depositRequired: Math.round(150 * getDepositPercent() / 100),
-        remainingOnDelivery: 150 - Math.round(150 * getDepositPercent() / 100), depositMethod: "فودافون كاش", createdAt: new Date().toLocaleString("ar-EG")
-      };
-      _testEmailBusy = true;
-      showToast("جاري إرسال الإيميل التجريبي...");
-      sendOrderEmail(testOrder, s).then(sent => {
-        showToast(sent ? "تم إرسال الإيميل التجريبي — افتحي إيميلك وتأكدي" : "فشل إرسال الإيميل — راجعي بيانات EmailJS", sent ? undefined : "error");
-      }).catch(() => showToast("فشل إرسال الإيميل — راجعي بيانات EmailJS", "error"))
-        .finally(() => { _testEmailBusy = false; });
-    };
+    // v72: ORDER EMAIL is sent server-side by the Order Worker. There is
+    // deliberately no email library, key, or send path in this file.
 
     // =========================================================================
     // 11. SHIPPING & CONTACT PAGE INTERACTIONS
@@ -7121,7 +7196,7 @@
       try {
         const fsCtx = await getFirestoreDb();
         if (!fsCtx) return false;
-        appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
+        appState.settings = purgeLegacyEmailSettings(normalizeFacebookAutoDraftSettings(appState.settings));
         const ref = fsCtx.doc(fsCtx.db, "razan_store", "settings");
         if (typeof fsCtx.runTransaction === "function") {
           const merged = await fsCtx.runTransaction(fsCtx.db, async transaction => {
@@ -7138,11 +7213,12 @@
               ),
               updatedAt: Date.now()
             };
-            delete next.notifyEmail;
-            // v44: merge:true alone would keep the old notify address in the
-            // public-read settings doc forever; deleteField purges it.
+            purgeLegacyEmailSettings(next);
+            // v72: merge:true alone would keep the legacy email fields
+            // (notifyEmail + emailjs*) in the public-read settings doc
+            // forever; deleteField purges them on every settings save.
             const payload = typeof fsCtx.deleteField === "function"
-              ? { ...next, notifyEmail: fsCtx.deleteField() }
+              ? { ...next, notifyEmail: fsCtx.deleteField(), emailjsPublicKey: fsCtx.deleteField(), emailjsServiceId: fsCtx.deleteField(), emailjsTemplateId: fsCtx.deleteField() }
               : next;
             transaction.set(ref, payload, { merge: true });
             return next;
@@ -7156,8 +7232,13 @@
           return true;
         }
         const fallbackSettings = { ...appState.settings, updatedAt: Date.now() };
-        delete fallbackSettings.notifyEmail;
-        if (typeof fsCtx.deleteField === "function") fallbackSettings.notifyEmail = fsCtx.deleteField();
+        purgeLegacyEmailSettings(fallbackSettings);
+        if (typeof fsCtx.deleteField === "function") {
+          fallbackSettings.notifyEmail = fsCtx.deleteField();
+          fallbackSettings.emailjsPublicKey = fsCtx.deleteField();
+          fallbackSettings.emailjsServiceId = fsCtx.deleteField();
+          fallbackSettings.emailjsTemplateId = fsCtx.deleteField();
+        }
         await fsCtx.setDoc(ref, fallbackSettings, { merge: true });
         return true;
       } catch (e) {
@@ -7848,9 +7929,9 @@
       }
     };
 
-    const _publicListeners = { settings: false, promos: false, reviews: false };
+    const _publicListeners = { settings: false, reviews: false };
     async function initFirestoreRealtimeSync() {
-      if (_publicListeners.settings && _publicListeners.promos && _publicListeners.reviews) return;
+      if (_publicListeners.settings && _publicListeners.reviews) return;
       const fsCtx = await getFirestoreDb();
       if (!fsCtx) return;
       _firestoreListenersStarted = true;
@@ -7876,9 +7957,8 @@
             // not to whatever stale local value this device happens to hold.
             whatsapp: data.whatsapp ?? DEFAULT_SETTINGS.whatsapp,
             whatsapp2: data.whatsapp2 ?? DEFAULT_SETTINGS.whatsapp2,
-            emailjsPublicKey: data.emailjsPublicKey ?? DEFAULT_SETTINGS.emailjsPublicKey,
-            emailjsServiceId: data.emailjsServiceId ?? DEFAULT_SETTINGS.emailjsServiceId,
-            emailjsTemplateId: data.emailjsTemplateId ?? DEFAULT_SETTINGS.emailjsTemplateId,
+            // v72: legacy emailjs* fields in the doc are ignored here and
+            // purged by deleteField on the next admin settings save.
             vodafone: data.vodafone ?? DEFAULT_SETTINGS.vodafone,
             instapay: data.instapay ?? DEFAULT_SETTINGS.instapay,
             depositPercent: data.depositPercent ?? DEFAULT_SETTINGS.depositPercent,
@@ -7902,7 +7982,8 @@
               data.facebookImportedPostIds,
               appState.settings.facebookImportedPostIds
             ),
-            glassOpacity: data.glassOpacity ?? DEFAULT_SETTINGS.glassOpacity
+            glassOpacity: data.glassOpacity ?? DEFAULT_SETTINGS.glassOpacity,
+            flyers: Array.isArray(data.flyers) ? data.flyers.filter(u => typeof u === "string" && u) : []
           };
           appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
           try {
@@ -7930,25 +8011,9 @@
       // realtime products listener in the normal v18 path.
       _productsFirestoreCtx = fsCtx;
 
-      // 4. Promos listener (public read: codes are meant to be shared, so any
-      // visitor can validate one at checkout; only the admin can write).
-      if (!_publicListeners.promos) { _publicListeners.promos = true;
-      onSnapshot(collection(db, "razan_promos"), (snapshot) => {
-        const cloudPromos = [];
-        snapshot.forEach((d) => {
-          const p = d.data();
-          if (p && p.code) cloudPromos.push({ ...p, id: p.id || d.id });
-        });
-        appState.promos = cloudPromos;
-        _promosLoaded = true;
-        try {
-          localStorage.setItem(STORAGE_KEYS.PROMOS, JSON.stringify(appState.promos));
-        } catch (_) {}
-        if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "promos") {
-          renderAdminPromosList();
-        }
-        updateCartFinancials();
-      }, (err) => { console.warn("Promos snapshot error:", err.message); _publicListeners.promos = false; _firestoreListenersStarted = false; }); }
+      // 4. Promos are NOT read here any more (v72): visitors verify one
+      // code through the Order Worker, and the full razan_promos list is
+      // read only by a verified admin — see startPromosRealtimeListener().
 
       // Reviews listener (public read; admin writes only)
       if (!_publicListeners.reviews) { _publicListeners.reviews = true;
@@ -7977,8 +8042,47 @@
       // startOrdersRealtimeListener() below.
     }
 
+    // v72: starts the promo-codes listener exactly once, and only for a
+    // verified admin (same gate as orders). Visitors never read
+    // razan_promos; they verify one code through the Order Worker. The
+    // list lives in session memory only and is cleared on sign-out.
+    let _promosListenerStarted = false;
+    let _promosUnsubscribe = null;
+    async function startPromosRealtimeListener() {
+      try {
+        if (_promosListenerStarted) return;
+        if (!_adminAccessGranted || !_verifiedAdminEmail) return;
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx) return;
+        if (_promosListenerStarted || !_adminAccessGranted || !_verifiedAdminEmail) return;
+        _promosListenerStarted = true;
+        const { db, collection, onSnapshot } = fsCtx;
+        _promosUnsubscribe = onSnapshot(collection(db, "razan_promos"), (snapshot) => {
+          if (!_adminAccessGranted) return;
+          const cloudPromos = [];
+          snapshot.forEach((d) => {
+            const p = d.data();
+            if (p && p.code) cloudPromos.push({ ...p, id: p.id || d.id });
+          });
+          appState.promos = cloudPromos;
+          persistPromos(); // purges the legacy localStorage copy
+          if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "promos") {
+            renderAdminPromosList();
+          }
+        }, (err) => {
+          console.warn("Promos snapshot error:", err.message);
+          _promosListenerStarted = false;
+          _promosUnsubscribe = null;
+        });
+      } catch (e) {
+        console.warn("Promos listener not started:", e?.message || e);
+        _promosListenerStarted = false;
+        _promosUnsubscribe = null;
+      }
+    }
+
     // Starts the private orders listener exactly once, and only for a verified
-    // admin. Anything unexpected simply leaves orders on their local cache.
+    // admin. Orders live in session memory only (v72).
     const _orderResyncAttempted = new Set();
     async function startOrdersRealtimeListener() {
       try {
@@ -8029,9 +8133,7 @@
           appState.orders.sort((a, b) =>
             ((b.createdAtTs || b.updatedAt || 0) - (a.createdAtTs || a.updatedAt || 0)));
           appState.orders.forEach(normalizeOrderStatus);
-          try {
-            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(appState.orders));
-          } catch (_) {}
+          // v72: orders stay in session memory only — never localStorage.
           const orderCountEl = document.getElementById("admin-order-count");
           if (orderCountEl) orderCountEl.textContent = appState.orders.length;
           if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "report") renderAdminSalesReport();
@@ -8272,13 +8374,11 @@
       renderAdminAuthSource();
       initFirestoreRealtimeSync(); // v56: retry any dead public listener
       startOrdersRealtimeListener();
+      startPromosRealtimeListener(); // v72: admin-only promo list
       syncMissingDefaultProducts();
       const _setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
       _setVal("admin-set-whatsapp", appState.settings.whatsapp);
       _setVal("admin-set-whatsapp2", appState.settings.whatsapp2 || "");
-      _setVal("admin-set-emailjs-key", appState.settings.emailjsPublicKey || "");
-      _setVal("admin-set-emailjs-service", appState.settings.emailjsServiceId || "");
-      _setVal("admin-set-emailjs-template", appState.settings.emailjsTemplateId || "");
       _setVal("admin-set-deposit", getDepositPercent());
       _setVal("admin-set-vodafone", appState.settings.vodafone);
       _setVal("admin-set-instapay", appState.settings.instapay);
@@ -8336,8 +8436,13 @@
       renderAdminAuthSource();
       if (_ordersUnsubscribe) { try { _ordersUnsubscribe(); } catch (_) {} _ordersUnsubscribe = null; }
       _ordersListenerStarted = false;
+      if (_promosUnsubscribe) { try { _promosUnsubscribe(); } catch (_) {} _promosUnsubscribe = null; }
+      _promosListenerStarted = false;
       appState.orders = [];
+      appState.promos = []; // v72: admin-only list leaves with the admin
       try { localStorage.removeItem(STORAGE_KEYS.ORDERS); } catch (_) {}
+      try { localStorage.removeItem(STORAGE_KEYS.PROMOS); } catch (_) {}
+      renderAdminPromosList();
       const _oc = document.getElementById("admin-order-count");
       if (_oc) _oc.textContent = "0";
       renderAdminOrdersList();
@@ -8347,7 +8452,7 @@
 
     window.switchAdminTab = function (tab) {
       appState.adminTab = tab;
-      ["settings", "products", "orders", "promos", "reviews", "report"].forEach(t => {
+      ["settings", "products", "orders", "promos", "reviews", "flyers", "report"].forEach(t => {
         const panel = document.getElementById(`admin-panel-${t}`);
         const btn = document.getElementById(`admin-tab-btn-${t}`);
         if (btn) btn.setAttribute("aria-pressed", String(t === tab));
@@ -8369,6 +8474,7 @@
       if (tab === "orders") renderAdminOrdersList();
       if (tab === "promos") renderAdminPromosList();
       if (tab === "reviews") renderAdminReviewsList();
+      if (tab === "flyers") renderAdminFlyers();
       if (tab === "report") renderAdminSalesReport();
     };
 
@@ -8406,7 +8512,7 @@
         appState.settings.depositPercent = getDepositPercent(); // v54: empty/null prev -> 25, explicit 0 kept
         _warnings++; showToast("خانة الديبوزت فاضية أو مش رقم — فضلت النسبة زي ما كانت (" + appState.settings.depositPercent + "%)", "error");
       } else {
-        appState.settings.depositPercent = Math.min(50, Math.max(0, _depRaw));
+        appState.settings.depositPercent = clampDepositPercent(_depRaw); // v72: [0,50]
         if (_depRaw !== appState.settings.depositPercent) { _warnings++; showToast("نسبة الديبوزت لازم بين 0 و50% — اتظبطت لـ " + appState.settings.depositPercent + "%"); }
       }
       appState.settings.vodafone = _contact("admin-set-vodafone", "فودافون كاش", "01008485337");
@@ -8437,11 +8543,7 @@
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
       const _glassEl = document.getElementById("admin-set-glass");
       appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
-      appState.settings.emailjsPublicKey = g("admin-set-emailjs-key");
-      appState.settings.emailjsServiceId = g("admin-set-emailjs-service");
-      appState.settings.emailjsTemplateId = g("admin-set-emailjs-template");
-      const _trio = [appState.settings.emailjsPublicKey, appState.settings.emailjsServiceId, appState.settings.emailjsTemplateId].filter(Boolean).length;
-      if (_trio < 3) { _warnings++; showToast(_trio === 0 ? "بيانات EmailJS فاضية — إيميلات الطلبات مش هتتبعت" : "بيانات EmailJS ناقصة — إيميلات الطلبات مش هتتبعت لحد ما التلاتة يكملوا"); }
+      purgeLegacyEmailSettings(appState.settings); // v72: email is server-side
       return { count: _warnings, messages: _warnMsgs };
     }
 
@@ -8642,6 +8744,113 @@
       reader.onerror = function () { done(""); };
       reader.readAsDataURL(file);
     }
+
+
+    // ===== v71: offer flyers (admin-managed) =====
+    // Flyer image URLs live in settings.flyers inside the existing
+    // razan_store/settings document: public read like the rest of the
+    // settings, admin-only write, so no Firestore rules change is needed.
+    const MAX_FLYERS = 12;
+    function getFlyers() {
+      const f = appState.settings && appState.settings.flyers;
+      return Array.isArray(f) ? f.filter(u => typeof u === "string" && u) : [];
+    }
+    function renderFlyersSection() {
+      const section = document.getElementById("flyers-section");
+      const grid = document.getElementById("flyers-grid");
+      if (!section || !grid) return;
+      const flyers = getFlyers();
+      if (!flyers.length) { section.classList.add("hidden"); grid.innerHTML = ""; return; }
+      section.classList.remove("hidden");
+      grid.innerHTML = flyers.map((u, i) =>
+        `<button type="button" onclick="openFlyerLightbox(${i})" class="block rounded-2xl overflow-hidden border border-blush-border shadow-sm cursor-pointer" aria-label="فلاير عروض رزان ${i + 1} — دوسي للتكبير"><img src="${escapeHtml(u)}" alt="فلاير عروض رزان ${i + 1}" loading="lazy" class="w-full h-auto block"></button>`
+      ).join("");
+    }
+    window.openFlyerLightbox = function (i) {
+      const u = getFlyers()[i];
+      const box = document.getElementById("flyer-lightbox");
+      const img = document.getElementById("flyer-lightbox-img");
+      if (!u || !box || !img) return;
+      img.src = u;
+      box.classList.remove("hidden");
+    };
+    function renderAdminFlyers() {
+      const list = document.getElementById("admin-flyers-list");
+      if (!list) return;
+      const flyers = getFlyers();
+      if (!flyers.length) {
+        list.innerHTML = '<p class="col-span-full text-xs text-plum-muted">مفيش فلايرات لسه — دوسي «إضافة فلاير» واختاري صورة من جهازك.</p>';
+        return;
+      }
+      list.innerHTML = flyers.map((u, i) => `
+        <div class="rounded-2xl border border-blush-border overflow-hidden bg-white">
+          <img src="${escapeHtml(u)}" alt="فلاير ${i + 1}" class="w-full h-auto block">
+          <div class="flex items-center justify-between gap-1 p-2">
+            <button type="button" onclick="moveFlyer(${i}, -1)" ${i === 0 ? "disabled" : ""} class="px-2 py-1 rounded-full text-[11px] font-bold bg-blush text-plum cursor-pointer disabled:opacity-40" aria-label="تقديم الفلاير">◀ قبل</button>
+            <button type="button" onclick="deleteFlyer(${i})" class="px-2 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 cursor-pointer">حذف</button>
+            <button type="button" onclick="moveFlyer(${i}, 1)" ${i === flyers.length - 1 ? "disabled" : ""} class="px-2 py-1 rounded-full text-[11px] font-bold bg-blush text-plum cursor-pointer disabled:opacity-40" aria-label="تأخير الفلاير">بعد ▶</button>
+          </div>
+        </div>`).join("");
+    }
+    let _flyersSaving = false;
+    async function saveFlyers(next, okMsg) {
+      if (_flyersSaving) { showToast("استني، الفلايرات بتتحفظ دلوقتي", "error"); return false; }
+      _flyersSaving = true;
+      const prev = getFlyers();
+      appState.settings.flyers = next;
+      persistData();
+      renderFlyersSection();
+      renderAdminFlyers();
+      let saved = false;
+      try { saved = await syncSettingsToFirestore(); } catch (_) { saved = false; }
+      _flyersSaving = false;
+      if (!saved) {
+        appState.settings.flyers = prev;
+        persistData();
+        renderFlyersSection();
+        renderAdminFlyers();
+        showToast("ما اتحفظش — رجعنا للفلايرات القديمة، جربي تاني", "error");
+        return false;
+      }
+      showToast(okMsg);
+      return true;
+    }
+    window.handleFlyerFile = function (input) {
+      const file = (input.files || [])[0];
+      input.value = "";
+      if (!file) return;
+      if (getFlyers().length >= MAX_FLYERS) { showToast(`الحد الأقصى ${MAX_FLYERS} فلاير — احذفي واحد الأول`, "error"); return; }
+      if (!((file.type && file.type.startsWith("image/")) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || ""))) {
+        showToast("اختاري ملف صورة", "error"); return;
+      }
+      showToast("بنرفع الفلاير…");
+      compressImageFile(file, async (dataUrl) => {
+        if (!dataUrl) { showToast("الصورة ما اتقرتش — جربي صورة تانية", "error"); return; }
+        // Same upload path as product photos: image Worker first,
+        // Firebase Storage second, compressed base64 last.
+        let url = "";
+        try { url = await uploadImageDataUrlToStorage(dataUrl, "flyer"); } catch (_) { url = ""; }
+        if (!url) {
+          if (dataUrl.length > 400000) { showToast("الصورة كبيرة ورفعها فشل — جربي صورة أصغر", "error"); return; }
+          url = dataUrl;
+        }
+        await saveFlyers([...getFlyers(), url], "تمت إضافة الفلاير وظهر في المتجر");
+      }, 1200, 0.85);
+    };
+    window.deleteFlyer = async function (i) {
+      const flyers = getFlyers();
+      if (i < 0 || i >= flyers.length) return;
+      if (!confirm("حذف الفلاير ده من المتجر؟")) return;
+      await saveFlyers(flyers.filter((_, j) => j !== i), "تم حذف الفلاير");
+    };
+    window.moveFlyer = async function (i, dir) {
+      const flyers = getFlyers();
+      const j = i + dir;
+      if (i < 0 || j < 0 || i >= flyers.length || j >= flyers.length) return;
+      const next = flyers.slice();
+      [next[i], next[j]] = [next[j], next[i]];
+      await saveFlyers(next, "اتغير ترتيب الفلايرات");
+    };
 
     // Product photos: up to 8 per product (was 4). Firestore allows 1 MB per
     // product document, so the real limit is total size — picked photos together

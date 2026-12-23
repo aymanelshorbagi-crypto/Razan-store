@@ -1,7 +1,52 @@
-# Cloudflare Pages headers for razan-store.pages.dev
-# Response headers only: nothing in index.html was changed to make these work.
-# The Content-Security-Policy is deliberately permissive on the origins the
-# single-file app already loads; every origin is listed in the change report.
+# Cloudflare Pages headers for razan-store.pages.dev — v72 (CSP tightening)
+# Base: the CURRENT live _headers from razan-v26-upload/ (the copy in
+# razan-store-merged/_headers is the older 19 Dec version — do not use it).
+# Upload this file renamed to exactly "_headers" in the Pages project root.
+#
+# What changed vs the live version (connect-src only; every other header and
+# directive is byte-identical):
+#   REMOVED https://*.workers.dev
+#     -> replaced by the five real Workers, named explicitly below.
+#   REMOVED https://*.googleapis.com and https://*.firebaseapp.com
+#     -> replaced by the exact Google hosts Firebase actually calls (below).
+#   REMOVED https://www.googleapis.com
+#     -> nothing in the app calls it; Firebase Auth uses identitytoolkit +
+#        securetoken, Firestore uses firestore.googleapis.com.
+#   REMOVED https://api.emailjs.com
+#     -> order email moved server-side; the browser no longer calls EmailJS.
+#        ONLY upload this together with / after the site version that removed
+#        the client-side EmailJS send, or order emails stop.
+# KEPT 'unsafe-inline' + 'unsafe-eval' in script-src: Tailwind CDN play
+# script and the single-file app's inline handlers still need them.
+#
+# connect-src hosts and why each is there:
+#   'self'                                            same-origin fetches
+#   https://firestore.googleapis.com                  Firestore reads/writes + REST
+#   https://identitytoolkit.googleapis.com            Firebase Auth sign-in (admin)
+#   https://securetoken.googleapis.com                Firebase Auth token refresh
+#   https://firebasestorage.googleapis.com            Firebase Storage fallback
+#                                                     (SDK still loaded; remove
+#                                                     only once storage code is)
+#   https://razan-order.aymanelshorbagi.workers.dev          order checkout Worker
+#   https://razan-images.aymanelshorbagi.workers.dev         product image Worker
+#   https://razan-facebook-feed.aymanelshorbagi.workers.dev  Facebook feed/drafts
+#   https://razan-instagram-feed.aymanelshorbagi.workers.dev Instagram feed
+#   https://razan-bosta.aymanelshorbagi.workers.dev          Bosta shipping (admin)
+#   https://fonts.googleapis.com / fonts.gstatic.com  Google Fonts (preconnect)
+#   https://cloudflareinsights.com                    Cloudflare Web Analytics beacon
+#   https://www.facebook.com                          Meta Pixel events
+#   https://analytics.tiktok.com                      TikTok Pixel events
+# NOT listed on purpose:
+#   razan-sitemap.*.workers.dev — only the Pages Function calls it server-side;
+#   the browser never does, so it needs no CSP entry.
+#   razan-store-7585a.firebaseapp.com — needed only as the Auth handler iframe,
+#   already named exactly in frame-src; it is not a connect-src origin.
+#
+# WARNING: if a Worker URL is ever changed in Admin > Settings to a different
+# subdomain, this CSP will block it until the new host is added here.
+# After uploading, test: storefront loads products, admin Google sign-in
+# works (?admin=1), a test order goes through, Facebook/Instagram sections
+# load. Rollback = re-upload the previous _headers.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -9,4 +54,4 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://wa.me https://api.whatsapp.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://accounts.google.com https://static.cloudflareinsights.com https://connect.facebook.net https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src https://api.emailjs.com 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.firebaseapp.com https://*.workers.dev https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com https://www.facebook.com https://analytics.tiktok.com; frame-src 'self' https://razan-store-7585a.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://wa.me https://api.whatsapp.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://accounts.google.com https://static.cloudflareinsights.com https://connect.facebook.net https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://razan-order.aymanelshorbagi.workers.dev https://razan-images.aymanelshorbagi.workers.dev https://razan-facebook-feed.aymanelshorbagi.workers.dev https://razan-instagram-feed.aymanelshorbagi.workers.dev https://razan-bosta.aymanelshorbagi.workers.dev https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com https://www.facebook.com https://analytics.tiktok.com; frame-src 'self' https://razan-store-7585a.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'
