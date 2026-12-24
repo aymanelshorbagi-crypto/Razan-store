@@ -1,3 +1,7 @@
+// v77: + ?admin noindex, + server-rendered product summary section in the
+// body (product URLs were modal-over-homepage duplicates for crawlers),
+// + brand/sku in Product JSON-LD, + og/twitter image alt rewrite.
+//
 // Cloudflare Pages Function (middleware): dynamic Open Graph / Twitter /
 // JSON-LD tags for product deep links (/?product=<id>) on razan-store.pages.dev.
 //
@@ -149,6 +153,8 @@ export function buildOgTags(product, productId) {
     description: description,
     image: image,
     url: url,
+    sku: productId,
+    brand: { "@type": "Brand", name: "RAZAN | رزان" },
     offers: {
       "@type": "Offer",
       url: url,
@@ -158,7 +164,7 @@ export function buildOgTags(product, productId) {
     },
   };
 
-  return { title, description, image, url, price, priceText, availability, jsonLd };
+  return { title, description, image, url, price, priceText, availability, jsonLd, name, descText: desc };
 }
 
 // Extra tags that do not exist in the static HTML and are appended to <head>.
@@ -177,6 +183,50 @@ export function buildHeadSnippet(tags) {
     '<script type="application/ld+json">' +
     json +
     "</script>"
+  );
+}
+
+// v77: a real, visible product summary injected before the footer on
+// product URLs. Without it every ?product= URL served the identical
+// homepage body (the product only appeared in a JS modal), so crawlers
+// could treat product pages as duplicates of the homepage despite the
+// canonical/OG rewrite. Same facts as the modal (name/price/description
+// from Firestore + the store's real policy); all values escaped.
+export function buildProductSummary(tags) {
+  const desc = tags.descText
+    ? '<p style="margin:8px 0;color:#6b5560;line-height:1.9">' +
+      escapeAttr(tags.descText) +
+      "</p>"
+    : "";
+  const stockLine =
+    tags.availability === "https://schema.org/InStock"
+      ? "متاح للطلب"
+      : "غير متاح حاليًا";
+  return (
+    '<section id="seo-product-summary" dir="rtl" style="max-width:80rem;margin:0 auto;padding:24px 16px 8px;font-family:inherit">' +
+    '<h2 style="font-size:22px;font-weight:800;color:#3d2c35;margin:0 0 6px">' +
+    escapeAttr(tags.name) +
+    " | متجر رزان RAZAN</h2>" +
+    '<p style="margin:4px 0;font-size:18px;font-weight:800;color:#b76e79">السعر: ' +
+    escapeAttr(tags.priceText) +
+    " ج.م · " +
+    stockLine +
+    "</p>" +
+    desc +
+    '<img src="' +
+    escapeAttr(tags.image) +
+    '" alt="' +
+    escapeAttr(tags.name) +
+    '" loading="lazy" style="max-width:420px;width:100%;height:auto;border-radius:16px;margin:10px 0" />' +
+    '<p style="margin:8px 0;color:#6b5560;line-height:1.9">أول طلب بعربون 25% والباقي عند الاستلام بعد المعاينة، وبعد أول استلام ناجح الطلبات الجاية من غير عربون. الشحن حسب المحافظة ويتأكد على واتساب بعد الطلب، ومجاني للطلبات من 1200 ج.م فأكثر. استبدال المقاس أو اللون خلال 14 يوم والمنتج بحالته.</p>' +
+    '<p style="margin:8px 0"><a href="' +
+    escapeAttr(tags.url) +
+    '">اطلبي ' +
+    escapeAttr(tags.name) +
+    ' من متجر رزان</a> · <a href="' +
+    SITE_ORIGIN +
+    '/">كل منتجات رزان</a></p>' +
+    "</section>"
   );
 }
 
@@ -241,6 +291,23 @@ export async function onRequest(context) {
   if (url.pathname !== "/" && url.pathname !== "/index.html") {
     return context.next();
   }
+  // v77: the admin view (?admin=1) is the same HTML behind Google
+  // sign-in; keep it out of search indexes. robots.txt cannot block a
+  // query string, so the noindex has to ride on the document itself.
+  if (url.searchParams.has("admin")) {
+    const adminResponse = await context.next();
+    const adminType = adminResponse.headers.get("content-type") || "";
+    if (!adminType.includes("text/html")) return adminResponse;
+    return new HTMLRewriter()
+      .on("head", {
+        element(el) {
+          el.append('<meta name="robots" content="noindex, nofollow" />', {
+            html: true,
+          });
+        },
+      })
+      .transform(adminResponse);
+  }
   const productId =
     url.searchParams.get("product") ||
     url.searchParams.get("productId") ||
@@ -299,6 +366,13 @@ export async function onRequest(context) {
     .on('meta[name="twitter:title"]', setContent(tags.title))
     .on('meta[name="twitter:description"]', setContent(tags.description))
     .on('meta[name="twitter:image"]', setContent(tags.image))
+    .on('meta[property="og:image:alt"]', setContent(tags.name + " | متجر رزان RAZAN"))
+    .on('meta[name="twitter:image:alt"]', setContent(tags.name + " | متجر رزان RAZAN"))
+    .on("footer", {
+      element(el) {
+        el.before(buildProductSummary(tags), { html: true });
+      },
+    })
     .on("head", {
       element(el) {
         el.append(buildHeadSnippet(tags), { html: true });
