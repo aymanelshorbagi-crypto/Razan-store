@@ -1575,7 +1575,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v80</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v81</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -2087,6 +2087,33 @@
       return fallbackSvg;
     }
 
+
+    // v81: Facebook CDN photo URLs are signed and expire (oe=...). Two
+    // published pajamas kept only an expired fbcdn images[0] while their
+    // thumbnail on the image Worker is alive, so a full-record render
+    // (admin load / quick view) fell straight to the placeholder art.
+    // Prefer the live thumbnail over any fbcdn image, and chain img
+    // onerror through the thumbnail before the placeholder.
+    function isExpiringFbCdnUrl(url) {
+      return /^https:\/\/[^/]*\.fbcdn\.net\//i.test(String(url || ""));
+    }
+    function withLiveThumbnail(prod, imgs) {
+      if (!prod || !prod.thumbnail || !Array.isArray(imgs)) return imgs;
+      return imgs.map((im, i) => (i === 0 && isExpiringFbCdnUrl(im)) ? prod.thumbnail : im)
+                 .filter(im => !isExpiringFbCdnUrl(im) || im === prod.thumbnail);
+    }
+    window.__razanImgFallback = function (el) {
+      const thumb = el && el.getAttribute("data-thumb-fallback");
+      const svg = el && el.getAttribute("data-svg-fallback");
+      if (thumb && el.src !== thumb) { el.src = thumb; return; }
+      el.onerror = null;
+      if (svg) el.src = svg;
+    };
+    function imgFallbackAttrs(prod, fallbackSvg) {
+      const thumb = prod && prod.thumbnail ? sanitizeImageUrl(prod.thumbnail, "") : "";
+      return ` data-thumb-fallback="${escapeHtml(thumb)}" data-svg-fallback="${escapeHtml(fallbackSvg)}" onerror="window.__razanImgFallback(this)"`;
+    }
+
     // Multi-image support: a product has images[] (primary = images[0]).
     // Older products / cloud docs may only have a single `image` field.
     function isFullProduct(prod) {
@@ -2095,8 +2122,8 @@
     function getProductImages(prod) {
       if (!prod) return [];
       if (prod._fullLoaded === false) return prod.thumbnail ? [prod.thumbnail] : [];
-      if (Array.isArray(prod.images) && prod.images.length) return prod.images;
-      if (prod.image) return [prod.image];
+      if (Array.isArray(prod.images) && prod.images.length) return withLiveThumbnail(prod, prod.images);
+      if (prod.image) return withLiveThumbnail(prod, [prod.image]);
       return [];
     }
     function productImageCount(prod) {
@@ -3221,7 +3248,7 @@
                 <img
                   src="${escapeHtml(safeImg)}"
                   alt="${escapeHtml(item.name)}"
-                  onerror="this.onerror=null; this.src='${fallbackSvg}';"
+                  ${imgFallbackAttrs(item, fallbackSvg)}
                   class="w-full h-full object-cover"
                 />
                 ${item.badge ? `<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold rose-gold-gradient text-white shadow-sm">${escapeHtml(item.badge)}</span>` : ""}
@@ -3572,7 +3599,7 @@
                   src="${escapeHtml(safeImg)}"
                   alt="${escapeHtml(product.name)}"
                   loading="${_idx < 4 ? "eager" : "lazy"}" decoding="async" fetchpriority="${_idx < 2 ? "high" : "auto"}"
-                  onerror="this.onerror=null; this.src='${fallbackSvg}';"
+                  ${imgFallbackAttrs(product, fallbackSvg)}
                   class="w-full h-full object-cover object-center ${isOut ? "opacity-60 grayscale-[30%]" : ""}"
                 />
               </a>
@@ -3902,7 +3929,7 @@
               id="quick-view-main-img"
               src="${escapeHtml(safeImg)}"
               alt="${escapeHtml(product.name)}"
-              onerror="this.onerror=null; this.src='${fallbackSvg}';"
+              ${imgFallbackAttrs(product, fallbackSvg)}
               class="w-full h-full object-cover select-none"
               draggable="false"
             />
