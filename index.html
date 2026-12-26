@@ -1425,6 +1425,13 @@
             </div>
           </div>
 
+          <!-- v79: Turnstile widget mounts here only when a site key is
+               saved in Admin settings; empty/hidden otherwise. -->
+          <div id="turnstile-box" class="hidden">
+            <div id="turnstile-widget" class="flex justify-center"></div>
+            <p class="text-[11px] text-plum-muted text-center mt-1">تحقق سريع إن الطلب من متصفح حقيقي — بيحمي المتجر من الطلبات الوهمية.</p>
+          </div>
+
           <button
             type="submit"
             class="w-full py-3.5 px-4 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white font-extrabold text-xs sm:text-sm shadow-md border-2 border-rosegold/35 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
@@ -1563,7 +1570,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v78</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v79</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1687,6 +1694,17 @@
                 <button type="button" id="migrate-images-btn" onclick="migrateProductImagesToWorker()" class="mt-2 px-4 py-2 rounded-full rose-gold-gradient text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-60">ترحيل الصور لروابط</button>
                 <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">بيرحّل صور المنتجات الحالية من قاعدة البيانات لروابط على Worker الصور مرة واحدة. نزّلي نسخة احتياطية الأول، وسيبي الصفحة مفتوحة لحد ما يخلص. اللي اترحّل قبل كده بيتم تخطيه، فممكن تشغليه تاني بأمان لو وقف في النص.</p>
                 <p id="migrate-images-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
+              </div>
+              <div>
+                <label for="admin-set-turnstile-site-key" class="block text-xs font-bold text-plum mb-1">مفتاح Turnstile العام (Site Key) — اختياري</label>
+                <input type="text" id="admin-set-turnstile-site-key" dir="ltr" placeholder="0x4AAAAAAA..." class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
+                <p class="text-[11px] text-plum-muted mt-1 leading-relaxed">ده المفتاح العام بس، وبيظهر للزوار عادي. المفتاح السري (Secret Key) ما يتحطش هنا أبدًا — مكانه Cloudflare Worker الطلبات كـ Secret باسم TURNSTILE_SECRET. لو الخانة فاضية مفيش ودجت والطلبات شغالة عادي. الترتيب الصح: احفظي المفتاح العام هنا الأول واتأكدي إن الودجت ظهر في السلة، وبعدين بس ضيفي السري في الـ Worker.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum mb-1">قفل المسودات (v79) — خطوة مرة واحدة</label>
+                <p class="text-[11px] text-plum-muted leading-relaxed">المنتجات القديمة اللي مالهاش حالة نشر بتتختم «منشور» (واللي سعرها صفر «مسودة») عشان قواعد v79 تقدر تقفل المسودات عن الزوار من غير ما منتج شغال يختفي. شغّلي الزر وكرريه لحد ما يقول صفر، وبعدين بس انشري قواعد v79.</p>
+                <button type="button" id="backfill-status-btn" onclick="backfillProductStatus()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer disabled:opacity-60">ختم حالة المنتجات القديمة</button>
+                <p id="backfill-status-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-plum mb-1">نسخة احتياطية من بيانات المتجر</label>
@@ -2410,7 +2428,11 @@
       // emailjs* fields wherever they still exist.
       // v71: offer flyers the admin adds herself (image URLs, in order).
       // Stored in this same public-read settings doc; writes stay admin-only.
-      flyers: []
+      flyers: [],
+      // v79: Turnstile PUBLIC site key (safe to show visitors). Empty =
+      // no widget, orders unchanged. The secret lives only in the order
+      // Worker's TURNSTILE_SECRET — never in this public settings doc.
+      turnstileSiteKey: ""
     };
 
 
@@ -4396,6 +4418,10 @@
           });
         } finally { clearTimeout(timer); }
         const data = await res.json().catch(() => null);
+        // v79: rate-limited guessing guard — distinct status so the UI can
+        // say "wait" instead of implying the code itself is wrong. It
+        // reveals nothing about whether the code exists.
+        if (res.status === 429 || data?.error === "rate_limited") return { status: "rate_limited" };
         if (!res.ok || !data || data.ok !== true) return { status: "error" };
         if (data.valid === false) return { status: "invalid" };
         if (data.valid !== true) return { status: "error" };
@@ -4430,6 +4456,11 @@
           _promoVerifiedSubtotal = appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
           return "valid";
         }
+        if (result.status === "rate_limited") {
+          // v79: a rate limit is not proof the code died — keep the code
+          // and discount, tell the caller to stop and retry shortly.
+          return "rate_limited";
+        }
         clearAppliedPromo();
         persistCart();
         return result.status; // "invalid" | "error"
@@ -4453,7 +4484,10 @@
           showToast("تعذر التحقق من كود الخصم دلوقتي، فشيلنا الخصم — حاولي تطبيقه تاني", "error");
           setPromoMsg("تعذر التحقق من الكود دلوقتي — مفيش خصم مطبق، حاولي تاني", false);
         }
-        if (status === "valid" || status === "invalid" || status === "error") {
+        if (status === "rate_limited") {
+          showToast("محاولات تحقق كتير من كود الخصم — الخصم زي ما هو، استني شوية", "error");
+        }
+        if (status === "valid" || status === "invalid" || status === "error" || status === "rate_limited") {
           updateCartFinancials();
           renderPromoState();
         }
@@ -4512,6 +4546,10 @@
       try {
         const result = await verifyPromoWithWorker(code);
         if (seq !== _promoVerifySeq) return; // removed/replaced meanwhile
+        if (result.status === "rate_limited") {
+          setPromoMsg("محاولات كتير في وقت قصير — استني شوية وحاولي تاني", false);
+          return;
+        }
         if (result.status === "error") {
           setPromoMsg("تعذر التحقق من الكود دلوقتي — اتأكدي من النت وحاولي تاني، ومفيش خصم اتطبق", false);
           return;
@@ -5999,6 +6037,7 @@
     window.openCartDrawer = function () {
       if (_cartBackdropTimer) { clearTimeout(_cartBackdropTimer); _cartBackdropTimer = null; } // v56
       renderCartDrawer();
+      ensureTurnstileWidget(); // v79: no-op unless a site key is saved
       const backdrop = document.getElementById("cart-backdrop");
       const drawer = document.getElementById("cart-drawer");
       backdrop.classList.remove("hidden"); drawer.inert = false; focusModal(drawer);
@@ -6238,6 +6277,72 @@
       }
     }
 
+    // =========================================================================
+    // TURNSTILE (v79, optional): widget renders only when a PUBLIC site key
+    // is saved in settings. No key = no script load, no widget, orders
+    // unchanged. The Worker verifies the token only when its
+    // TURNSTILE_SECRET is set, so either side can be enabled first without
+    // breaking checkout — but the safe order is site key first, secret
+    // second (see V79-PUBLISH-STEPS.md). Token is single-use: reset after
+    // every order attempt so a retry gets a fresh one.
+    // =========================================================================
+    let _turnstileWidgetId = null;
+    let _turnstileScriptPromise = null;
+    let _turnstileRenderedKey = "";
+    function getTurnstileSiteKey() {
+      const key = String(appState.settings.turnstileSiteKey || "").trim();
+      return /^[A-Za-z0-9_-]{10,100}$/.test(key) ? key : "";
+    }
+    function loadTurnstileScript() {
+      if (window.turnstile) return Promise.resolve(true);
+      if (!_turnstileScriptPromise) {
+        _turnstileScriptPromise = new Promise(resolve => {
+          const script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true;
+          script.defer = true;
+          script.onload = () => resolve(!!window.turnstile);
+          script.onerror = () => { _turnstileScriptPromise = null; resolve(false); };
+          document.head.appendChild(script);
+        });
+      }
+      return _turnstileScriptPromise;
+    }
+    async function ensureTurnstileWidget() {
+      const box = document.getElementById("turnstile-box");
+      const mount = document.getElementById("turnstile-widget");
+      if (!box || !mount) return;
+      const key = getTurnstileSiteKey();
+      if (!key) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      if (_turnstileWidgetId !== null && _turnstileRenderedKey === key) return;
+      if (!(await loadTurnstileScript())) return; // checkout explains if token missing
+      try {
+        if (_turnstileWidgetId !== null && window.turnstile.remove) {
+          window.turnstile.remove(_turnstileWidgetId);
+          _turnstileWidgetId = null;
+        }
+        mount.innerHTML = "";
+        _turnstileWidgetId = window.turnstile.render(mount, {
+          sitekey: key,
+          theme: "auto",
+          language: "ar",
+          "error-callback": () => {},
+          "expired-callback": () => { try { window.turnstile.reset(_turnstileWidgetId); } catch (_) {} }
+        });
+        _turnstileRenderedKey = key;
+      } catch (_) { /* checkout guard below gives the Arabic message */ }
+    }
+    function getTurnstileToken() {
+      if (!getTurnstileSiteKey() || _turnstileWidgetId === null || !window.turnstile) return "";
+      try { return String(window.turnstile.getResponse(_turnstileWidgetId) || ""); } catch (_) { return ""; }
+    }
+    function resetTurnstile() {
+      if (_turnstileWidgetId !== null && window.turnstile) {
+        try { window.turnstile.reset(_turnstileWidgetId); } catch (_) {}
+      }
+    }
+
     async function submitOrderViaWorker(payload) {
       const url = getOrderWorkerUrl();
       const controller = new AbortController();
@@ -6325,6 +6430,7 @@
         showToast("يرجى استكمال البيانات المطلوبة بشكل صحيح", "error");
         return;
       }
+      let _turnstileToken = ""; // v79, filled inside the submit lock below
       // While a checkout is in flight (the order save can take up to 8s on
       // a weak connection), ignore further submits and disable the button,
       // so the same order can't be sent twice. The button also shows a
@@ -6336,6 +6442,18 @@
       const _submitBtnHtml = _submitBtn ? _submitBtn.innerHTML : null;
       if (_submitBtn) { _submitBtn.disabled = true; _submitBtn.textContent = "جاري إرسال طلبك..."; }
       try {
+      // v79: if a Turnstile site key is configured, a token must exist
+      // before we send (the Worker rejects tokenless orders once its
+      // secret is set). Inside the submit lock so a double tap cannot
+      // race two orders on one token. No key = never triggers.
+      if (getTurnstileSiteKey()) {
+        await ensureTurnstileWidget();
+        _turnstileToken = getTurnstileToken();
+        if (!_turnstileToken) {
+          showToast("استني ثواني لحد ما تحقق الأمان يخلص تحت، وبعدين دوسي تأكيد الطلب تاني", "error");
+          return;
+        }
+      }
 
       // v56 snapshot: cart controls are locked during checkout, and only
       // the ordered lines/quantities are removed afterwards.
@@ -6349,11 +6467,14 @@
         const _promoStatus = appState.appliedPromoCode ? await verifyAppliedPromo() : "none";
         const _t = calculateCartTotals(gov);
         if (_promoStatus !== "valid" || !_t.promoCode || (_t.discount <= 0 && _t.subtotal > 0)) {
-          clearAppliedPromo();
+          // v79: rate limit keeps the code/discount for the retry.
+          if (_promoStatus !== "rate_limited") clearAppliedPromo();
           persistCart();
           renderPromoState();
           updateCartFinancials();
-          showToast(_promoStatus === "error"
+          showToast(_promoStatus === "rate_limited"
+            ? "محاولات كتير للتحقق من كود الخصم في وقت قصير — استني شوية ودوسي تأكيد تاني، الكود والخصم زي ما هما"
+            : _promoStatus === "error"
             ? "تعذر التحقق من كود الخصم دلوقتي، فوقفنا الإرسال من غير خصم — راجعي الإجمالي ودوسي تأكيد تاني لو مناسب"
             : "كود الخصم لم يعد صالحاً لهذا الطلب، فوقفنا الإرسال — راجعي الإجمالي الجديد ودوسي تأكيد تاني لو مناسب", "error");
           return;
@@ -6387,6 +6508,7 @@
           notes,
           depositMethod,
           promoCode: promoCode || "",
+          turnstileToken: _turnstileToken,
           items: _cartSnapshot.map(c => ({
             productId: c.productId,
             qty: c.qty,
@@ -6399,8 +6521,11 @@
             insufficient_stock: "فيه منتج في السلة الكمية المطلوبة منه أكبر من المتاح دلوقتي — قللي الكمية وحاولي تاني.",
             product_unavailable: "فيه منتج في السلة بقى غير متاح للطلب — شيليه من السلة وحاولي تاني.",
             promo_invalid: "كود الخصم لم يعد صالحاً لهذا الطلب — شيليه وحاولي تاني.",
-            invalid_input: "فيه بيانات في الطلب محتاجة مراجعة — راجعي الاسم والموبايل والعنوان وحاولي تاني."
+            invalid_input: "فيه بيانات في الطلب محتاجة مراجعة — راجعي الاسم والموبايل والعنوان وحاولي تاني.",
+            rate_limited: "وصلنا طلبات كتير من الرقم ده في وقت قصير — استني شوية وحاولي تاني، أو كلمينا واتساب.",
+            turnstile_failed: "ما قدرناش نتأكد إن الطلب من متصفح حقيقي — حدّثي الصفحة وحاولي تاني."
           };
+          resetTurnstile(); // v79: token is single-use, retry needs a fresh one
           showToast(_errMsgs[_workerRes.error] || "تعذّر إرسال الطلب دلوقتي — السلة زي ما هي، حاولي تاني بعد شوية.", "error");
           return;
         }
@@ -6431,6 +6556,7 @@
           return;
         }
         _viaWorker = true;
+        resetTurnstile(); // v79: consumed token, next order gets a fresh one
         orderRef = _workerRes.orderId;
         subtotal = _w.subtotal;
         discount = _w.discount;
@@ -7585,14 +7711,18 @@
       return firestoreRestBaseUrl() + "/razan_products/" + encodeURIComponent(docId) + (query ? "?" + query : "");
     }
 
-    async function fetchFirestoreRestJson(url, timeoutMs) {
+    async function fetchFirestoreRestJson(url, timeoutMs, postBody) {
       let lastError = null;
       for (let attempt = 1; attempt <= 3; attempt++) {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 8000) : null;
         try {
           const response = await fetch(url, {
-            headers: { Accept: "application/json" },
+            method: postBody ? "POST" : "GET",
+            headers: postBody
+              ? { Accept: "application/json", "Content-Type": "application/json" }
+              : { Accept: "application/json" },
+            body: postBody ? JSON.stringify(postBody) : undefined,
             signal: controller ? controller.signal : undefined
           });
           const data = await response.json().catch(() => ({}));
@@ -7661,23 +7791,40 @@
       return product;
     }
 
-    async function fetchLightProductCatalog() {
+    // v79 draft lock, transitional catalog: under rules v72 the old
+    // unfiltered list still works (drafts filtered client-side, exactly
+    // as before); under rules v79 that list is denied and only a
+    // status == 'published' query is allowed. Try unfiltered first so
+    // legacy products without a status field never vanish before the
+    // admin backfill + rules publish; on permission-denied switch to
+    // published-only and remember it on this device so later loads skip
+    // the doomed request. New visitors after rules v79 pay one denied
+    // request on first load only.
+    const _CATALOG_PUBLISHED_ONLY_KEY = "razan_catalog_published_only_v79";
+    function _catalogPublishedOnly() {
+      try { return localStorage.getItem(_CATALOG_PUBLISHED_ONLY_KEY) === "1"; } catch (_) { return false; }
+    }
+    function _rememberCatalogPublishedOnly() {
+      try { localStorage.setItem(_CATALOG_PUBLISHED_ONLY_KEY, "1"); } catch (_) {}
+    }
+    function _collectLightProduct(doc, products) {
+      const product = parseFirestoreRestDocument(doc, { light: true });
+      // v52: a draft may carry a blank/non-numeric price; coerce, don't drop it.
+      // v53: a price stored as a numeric string ("550") counts too.
+      if (product.id && product.name && ((typeof product.price === "number" && Number.isFinite(product.price)) ||
+          (typeof product.price === "string" && product.price.trim() !== "" && Number.isFinite(Number(product.price))) ||
+          product.status === "draft")) {
+        product.price = (typeof product.price === "number" || typeof product.price === "string") ? Number(product.price) || 0 : 0;
+        products.push(product);
+      }
+    }
+    async function fetchLightCatalogUnfiltered() {
       const products = [];
       const seenTokens = new Set();
       let pageToken = "";
       for (let page = 0; page < 100; page++) {
         const data = await fetchFirestoreRestJson(buildLightCatalogUrl(pageToken), 8000);
-        (data.documents || []).forEach(doc => {
-          const product = parseFirestoreRestDocument(doc, { light: true });
-          // v52: a draft may carry a blank/non-numeric price; coerce, don't drop it.
-          // v53: a price stored as a numeric string ("550") counts too.
-          if (product.id && product.name && ((typeof product.price === "number" && Number.isFinite(product.price)) ||
-              (typeof product.price === "string" && product.price.trim() !== "" && Number.isFinite(Number(product.price))) ||
-              product.status === "draft")) {
-            product.price = (typeof product.price === "number" || typeof product.price === "string") ? Number(product.price) || 0 : 0;
-            products.push(product);
-          }
-        });
+        (data.documents || []).forEach(doc => _collectLightProduct(doc, products));
         pageToken = data.nextPageToken || "";
         if (!pageToken) break;
         if (seenTokens.has(pageToken)) {
@@ -7687,6 +7834,48 @@
         if (page === 99 && pageToken) throw Object.assign(new Error("Firestore catalog truncated"), { code: "internal" }); // v56
       }
       return products;
+    }
+    async function fetchLightCatalogPublishedOnly() {
+      const products = [];
+      const PAGE = 50;
+      for (let page = 0; page < 100; page++) {
+        const params = new URLSearchParams();
+        addFirestoreRestKey(params);
+        const url = firestoreRestBaseUrl() + ":runQuery?" + params.toString();
+        const rows = await fetchFirestoreRestJson(url, 8000, {
+          structuredQuery: {
+            from: [{ collectionId: "razan_products" }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: "status" },
+                op: "EQUAL",
+                value: { stringValue: "published" }
+              }
+            },
+            select: { fields: LIGHT_PRODUCT_FIELDS.map(fieldPath => ({ fieldPath })) },
+            orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+            limit: PAGE,
+            offset: page * PAGE
+          }
+        });
+        const docs = (Array.isArray(rows) ? rows : []).map(r => r && r.document).filter(Boolean);
+        docs.forEach(doc => _collectLightProduct(doc, products));
+        if (docs.length < PAGE) break;
+        if (page === 99) throw Object.assign(new Error("Firestore catalog truncated"), { code: "internal" });
+      }
+      return products;
+    }
+    async function fetchLightProductCatalog() {
+      if (_catalogPublishedOnly()) return fetchLightCatalogPublishedOnly();
+      try {
+        return await fetchLightCatalogUnfiltered();
+      } catch (e) {
+        if (String(e?.code || "").includes("permission-denied")) {
+          _rememberCatalogPublishedOnly();
+          return fetchLightCatalogPublishedOnly();
+        }
+        throw e;
+      }
     }
 
     async function getProductChunk(fsCtx, productsQuery) {
@@ -7717,35 +7906,66 @@
       throw lastError;
     }
 
-    async function loadProductsFromFirestore(fsCtx) {
-      if (_productsLoadInFlight) return _productsLoadInFlight;
+    let _productsLoadAdminAll = false;
+    async function loadProductsFromFirestore(fsCtx, options) {
+      const adminAll = !!(options && options.adminAll) || _adminAccessGranted;
+      if (_productsLoadInFlight) {
+        if (!adminAll || _productsLoadAdminAll) return _productsLoadInFlight;
+        // A visitor (published-only) load is running; the admin still
+        // needs drafts, so chain a full load after it settles.
+        return _productsLoadInFlight.catch(() => {}).then(() => loadProductsFromFirestore(fsCtx, { adminAll: true }));
+      }
+      _productsLoadAdminAll = adminAll;
       _productsLoadInFlight = (async () => {
-        const { db, collection, query, orderBy, documentId, limit, startAfter } = fsCtx;
-        const cloudProducts = [];
-        const seen = new Set();
-        let lastDoc = null;
-        while (true) {
-          const constraints = [orderBy(documentId())];
-          if (lastDoc) constraints.push(startAfter(lastDoc));
-          constraints.push(limit(15));
-          const snapshot = await getProductChunk(fsCtx, query(collection(db, "razan_products"), ...constraints));
-          if (snapshot.empty) break;
-          const chunk = [];
-          snapshot.forEach(d => {
-            const p = d.data();
-            if (p && p.name && ((typeof p.price === "number" && Number.isFinite(p.price)) ||
-                (typeof p.price === "string" && p.price.trim() !== "" && Number.isFinite(Number(p.price))) ||
-                p.status === "draft") && !seen.has(d.id)) {
-              p.price = (typeof p.price === "number" || typeof p.price === "string") ? Number(p.price) || 0 : 0;
-              seen.add(d.id);
-              const full = { ...p, id: p.id || d.id, _docId: d.id, _fullLoaded: true };
-              cloudProducts.push(full);
-              chunk.push(full);
-            }
-          });
-          lastDoc = snapshot.docs[snapshot.docs.length - 1];
-          if (chunk.length) applyCloudProducts(chunk, false);
-          if (snapshot.size < 15) break;
+        const run = async (publishedOnly) => {
+          const { db, collection, query, where, orderBy, documentId, limit, startAfter } = fsCtx;
+          const cloudProducts = [];
+          const seen = new Set();
+          let lastDoc = null;
+          while (true) {
+            const constraints = [];
+            // v79: visitors query published only once rules v79 deny the
+            // unfiltered list; admin (signed in) reads everything,
+            // drafts included. where+orderBy(documentId) needs no
+            // composite index beyond Firestore's automatic ones.
+            if (publishedOnly) constraints.push(where("status", "==", "published"));
+            constraints.push(orderBy(documentId()));
+            if (lastDoc) constraints.push(startAfter(lastDoc));
+            constraints.push(limit(15));
+            const snapshot = await getProductChunk(fsCtx, query(collection(db, "razan_products"), ...constraints));
+            if (snapshot.empty) break;
+            const chunk = [];
+            snapshot.forEach(d => {
+              const p = d.data();
+              if (p && p.name && ((typeof p.price === "number" && Number.isFinite(p.price)) ||
+                  (typeof p.price === "string" && p.price.trim() !== "" && Number.isFinite(Number(p.price))) ||
+                  p.status === "draft") && !seen.has(d.id)) {
+                p.price = (typeof p.price === "number" || typeof p.price === "string") ? Number(p.price) || 0 : 0;
+                seen.add(d.id);
+                const full = { ...p, id: p.id || d.id, _docId: d.id, _fullLoaded: true };
+                cloudProducts.push(full);
+                chunk.push(full);
+              }
+            });
+            lastDoc = snapshot.docs[snapshot.docs.length - 1];
+            if (chunk.length) applyCloudProducts(chunk, false);
+            if (snapshot.size < 15) break;
+          }
+          return cloudProducts;
+        };
+        let cloudProducts;
+        if (adminAll) {
+          cloudProducts = await run(false);
+        } else if (_catalogPublishedOnly()) {
+          cloudProducts = await run(true);
+        } else {
+          try {
+            cloudProducts = await run(false);
+          } catch (e) {
+            if (!String(e?.code || "").includes("permission-denied")) throw e;
+            _rememberCatalogPublishedOnly();
+            cloudProducts = await run(true);
+          }
         }
         // v52: an empty collection is a valid store state, not an error.
         applyCloudProducts(cloudProducts, true);
@@ -7755,8 +7975,90 @@
         return await _productsLoadInFlight;
       } finally {
         _productsLoadInFlight = null;
+        _productsLoadAdminAll = false;
       }
     }
+
+    // v79: after admin sign-in, reload the FULL catalog (drafts included)
+    // through the authenticated SDK — the visitor catalog no longer
+    // carries drafts once rules v79 are published. Storefront rendering
+    // still filters drafts out for customers.
+    let _adminProductsReloadBusy = false;
+    async function loadAdminAllProducts() {
+      if (_adminProductsReloadBusy) return;
+      _adminProductsReloadBusy = true;
+      try {
+        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+        if (!fsCtx) return;
+        _productsFirestoreCtx = fsCtx;
+        await loadProductsFromFirestore(fsCtx, { adminAll: true });
+        updateAdminProductCount();
+        if (!document.getElementById("admin-modal")?.classList.contains("hidden") && appState.adminTab === "products") {
+          renderAdminProductsList();
+        }
+      } catch (e) {
+        console.warn("Admin full catalog load error:", e?.code || e?.message || e);
+      } finally {
+        _adminProductsReloadBusy = false;
+      }
+    }
+
+    // v79 one-time backfill (Admin > Settings button): stamp every
+    // product whose status is missing/invalid — 'published' when it has
+    // a real price (it was visible), 'draft' when price is 0 (it was
+    // invisible). Run BEFORE publishing rules v79, repeat until 0.
+    let _backfillStatusBusy = false;
+    window.backfillProductStatus = async function () {
+      if (_backfillStatusBusy) return;
+      const btn = document.getElementById("backfill-status-btn");
+      const statusEl = document.getElementById("backfill-status-status");
+      const setStatus = t => { if (statusEl) statusEl.textContent = t; };
+      if (!window.confirm("هنختم حالة نشر المنتجات القديمة اللي مالهاش حالة: اللي ليه سعر يبقى «منشور» واللي سعره صفر يبقى «مسودة». نكمل؟")) return;
+      _backfillStatusBusy = true;
+      if (btn) btn.disabled = true;
+      try {
+        const fb = await getFirebaseAuth();
+        if (!fb || !fb.auth.currentUser || !(await isEmailAuthorized(fb.auth.currentUser.email))) {
+          setStatus("سجّلي دخول الإدارة الأول، وبعدين دوسي الزر تاني.");
+          return;
+        }
+        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+        if (!fsCtx) { setStatus("تعذّر الاتصال بـ Firestore."); return; }
+        _productsFirestoreCtx = fsCtx;
+        setStatus("جاري فحص المنتجات...");
+        const snap = await fsCtx.getDocs(fsCtx.collection(fsCtx.db, "razan_products"));
+        const todo = [];
+        snap.forEach(d => {
+          const p = d.data() || {};
+          if (p.status !== "published" && p.status !== "draft") {
+            todo.push({ id: d.id, status: Number(p.price) > 0 ? "published" : "draft" });
+          }
+        });
+        if (!todo.length) {
+          setStatus("تمام ✅ صفر منتج من غير حالة — جاهز تنشري قواعد v79.");
+          showToast("كل المنتجات ليها حالة نشر ✅");
+          return;
+        }
+        let done = 0, failed = 0;
+        for (const item of todo) {
+          try {
+            await fsCtx.updateDoc(fsCtx.doc(fsCtx.db, "razan_products", item.id), { status: item.status });
+            done++;
+          } catch (_) { failed++; }
+          setStatus(`جاري الختم... ${done + failed} من ${todo.length}`);
+        }
+        setStatus(failed
+          ? `اتختم ${done} وفشل ${failed} — دوسي الزر تاني لحد ما يقول صفر.`
+          : `خلص ✅ اتختم ${done} منتج. دوسي الزر مرة كمان للتأكد إنه صفر، وبعدين انشري قواعد v79.`);
+        showToast(failed ? `اتختم ${done} وفشل ${failed}` : `اتختمت حالة ${done} منتج ✅`, failed ? "error" : undefined);
+        loadAdminAllProducts().catch(() => {});
+      } catch (e) {
+        setStatus("تعذّر الختم: " + String(e?.code || e?.message || e).slice(0, 100));
+      } finally {
+        _backfillStatusBusy = false;
+        if (btn) btn.disabled = false;
+      }
+    };
 
     async function loadFullProductsInBackground() {
       try {
@@ -7830,11 +8132,27 @@
       if (isFullProduct(current)) return current;
       if (_fullProductRequests.has(productId)) return _fullProductRequests.get(productId);
       const request = (async () => {
-        const data = await fetchFirestoreRestJson(
-          buildProductDocumentUrl(current._docId || current.id),
-          15000
-        );
-        const full = parseFirestoreRestDocument(data);
+        let full;
+        try {
+          const data = await fetchFirestoreRestJson(
+            buildProductDocumentUrl(current._docId || current.id),
+            15000
+          );
+          full = parseFirestoreRestDocument(data);
+        } catch (e) {
+          // v79: a draft's full doc is admin-only under rules v79, so the
+          // unauthenticated REST read is denied; the signed-in admin
+          // reads it through the SDK instead. Visitors never reach here
+          // for a draft (it is not in their catalog at all).
+          if (!_adminAccessGranted) throw e;
+          const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+          if (!fsCtx) throw e;
+          _productsFirestoreCtx = fsCtx;
+          const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_products", current._docId || current.id));
+          if (!snap.exists()) throw e;
+          const p = snap.data() || {};
+          full = { ...p, id: p.id || snap.id, _docId: snap.id, _fullLoaded: true };
+        }
         if (!full.id) throw Object.assign(new Error("product-empty"), { code: "not-found" });
         const idx = appState.products.findIndex(p => p.id === productId);
         if (idx < 0) return full;
@@ -8104,7 +8422,8 @@
               appState.settings.facebookImportedPostIds
             ),
             glassOpacity: data.glassOpacity ?? DEFAULT_SETTINGS.glassOpacity,
-            flyers: Array.isArray(data.flyers) ? data.flyers.filter(u => typeof u === "string" && u) : []
+            flyers: Array.isArray(data.flyers) ? data.flyers.filter(u => typeof u === "string" && u) : [],
+            turnstileSiteKey: typeof data.turnstileSiteKey === "string" ? data.turnstileSiteKey : ""
           };
           appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
           try {
@@ -8511,6 +8830,7 @@
       _setVal("admin-set-image-worker", appState.settings.imageWorkerUrl || "");
       _setVal("admin-set-facebook-feed-worker", appState.settings.facebookFeedWorkerUrl || "");
       _setVal("admin-set-instagram-feed-worker", appState.settings.instagramFeedWorkerUrl || "");
+      _setVal("admin-set-turnstile-site-key", appState.settings.turnstileSiteKey || "");
       const _fbToggleEl = document.getElementById("admin-set-facebook-auto-drafts");
       if (_fbToggleEl) { _fbToggleEl.checked = appState.settings.facebookAutoDraftEnabled !== false; delete _fbToggleEl.dataset.dirty; }
       if (_facebookDraftSyncStatus) setFacebookAutoDraftStatus(_facebookDraftSyncStatus);
@@ -8528,6 +8848,7 @@
       document.getElementById("admin-modal")?.classList.remove("hidden");
       focusModal(document.getElementById("admin-modal"));
       switchAdminTab(appState.adminTab);
+      loadAdminAllProducts().catch(() => {}); // v79: drafts via authenticated SDK
       syncFacebookDrafts({ source: "admin-open" }).catch(() => {});
       const _low = updateLowStockAlerts();
       if (_low.length) showToast(`تنبيه مخزون: ${_low.length} منتجات قربت تخلص — شوفي تبويب المنتجات`, "error");
@@ -8664,6 +8985,14 @@
       appState.settings = normalizeFacebookAutoDraftSettings(appState.settings);
       const _glassEl = document.getElementById("admin-set-glass");
       appState.settings.glassOpacity = _glassEl ? Math.min(95, Math.max(20, Number(_glassEl.value) || 68)) : getGlassOpacity();
+      const _tsKey = g("admin-set-turnstile-site-key");
+      if (_tsKey && !/^[A-Za-z0-9_-]{10,100}$/.test(_tsKey)) {
+        _warnings++; showToast("مفتاح Turnstile العام شكله مش صح — فضل المفتاح القديم زي ما هو، واتأكدي إنه الـ Site Key مش السري");
+        const _tsEl = document.getElementById("admin-set-turnstile-site-key");
+        if (_tsEl) _tsEl.value = appState.settings.turnstileSiteKey || "";
+      } else {
+        appState.settings.turnstileSiteKey = _tsKey;
+      }
       purgeLegacyEmailSettings(appState.settings); // v72: email is server-side
       return { count: _warnings, messages: _warnMsgs };
     }
