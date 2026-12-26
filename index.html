@@ -157,7 +157,12 @@
   </script>
 
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- v80: pinned to the exact version the unversioned URL serves today
+       (3.4.17, verified byte-identical). No SRI: this CDN sends no
+       Access-Control-Allow-Origin header, and browsers require CORS for
+       integrity checks — an integrity attribute would block the script.
+       unsafe-eval stays until a static-CSS build replaces the Play CDN. -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- v72: order email is sent server-side by the Order Worker. The site
        loads no email library and holds no email keys. v73: that email must
        say shipping is confirmed on WhatsApp after the order (or free at
@@ -1570,7 +1575,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v79</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v80</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -6343,6 +6348,33 @@
       }
     }
 
+    // v80 idempotency: one UUID per checkout attempt. The key survives a
+    // network cut / page reload (localStorage) so a retry replays the
+    // SAME attempt server-side instead of creating a second order; it
+    // rotates when the cart/phone/promo fingerprint changes and is
+    // cleared after a confirmed success. Only the key + fingerprint are
+    // stored — no customer data beyond what the cart already holds.
+    const _IDEM_STORAGE_KEY = "razan_checkout_idem_v80";
+    function _newIdempotencyKey() {
+      try {
+        if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      } catch (_) {}
+      return "idem-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+    }
+    function checkoutIdempotencyKey(fingerprint) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(_IDEM_STORAGE_KEY) || "null");
+        if (saved && saved.key && saved.fingerprint === fingerprint) return saved.key;
+      } catch (_) {}
+      const key = _newIdempotencyKey();
+      try { localStorage.setItem(_IDEM_STORAGE_KEY, JSON.stringify({ key, fingerprint })); } catch (_) {}
+      return key;
+    }
+    function clearCheckoutIdempotency() {
+      try { localStorage.removeItem(_IDEM_STORAGE_KEY); } catch (_) {}
+    }
+
     async function submitOrderViaWorker(payload) {
       const url = getOrderWorkerUrl();
       const controller = new AbortController();
@@ -6500,7 +6532,13 @@
       // Always true since v42 (hardcoded default URL): the direct
       // Firestore order/tracking/stock writes below are unreachable.
       if (getOrderWorkerUrl()) {
+        const _idemFingerprint = JSON.stringify({
+          phone,
+          promoCode: promoCode || "",
+          items: _cartSnapshot.map(c => [c.productId, c.variant || "", c.qty])
+        });
         const _workerRes = await submitOrderViaWorker({
+          idempotencyKey: checkoutIdempotencyKey(_idemFingerprint),
           customerName: name,
           phone,
           governorate: gov,
@@ -6523,8 +6561,15 @@
             promo_invalid: "كود الخصم لم يعد صالحاً لهذا الطلب — شيليه وحاولي تاني.",
             invalid_input: "فيه بيانات في الطلب محتاجة مراجعة — راجعي الاسم والموبايل والعنوان وحاولي تاني.",
             rate_limited: "وصلنا طلبات كتير من الرقم ده في وقت قصير — استني شوية وحاولي تاني، أو كلمينا واتساب.",
-            turnstile_failed: "ما قدرناش نتأكد إن الطلب من متصفح حقيقي — حدّثي الصفحة وحاولي تاني."
+            turnstile_failed: "ما قدرناش نتأكد إن الطلب من متصفح حقيقي — حدّثي الصفحة وحاولي تاني.",
+            idempotency_conflict: "تعذّر إرسال الطلب دلوقتي — حدّثي الصفحة وحاولي تاني."
           };
+          // v80: a definite server rejection means no order was created
+          // under this key (except conflict, where the key is unusable),
+          // so rotate it; network/server errors keep it for a safe replay.
+          if (["insufficient_stock", "product_unavailable", "promo_invalid", "invalid_input", "idempotency_conflict"].includes(_workerRes.error)) {
+            clearCheckoutIdempotency();
+          }
           resetTurnstile(); // v79: token is single-use, retry needs a fresh one
           showToast(_errMsgs[_workerRes.error] || "تعذّر إرسال الطلب دلوقتي — السلة زي ما هي، حاولي تاني بعد شوية.", "error");
           return;
@@ -6556,6 +6601,7 @@
           return;
         }
         _viaWorker = true;
+        clearCheckoutIdempotency(); // v80: attempt confirmed, next order = new key
         resetTurnstile(); // v79: consumed token, next order gets a fresh one
         orderRef = _workerRes.orderId;
         subtotal = _w.subtotal;
@@ -7203,6 +7249,13 @@
 
     function productForFirestore(product) {
       const clean = { ...product };
+      // v80 defensive stamp: rules v80 removed the legacy no-status get
+      // branch, so a product must NEVER be saved without a status.
+      // Creation paths already set it; this covers edits/restores of any
+      // older record that somehow lost it.
+      if (clean.status !== "published" && clean.status !== "draft") {
+        clean.status = Number(clean.price) > 0 ? "published" : "draft";
+      }
       delete clean._fullLoaded;
       delete clean._docId;
       // v28: never store the primary photo twice. When image duplicates
@@ -7550,16 +7603,36 @@
         return false;
       }
     }
-    async function fetchLiveOrderStatus(orderId) {
+    // v80: live status via the order Worker POST /track, which verifies
+    // the FULL phone against the order server-side (rules v80 closed the
+    // public razan_tracking read). Returns { status } on a verified
+    // match, { notFound: true } for unknown order OR wrong phone (the
+    // Worker deliberately does not distinguish), { rateLimited: true },
+    // or null when the Worker is unreachable (caller may fall back to an
+    // order saved on this browser only).
+    async function fetchLiveOrderStatus(orderId, phone) {
       try {
-        const fsCtx = await getFirestoreDb();
-        if (!fsCtx) return null;
-        const snap = await fsCtx.getDoc(fsCtx.doc(fsCtx.db, "razan_tracking", trackingDocId(orderId)));
-        if (!snap.exists()) return null;
-        const d = snap.data();
-        return d && ORDER_STATUSES[d.status] ? d.status : null;
-      } catch (e) {
-        console.warn("Firestore tracking read error:", e.message);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        let res;
+        try {
+          res = await fetch(getOrderWorkerUrl() + "/track", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: String(orderId || ""), phone: String(phone || "") }),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+        const data = await res.json().catch(() => null);
+        if (res.status === 429 || data?.error === "rate_limited") return { rateLimited: true };
+        if (!res.ok || !data || data.ok !== true) return null;
+        if (data.found === true && ORDER_STATUSES[data.status]) {
+          return { status: data.status, orderId: data.orderId || orderId };
+        }
+        return { notFound: true };
+      } catch (_) {
         return null;
       }
     }
@@ -11064,11 +11137,11 @@
     };
 
     window.trackOrder = async function () {
-      // NOTE (v52, by design): the live tracking doc is status-only and
-      // public-read, so the phone number is only checked against orders
-      // saved on THIS browser — it cannot gate the live status. A real
-      // phone check needs a server-side endpoint (Worker verifying the
-      // phone against the order) — deferred; do not fake it client-side.
+      // v80: the phone is verified server-side by the order Worker
+      // (POST /track) against the order itself; rules v80 closed the
+      // public tracking-doc read, so an order number alone reveals
+      // nothing. An order saved on THIS browser is only a fallback when
+      // the Worker is unreachable or the order never reached the cloud.
       const ref = normalizeArabicDigits(document.getElementById("track-order-ref")?.value || "").trim().replace(/^#/, "").toLowerCase();
       const phone = normalizePhoneEG(document.getElementById("track-order-phone")?.value || "");
       const result = document.getElementById("track-order-result");
@@ -11093,9 +11166,17 @@
       if (ref.startsWith("rz-")) addCandidate("#" + ref.toUpperCase());
       let liveStatus = null;
       let liveId = candidates[0] || ("#" + ref.toUpperCase());
+      let _trackRateLimited = false;
       for (const cand of candidates) {
-        liveStatus = await fetchLiveOrderStatus(cand);
-        if (liveStatus) { liveId = cand; break; }
+        const _live = await fetchLiveOrderStatus(cand, phone);
+        if (_live?.rateLimited) { _trackRateLimited = true; break; }
+        if (_live?.status) { liveStatus = _live.status; liveId = _live.orderId || cand; break; }
+        if (_live?.notFound) continue; // try the next id spelling
+        break; // Worker unreachable: local fallback below
+      }
+      if (_trackRateLimited && !order) {
+        result.innerHTML = `<p class="text-[11px] font-bold text-rose-600 leading-relaxed">محاولات كتير في وقت قصير — استني شوية وحاولي تاني.</p>`;
+        return;
       }
       const status = liveStatus || (order ? orderStatusOf(order) : null);
       if (!status) {
