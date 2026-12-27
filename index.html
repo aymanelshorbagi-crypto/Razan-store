@@ -151,6 +151,10 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"OnlineStore","name":"RAZAN | رزان","description":"متجر رزان للبيجامات القطن والستان والإكسسوارات والملابس النسائية في مصر. أول طلب بعربون 25% والباقي عند الاستلام، والشحن حسب المحافظة ويتأكد على واتساب بعد الطلب، ومجاني للطلبات من 1200 ج.م فأكثر.","url":"https://razan-store.pages.dev/","logo":"https://razan-store.pages.dev/icon-192.png","image":"https://razan-store.pages.dev/og-image.jpg","sameAs":["https://www.facebook.com/share/1FUvX4vgSQ/","https://www.instagram.com/razan.store.eg/","https://www.tiktok.com/@razan.store.eg"],"areaServed":"EG","currenciesAccepted":"EGP","contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+201024604385","availableLanguage":"ar"}}
   </script>
+  <!-- v83: WebSite name for Google search results (site name showed "Cloudflare" on pages.dev) -->
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","name":"RAZAN | رزان","alternateName":["RAZAN","رزان","متجر رزان"],"url":"https://razan-store.pages.dev/"}
+  </script>
   <!-- v77: FAQ structured data; answers mirror the visible FAQ section below -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"المقاس هيطلع مظبوط عليّا؟","acceptedAnswer":{"@type":"Answer","text":"المقاسات المتاحة مكتوبة في صفحة كل منتج، ولو فيه ملحوظة مقاس هتلاقيها تحت اختيار المقاس. لو محتارة بين مقاسين كلمينا على واتساب وهنساعدك تختاري الأنسب. ولو المقاس طلع مش مظبوط، الاستبدال متاح خلال 14 يوم والمنتج بحالته."}},{"@type":"Question","name":"الصور حقيقية؟ والخامة عاملة إيه؟","acceptedAnswer":{"@type":"Answer","text":"أيوه، صور المنتجات حقيقية وبتعرض القطعة زي ما هي، ووصف كل منتج مكتوب في صفحته. ممكن درجة اللون تختلف حاجة بسيطة حسب إضاءة الشاشة. وعند الاستلام ليكي حق معاينة الخامة والتقفيل قدام المندوب قبل دفع المبلغ المتبقي."}},{"@type":"Question","name":"ليه فيه عربون؟","acceptedAnswer":{"@type":"Answer","text":"أول طلب بعربون 25% بس، عشان نحجزلك القطعة ونأكد جدية الطلب، والعربون بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن، وبيتخصم بالكامل منه، والباقي (ومعاه الشحن بعد ما يتحدد ويتأكد على واتساب) عند الاستلام. وبعد أول استلام ناجح، طلباتك الجاية من غير عربون والدفع كامل عند الاستلام — كلمينا على واتساب قبل تأكيد الطلب عشان نفعّلهالك."}},{"@type":"Question","name":"الشحن بياخد قد إيه وبكام؟","acceptedAnswer":{"@type":"Answer","text":"الشحن حسب المحافظة ويتحدد ويتأكد على واتساب بعد الطلب، فمفيش سعر شحن ثابت في السلة. والشحن مجاني للطلبات اللي إجمالي منتجاتها 1200 ج.م أو أكتر قبل الخصم."}},{"@type":"Question","name":"أقدر أستبدل أو أرجّع؟","acceptedAnswer":{"@type":"Answer","text":"استبدال المقاس أو اللون متاح خلال 14 يوم من الاستلام والمنتج بحالته الأصلية، وشحن الاستبدال على العميلة. لو الغلط مننا أو فيه عيب تصنيع، الاستبدال أو الاسترجاع على حسابنا بالكامل. الإكسسوارات لا تُسترجع إلا لعيب تصنيع. ولو وصلك مج مكسور، صوّريه وهو في تغليفه وابعتيلنا الصورة على واتساب في نفس يوم الاستلام وهنبدّله أو نرجّعلك فلوسه."}},{"@type":"Question","name":"طرق الدفع إيه؟","acceptedAnswer":{"@type":"Answer","text":"عربون أول طلب بيتحول فودافون كاش أو إنستا باي، وباقي المبلغ عند الاستلام للمندوب بعد المعاينة. وبعد أول استلام ناجح، الدفع كامل عند الاستلام من غير عربون."}}]}
@@ -1575,7 +1579,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v81</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v83</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -6321,6 +6325,7 @@
     let _turnstileWidgetId = null;
     let _turnstileScriptPromise = null;
     let _turnstileRenderedKey = "";
+    let _turnstileTokenAt = 0; // v82: when the current token was minted
     function getTurnstileSiteKey() {
       const key = String(appState.settings.turnstileSiteKey || "").trim();
       return /^[A-Za-z0-9_-]{10,100}$/.test(key) ? key : "";
@@ -6359,8 +6364,9 @@
           sitekey: key,
           theme: "auto",
           language: "ar",
-          "error-callback": () => {},
-          "expired-callback": () => { try { window.turnstile.reset(_turnstileWidgetId); } catch (_) {} }
+          callback: () => { _turnstileTokenAt = Date.now(); },
+          "error-callback": () => { _turnstileTokenAt = 0; },
+          "expired-callback": () => { _turnstileTokenAt = 0; try { window.turnstile.reset(_turnstileWidgetId); } catch (_) {} }
         });
         _turnstileRenderedKey = key;
       } catch (_) { /* checkout guard below gives the Arabic message */ }
@@ -6370,9 +6376,28 @@
       try { return String(window.turnstile.getResponse(_turnstileWidgetId) || ""); } catch (_) { return ""; }
     }
     function resetTurnstile() {
+      _turnstileTokenAt = 0;
       if (_turnstileWidgetId !== null && window.turnstile) {
         try { window.turnstile.reset(_turnstileWidgetId); } catch (_) {}
       }
+    }
+    // v82: a token lives 300s and is single-use. If the cart sat open,
+    // mint a fresh one and wait for it instead of sending a stale token
+    // and telling the customer to refresh the page.
+    async function freshTurnstileToken() {
+      await ensureTurnstileWidget();
+      let token = getTurnstileToken();
+      const ageMs = _turnstileTokenAt ? Date.now() - _turnstileTokenAt : Infinity;
+      if (token && ageMs < 240000) return token;
+      if (_turnstileWidgetId !== null && window.turnstile) {
+        resetTurnstile();
+        for (let i = 0; i < 40; i++) {
+          await new Promise(r => setTimeout(r, 250));
+          token = getTurnstileToken();
+          if (token && _turnstileTokenAt) return token;
+        }
+      }
+      return getTurnstileToken();
     }
 
     // v80 idempotency: one UUID per checkout attempt. The key survives a
@@ -6506,8 +6531,7 @@
       // secret is set). Inside the submit lock so a double tap cannot
       // race two orders on one token. No key = never triggers.
       if (getTurnstileSiteKey()) {
-        await ensureTurnstileWidget();
-        _turnstileToken = getTurnstileToken();
+        _turnstileToken = await freshTurnstileToken();
         if (!_turnstileToken) {
           showToast("استني ثواني لحد ما تحقق الأمان يخلص تحت، وبعدين دوسي تأكيد الطلب تاني", "error");
           return;
@@ -6588,7 +6612,7 @@
             promo_invalid: "كود الخصم لم يعد صالحاً لهذا الطلب — شيليه وحاولي تاني.",
             invalid_input: "فيه بيانات في الطلب محتاجة مراجعة — راجعي الاسم والموبايل والعنوان وحاولي تاني.",
             rate_limited: "وصلنا طلبات كتير من الرقم ده في وقت قصير — استني شوية وحاولي تاني، أو كلمينا واتساب.",
-            turnstile_failed: "ما قدرناش نتأكد إن الطلب من متصفح حقيقي — حدّثي الصفحة وحاولي تاني.",
+            turnstile_failed: "ما قدرناش نتأكد إن الطلب من متصفح حقيقي — استني ثواني لحد ما التحقق اللي تحت يجدد، ودوسي تأكيد الطلب تاني من غير تحديث الصفحة.",
             idempotency_conflict: "تعذّر إرسال الطلب دلوقتي — حدّثي الصفحة وحاولي تاني."
           };
           // v80: a definite server rejection means no order was created
