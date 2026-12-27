@@ -600,39 +600,64 @@
     #exchange-policy, #faq-section { scroll-margin-top: 7.5rem; }
     .qv-related-card img { aspect-ratio: 4/5; object-fit: cover; width:100%; }
 
-    /* ================= v87: light animation (CSS only, no library) =================
-       Fail-visible by design: cards are visible by default. The small script
-       at the end of <body> adds .rz-pre ONLY when IntersectionObserver exists
-       and reduced-motion is off, and force-reveals every card shortly after,
-       so no card can stay hidden if anything goes wrong. transform/opacity
-       only — no layout animation. */
-    @keyframes rz-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    /* ================= v90: stronger animation (CSS only, no library) =================
+       v87 was too subtle to notice (14px / .45s). v90 roughly doubles the
+       travel and duration. Fail-visible by design: cards are visible by
+       default; the small script at the end of <body> adds .rz-pre ONLY when
+       IntersectionObserver exists and reduced-motion is off, reveals
+       in-viewport cards on the next frames so the motion is actually seen,
+       and safety-checks every hidden card so none can stay hidden.
+       transform/opacity only — no layout animation. */
+    @keyframes rz-hero-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes rz-fade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes rz-modal-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .rz-hero > * { animation: rz-fade-up .55s ease-out both; }
-    .rz-hero > *:nth-child(2) { animation-delay: .12s; }
-    #products-grid article { transition: transform .35s ease, opacity .45s ease, border-color .2s ease; }
-    #products-grid article.rz-pre { opacity: 0; transform: translateY(14px); }
-    #products-grid article.rz-in { opacity: 1; transform: translateY(0); transition-delay: var(--rz-d, 0ms); }
+    @keyframes rz-modal-in { from { opacity: 0; transform: translateY(28px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes rz-cart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+    .rz-hero > * { animation: rz-hero-in .8s cubic-bezier(.22,.61,.36,1) both; }
+    .rz-hero > *:nth-child(2) { animation-delay: .18s; }
+    #products-grid article { transition: transform .65s cubic-bezier(.22,.61,.36,1), opacity .65s ease, border-color .2s ease; }
+    #products-grid article.rz-pre { opacity: 0; transform: translateY(32px) scale(.97); }
+    #products-grid article.rz-in { opacity: 1; transform: translateY(0) scale(1); transition-delay: var(--rz-d, 0ms); }
     #products-grid article.rz-in:hover { transition-delay: 0ms; }
     @media (hover: hover) {
-      #products-grid article:hover { transform: translateY(-3px); }
+      #products-grid article.rz-in:hover { transform: translateY(-4px) scale(1); }
+      #products-grid article:hover img, #offers-showcase-grid article:hover img { transform: scale(1.06); }
     }
+    #products-grid article a img, #offers-showcase-grid article a img { transition: transform .55s cubic-bezier(.22,.61,.36,1); }
+    #products-grid article a:active img, #offers-showcase-grid article a:active img { transform: scale(1.06); }
     #products-grid article button { transition: transform .15s ease, opacity .15s ease, background-color .15s ease, color .15s ease, border-color .15s ease; }
-    #products-grid article button:active { transform: scale(.96); }
+    #products-grid article button:active { transform: scale(.94); }
     .trust-item { transition: transform .15s ease, border-color .15s ease; }
-    .trust-item:active { transform: scale(.98); }
+    .trust-item:active { transform: scale(.97); }
+    #cart-count-badge.rz-pop { animation: rz-cart-pop .45s cubic-bezier(.22,.61,.36,1); }
+    #cart-drawer { transition: transform .42s cubic-bezier(.22,.61,.36,1); }
     #quick-view-modal:not(.hidden), #order-success-modal:not(.hidden),
     #google-auth-modal:not(.hidden), #edit-product-modal:not(.hidden),
-    #cart-backdrop:not(.hidden) { animation: rz-fade .2s ease-out both; }
+    #cart-backdrop:not(.hidden) { animation: rz-fade .3s ease-out both; }
     #quick-view-modal:not(.hidden) > div, #order-success-modal:not(.hidden) > div,
     #google-auth-modal:not(.hidden) > div, #edit-product-modal:not(.hidden) > div {
-      animation: rz-modal-in .28s ease-out both;
+      animation: rz-modal-in .38s cubic-bezier(.22,.61,.36,1) both;
     }
     @media (prefers-reduced-motion: reduce) {
-      .rz-hero > *, #quick-view-modal:not(.hidden) > div, #order-success-modal:not(.hidden) > div,
+      .rz-hero > *, #cart-count-badge.rz-pop, #quick-view-modal:not(.hidden) > div, #order-success-modal:not(.hidden) > div,
       #google-auth-modal:not(.hidden) > div, #edit-product-modal:not(.hidden) > div { animation: none !important; }
       #products-grid article.rz-pre { opacity: 1 !important; transform: none !important; }
+      #products-grid article a img, #offers-showcase-grid article a img, #cart-drawer { transition: none !important; }
+    }
+
+    /* v88/v89: card name + description clamped to two lines (grid and
+       offers cards only). Explicit CSS, not a Tailwind utility:
+       dynamically rendered cards did not get line-clamp-1 generated, so
+       the full supplier text showed and cards grew very tall. Full name
+       and description stay in quick view and admin. */
+    #products-grid .rz-card-desc,
+    #products-grid .rz-card-name,
+    #offers-showcase-grid .rz-offer-desc,
+    #offers-showcase-grid .rz-offer-name {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
     }
   </style>
 </head>
@@ -1614,7 +1639,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v87</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v90</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -3297,10 +3322,10 @@
               <div class="flex-1 min-w-0 flex flex-col justify-between">
                 <div>
                   <span class="text-[10px] font-bold text-rosegold">${escapeHtml(item.category)}</span>
-                  <h3 class="text-xs sm:text-sm font-extrabold text-plum line-clamp-2 leading-snug">
+                  <h3 class="rz-offer-name text-xs sm:text-sm font-extrabold text-plum leading-snug">
                     <a href="?product=${encodeURIComponent(item.id)}" onclick="return openProductLink(event, '${safeIdJs}')" class="hover:text-rosegold">${escapeHtml(item.name)}</a>
                   </h3>
-                  <p class="text-[11px] text-plum-muted line-clamp-1 mt-0.5">${escapeHtml(item.fabric)}</p>
+                  <p class="rz-offer-desc text-[11px] text-plum-muted mt-0.5">${escapeHtml(item.fabric)}</p>
                 </div>
 
                 <div class="flex items-baseline gap-1.5 mt-1.5">
@@ -3644,10 +3669,10 @@
               </a>
 
               <div class="p-3 sm:p-4 pb-2">
-                <h3 class="text-sm sm:text-base font-bold text-plum line-clamp-1">
+                <h3 class="rz-card-name text-sm sm:text-base font-bold text-plum">
                   <a href="?product=${encodeURIComponent(product.id)}" onclick="return openProductLink(event, '${safeIdJs}')" class="hover:text-rosegold transition-colors">${escapeHtml(product.name)}</a>
                 </h3>
-                <p class="text-[11px] text-plum-muted line-clamp-1 mt-0.5">${escapeHtml(product.fabric || "")}</p>
+                <p class="rz-card-desc text-[11px] text-plum-muted mt-0.5">${escapeHtml(product.fabric || "")}</p>
 
                 <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-2.5">
                   ${variantPills}
@@ -11634,31 +11659,74 @@
     });
   </script>
   <script>
-    /* v87 light animation: reveal product cards with a small stagger as they
-       scroll into view. Fail-visible: cards are never hidden unless
-       IntersectionObserver + MutationObserver exist and reduced-motion is
-       off, and every hidden card is force-revealed after 1.8s regardless.
-       Watches #products-grid so filter/search/Firestore re-renders are
-       handled the same way. Touches no store logic. */
+    /* v90 stronger animation: reveal product cards with a clear stagger.
+       Cards already in the viewport (first load / re-render) get .rz-pre
+       before paint, then .rz-in two frames later so the rise is seen, not
+       a sudden appearance. Cards below the fold reveal via
+       IntersectionObserver when scrolled to. Fail-visible: cards are never
+       hidden unless the observers exist and reduced-motion is off; a
+       per-card safety check reveals any card that reaches the viewport
+       even if the observer stays silent, and force-reveals after ~30s.
+       Also pops the cart badge when its count increases, by watching the
+       badge text only — cart logic is untouched. */
     (function () {
       try {
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (!("IntersectionObserver" in window) || !("MutationObserver" in window)) return;
+        if (!("MutationObserver" in window)) return;
+
+        /* --- cart badge pop (observe count text only) --- */
+        var badge = document.getElementById("cart-count-badge");
+        if (badge) {
+          var lastCount = parseInt(badge.textContent, 10) || 0;
+          new MutationObserver(function () {
+            var now = parseInt(badge.textContent, 10) || 0;
+            if (now > lastCount) {
+              badge.classList.remove("rz-pop");
+              void badge.offsetWidth; /* restart the animation */
+              badge.classList.add("rz-pop");
+            }
+            lastCount = now;
+          }).observe(badge, { childList: true, characterData: true, subtree: true });
+        }
+
+        /* --- product card reveal --- */
+        if (!("IntersectionObserver" in window)) return;
         var grid = document.getElementById("products-grid");
         if (!grid) return;
+        function reveal(card) {
+          if (card.classList.contains("rz-in")) return;
+          card.classList.add("rz-in");
+          io.unobserve(card);
+          setTimeout(function () { card.style.removeProperty("--rz-d"); }, 1000);
+        }
         var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) { e.target.classList.add("rz-in"); io.unobserve(e.target); }
-          });
+          entries.forEach(function (e) { if (e.isIntersecting) reveal(e.target); });
         }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+        function inViewport(card) {
+          var r = card.getBoundingClientRect();
+          return r.top < (window.innerHeight || 0) && r.bottom > 0;
+        }
         function process() {
           var cards = grid.querySelectorAll("article:not(.rz-seen)");
           Array.prototype.forEach.call(cards, function (card, i) {
             card.classList.add("rz-seen");
             card.classList.add("rz-pre");
-            card.style.setProperty("--rz-d", (Math.min(i, 8) * 45) + "ms");
-            io.observe(card);
-            setTimeout(function () { card.classList.add("rz-in"); }, 1800);
+            card.style.setProperty("--rz-d", (Math.min(i, 8) * 70) + "ms");
+            if (inViewport(card)) {
+              requestAnimationFrame(function () {
+                requestAnimationFrame(function () { reveal(card); });
+              });
+            } else {
+              io.observe(card);
+            }
+            /* Safety: reveal once it reaches the viewport even if the
+               observer never fires; force-reveal after ~30 checks. */
+            var checks = 0;
+            var safety = setInterval(function () {
+              checks++;
+              if (card.classList.contains("rz-in") || !document.contains(card)) { clearInterval(safety); return; }
+              if (inViewport(card) || checks >= 30) { reveal(card); clearInterval(safety); }
+            }, 1000);
           });
         }
         new MutationObserver(process).observe(grid, { childList: true });
