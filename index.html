@@ -1579,7 +1579,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v84</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v85</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -6973,7 +6973,7 @@
               ? `<div>✅ خالص — تم دفع: <strong>${_n(order.amountPaid ?? order.grandTotal)} ج.م</strong></div>
             <div>الباقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
               : ((order.amountPaid != null && String(order.amountPaid).trim() !== "" && Number.isFinite(Number(order.amountPaid)))
-                ? `<div>تم دفع: <strong>${_n(order.amountPaid)} ج.م</strong>${Number(order.depositRequired) > 0 ? ` (العربون المطلوب أصلًا: ${_n(order.depositRequired)} ج.م)` : ""}</div>
+                ? `<div>تم دفع: <strong>${_n(order.amountPaid)} ج.م</strong></div>
             <div>الباقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
                 : (Number(order.depositRequired) > 0
                 ? `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? _n(order.depositPercent) : (Number(order.grandTotal) > 0 ? Math.round(_n(order.depositRequired) * 100 / _n(order.grandTotal)) : getDepositPercent())}% من إجمالي المنتجات بعد الخصم دون الشحن — ${escapeHtml(order.depositMethod)}): <strong>${_n(order.depositRequired)} ج.م</strong></div>
