@@ -1579,7 +1579,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v85</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v86</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -6981,6 +6981,7 @@
                 : `<div>بدون ديبوزت — الدفع عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`))}
             ${!isOrderPaidInFull(order) && Number(order.depositRequired) > 0 && !(Number(order.amountPaid) >= Number(order.depositRequired)) ? `<div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>` : ""}
           </div>
+          <div style="margin-top:14px; background:#FDF0F4; border:1px solid #F3D9E2; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.9; text-align:center;">لمتابعة حالة طلبك: ادخلي موقع رزان ← تبويب «الشحن والتواصل» ← «تتبعي طلبك»، واكتبي رقم الأوردر ورقم الموبايل المسجل.</div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
         </div>`;
     }
