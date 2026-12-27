@@ -599,6 +599,41 @@
     .faq-panel { white-space: pre-line; }
     #exchange-policy, #faq-section { scroll-margin-top: 7.5rem; }
     .qv-related-card img { aspect-ratio: 4/5; object-fit: cover; width:100%; }
+
+    /* ================= v87: light animation (CSS only, no library) =================
+       Fail-visible by design: cards are visible by default. The small script
+       at the end of <body> adds .rz-pre ONLY when IntersectionObserver exists
+       and reduced-motion is off, and force-reveals every card shortly after,
+       so no card can stay hidden if anything goes wrong. transform/opacity
+       only — no layout animation. */
+    @keyframes rz-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes rz-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes rz-modal-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .rz-hero > * { animation: rz-fade-up .55s ease-out both; }
+    .rz-hero > *:nth-child(2) { animation-delay: .12s; }
+    #products-grid article { transition: transform .35s ease, opacity .45s ease, border-color .2s ease; }
+    #products-grid article.rz-pre { opacity: 0; transform: translateY(14px); }
+    #products-grid article.rz-in { opacity: 1; transform: translateY(0); transition-delay: var(--rz-d, 0ms); }
+    #products-grid article.rz-in:hover { transition-delay: 0ms; }
+    @media (hover: hover) {
+      #products-grid article:hover { transform: translateY(-3px); }
+    }
+    #products-grid article button { transition: transform .15s ease, opacity .15s ease, background-color .15s ease, color .15s ease, border-color .15s ease; }
+    #products-grid article button:active { transform: scale(.96); }
+    .trust-item { transition: transform .15s ease, border-color .15s ease; }
+    .trust-item:active { transform: scale(.98); }
+    #quick-view-modal:not(.hidden), #order-success-modal:not(.hidden),
+    #google-auth-modal:not(.hidden), #edit-product-modal:not(.hidden),
+    #cart-backdrop:not(.hidden) { animation: rz-fade .2s ease-out both; }
+    #quick-view-modal:not(.hidden) > div, #order-success-modal:not(.hidden) > div,
+    #google-auth-modal:not(.hidden) > div, #edit-product-modal:not(.hidden) > div {
+      animation: rz-modal-in .28s ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rz-hero > *, #quick-view-modal:not(.hidden) > div, #order-success-modal:not(.hidden) > div,
+      #google-auth-modal:not(.hidden) > div, #edit-product-modal:not(.hidden) > div { animation: none !important; }
+      #products-grid article.rz-pre { opacity: 1 !important; transform: none !important; }
+    }
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -772,7 +807,7 @@
 
     <!-- 2. HERO: large editorial headline, catalog starts right below -->
     <section class="px-3 sm:px-6 lg:px-8 pt-6 sm:pt-16 pb-4 sm:pb-10">
-      <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-5 lg:gap-10 items-end">
+      <div class="rz-hero max-w-7xl mx-auto grid lg:grid-cols-12 gap-5 lg:gap-10 items-end">
         <h1 class="lg:col-span-8 font-amiri text-[1.9rem] sm:text-6xl lg:text-7xl font-bold text-plum leading-[1.2]">
           أناقة هادية<br>وتفاصيل تليق بيكي<span class="sr-only"> — متجر رزان للبيجامات والإكسسوارات والملابس النسائية في مصر</span>
         </h1>
@@ -1579,7 +1614,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v86</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v87</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -11597,6 +11632,44 @@
         openAdminModal();
       }
     });
+  </script>
+  <script>
+    /* v87 light animation: reveal product cards with a small stagger as they
+       scroll into view. Fail-visible: cards are never hidden unless
+       IntersectionObserver + MutationObserver exist and reduced-motion is
+       off, and every hidden card is force-revealed after 1.8s regardless.
+       Watches #products-grid so filter/search/Firestore re-renders are
+       handled the same way. Touches no store logic. */
+    (function () {
+      try {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!("IntersectionObserver" in window) || !("MutationObserver" in window)) return;
+        var grid = document.getElementById("products-grid");
+        if (!grid) return;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("rz-in"); io.unobserve(e.target); }
+          });
+        }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+        function process() {
+          var cards = grid.querySelectorAll("article:not(.rz-seen)");
+          Array.prototype.forEach.call(cards, function (card, i) {
+            card.classList.add("rz-seen");
+            card.classList.add("rz-pre");
+            card.style.setProperty("--rz-d", (Math.min(i, 8) * 45) + "ms");
+            io.observe(card);
+            setTimeout(function () { card.classList.add("rz-in"); }, 1800);
+          });
+        }
+        new MutationObserver(process).observe(grid, { childList: true });
+        process();
+      } catch (_) {
+        try {
+          var stuck = document.querySelectorAll("#products-grid article.rz-pre");
+          Array.prototype.forEach.call(stuck, function (c) { c.classList.add("rz-in"); });
+        } catch (__) {}
+      }
+    })();
   </script>
 </body>
 </html>
