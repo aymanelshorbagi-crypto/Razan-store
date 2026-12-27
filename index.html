@@ -1579,7 +1579,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v83</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v84</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -6967,16 +6967,19 @@
           <div style="font-size:13px; line-height:2; margin-top:14px; border-top:1px solid #ccc; padding-top:10px;">
             <div>إجمالي المنتجات: <strong>${_n(order.subtotal)} ج.م</strong></div>
             ${_n(order.discount) > 0 ? `<div>خصم كود ${escapeHtml(order.promoCode || "")}: <strong>-${_n(order.discount)} ج.م</strong></div>` : ""}
-            <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${escapeHtml(orderShippingText(order))}</strong></div>
+            <div>مصاريف الشحن (${escapeHtml(order.governorate)}): <strong>${orderShippingState(order).kind === "pending" ? "يحدد بعد تأكيد الطلب ويتأكد على واتساب" : escapeHtml(orderShippingText(order))}</strong></div>
             <div>${orderShippingState(order).kind === "pending" ? "الإجمالي دون الشحن" : "الإجمالي الكلي"}: <strong>${_n(order.grandTotal)} ج.م</strong>${orderShippingState(order).kind === "pending" ? " (الشحن هيتضاف للمتبقي بعد تأكيده على واتساب)" : ""}</div>
             ${isOrderPaidInFull(order)
-              ? `<div>✅ خالص — المدفوع: <strong>${_n(order.amountPaid ?? order.grandTotal)} ج.م</strong></div>
-            <div>المتبقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
-              : (Number(order.depositRequired) > 0
+              ? `<div>✅ خالص — تم دفع: <strong>${_n(order.amountPaid ?? order.grandTotal)} ج.م</strong></div>
+            <div>الباقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
+              : ((order.amountPaid != null && String(order.amountPaid).trim() !== "" && Number.isFinite(Number(order.amountPaid)))
+                ? `<div>تم دفع: <strong>${_n(order.amountPaid)} ج.م</strong>${Number(order.depositRequired) > 0 ? ` (العربون المطلوب أصلًا: ${_n(order.depositRequired)} ج.م)` : ""}</div>
+            <div>الباقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
+                : (Number(order.depositRequired) > 0
                 ? `<div>الديبوزت المطلوب (${Number(order.depositPercent) > 0 ? _n(order.depositPercent) : (Number(order.grandTotal) > 0 ? Math.round(_n(order.depositRequired) * 100 / _n(order.grandTotal)) : getDepositPercent())}% من إجمالي المنتجات بعد الخصم دون الشحن — ${escapeHtml(order.depositMethod)}): <strong>${_n(order.depositRequired)} ج.م</strong></div>
-            <div>المتبقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
-                : `<div>بدون ديبوزت — الدفع عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`)}
-            ${!isOrderPaidInFull(order) && Number(order.depositRequired) > 0 ? `<div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>` : ""}
+            <div>الباقي عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`
+                : `<div>بدون ديبوزت — الدفع عند الاستلام: <strong>${_n(order.remainingOnDelivery)} ج.م${orderShippingState(order).kind === "pending" ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</strong></div>`))}
+            ${!isOrderPaidInFull(order) && Number(order.depositRequired) > 0 && !(Number(order.amountPaid) >= Number(order.depositRequired)) ? `<div style="margin-top:6px;">فودافون كاش: <strong dir="ltr">${escapeHtml(appState.settings.vodafone)}</strong> &nbsp;|&nbsp; إنستاباي: <strong dir="ltr">${escapeHtml(appState.settings.instapay)}</strong></div>` : ""}
           </div>
           <p style="text-align:center; font-size:12px; color:#555; margin-top:18px;">شكراً لثقتك في رزان 🌸 — نتمنى تعجبك طلبيتك</p>
         </div>`;
@@ -10429,77 +10432,208 @@
     const _orderMutating = new Set(); // v54: per-order status/delete lock
     const _bostaCreating = new Set(); // v54
     const _shippingSaving = new Set(); // v73: recording the actual shipping fee
+    const _paidSaving = new Set(); // v84: recording amount actually paid (partial or full)
     // v55: one mutation at a time per order across status/delete/paid/Bosta
     // (v73: + shipping recording).
-    function _orderBusy(id) { return _orderMutating.has(id) || _paidInFullSaving.has(id) || _bostaCreating.has(id) || _shippingSaving.has(id); }
+    function _orderBusy(id) { return _orderMutating.has(id) || _paidInFullSaving.has(id) || _bostaCreating.has(id) || _shippingSaving.has(id) || _paidSaving.has(id); }
     function isOrderPaidInFull(o) { return !!o && o.paidInFull === true; }
     function orderPaidInFullChip(o) {
       return isOrderPaidInFull(o)
         ? `<span class="px-2.5 py-0.5 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-extrabold">✅ خالص</span>`
         : "";
     }
-    function orderPaymentHtml(o) {
-      const saving = _paidInFullSaving.has(o.id);
-      const _shipPending = orderShippingState(o).kind === "pending";
-      if (isOrderPaidInFull(o)) {
-        // v73: "خالص" can predate the shipping fee; once shipping is
-        // recorded the remaining is that fee, so show the real remaining,
-        // never a hardcoded 0.
-        const _remPaid = (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
-          ? Number(o.remainingOnDelivery)
-          : Math.max(0, (Number(o.grandTotal) || 0) - (Number(o.amountPaid ?? o.grandTotal) || 0));
-        return `<span class="text-emerald-700">المدفوع: ${Number(o.amountPaid ?? o.grandTotal) || 0} ج.م</span>
-            <span class="text-plum">المتبقي عند الاستلام: ${_remPaid} ج.م${_shipPending ? " + الشحن لاحقًا" : ""}</span>
-            <button type="button" ${saving ? "disabled" : ""} onclick="undoOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-white border border-blush-border text-plum-muted text-[11px] font-extrabold cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "إلغاء خالص"}</button>`;
+    // v84: amount actually paid. amountPaid already existed for "خالص"
+    // (paid in full); now the admin can record ANY amount the customer
+    // paid (more than the 25% deposit, less, or all of it) and the
+    // remaining on delivery is always grandTotal - amountPaid, floored
+    // at 0. depositRequired (the original 25%) is never rewritten.
+    // Orders with no amountPaid yet behave exactly as before: the box
+    // starts at the required deposit and remaining = total - deposit.
+    function _money2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+    function orderExplicitPaid(o) {
+      if (!o || o.amountPaid == null || String(o.amountPaid).trim() === "") return null;
+      const n = Number(o.amountPaid);
+      return Number.isFinite(n) && n >= 0 ? _money2(n) : null;
+    }
+    function orderEffectivePaid(o) {
+      const explicit = orderExplicitPaid(o);
+      if (explicit != null) return explicit;
+      if (isOrderPaidInFull(o)) return _money2(o.grandTotal);
+      return _money2(o.depositRequired);
+    }
+    function orderRemainingCalc(o, paid) {
+      const p = paid == null ? orderEffectivePaid(o) : _money2(paid);
+      return Math.max(0, _money2((Number(o.grandTotal) || 0) - p));
+    }
+    function _parsePaidInput(raw) {
+      const text = normalizeArabicDigits(raw == null ? "" : raw).replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
+      if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
+      const n = _money2(Number(text));
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+    window.previewOrderPaid = function (id) {
+      const order = appState.orders.find(o => o.id === id);
+      const input = document.getElementById("paid-input-" + id);
+      const out = document.getElementById("paid-remaining-" + id);
+      if (!order || !input || !out) return;
+      const total = _money2(order.grandTotal);
+      const shipPending = orderShippingState(order).kind === "pending";
+      const paid = _parsePaidInput(input.value);
+      if (paid == null) {
+        out.textContent = "اكتبي مبلغ صحيح بالأرقام عشان يتحسب الباقي";
+        out.className = "text-[11px] font-extrabold text-rose-600";
+        return;
       }
-      const button = orderStatusOf(o) === "cancelled" ? "" :
-        `<button type="button" ${saving ? "disabled" : ""} onclick="markOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[44px] px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "✅ خالص"}</button>`;
-      const _remainingShown = (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
-        ? Number(o.remainingOnDelivery)
-        : Math.max(0, (Number(o.grandTotal) || 0) - (Number(o.depositRequired) || 0));
-      return `<span class="text-rosegold">ديبوزت (${escapeHtml(o.depositMethod)}): ${Number(o.depositRequired) || 0} ج.م</span>
-            <span class="text-plum">المتبقي عند الاستلام: ${_remainingShown} ج.م${_shipPending ? " + الشحن لاحقًا" : ""}</span>
-            ${button}`;
+      if (paid > total) {
+        out.textContent = `المبلغ أكبر من إجمالي الطلب (${total} ج.م)${shipPending ? " قبل الشحن — سجّلي الشحن الأول لو الدفع شامل الشحن" : ""} — مش هيتحفظ`;
+        out.className = "text-[11px] font-extrabold text-rose-600";
+        return;
+      }
+      out.textContent = `الباقي عند الاستلام: ${orderRemainingCalc(order, paid)} ج.م${shipPending ? " + الشحن لاحقًا (قبل إضافة الشحن)" : ""}`;
+      out.className = "text-[11px] font-extrabold text-plum";
+    };
+    window.saveOrderPaid = async function (id) {
+      if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
+      let order = appState.orders.find(o => o.id === id);
+      if (!order) return;
+      if (orderStatusOf(order) === "cancelled") { showToast("الطلب الملغي ما يتسجلش له دفع", "error"); return; }
+      // Read + validate BEFORE locking/re-rendering, so the typed amount
+      // is never wiped by the lock's re-render (same as shipping v73).
+      const input = document.getElementById("paid-input-" + id);
+      const paid = _parsePaidInput(input ? input.value : "");
+      const total = _money2(order.grandTotal);
+      const shipPending = orderShippingState(order).kind === "pending";
+      if (paid == null) {
+        showToast("اكتبي مبلغ «تم دفع» صحيح بالأرقام (صفر أو أكتر، من غير علامة سالب) وبعدين دوسي حفظ", "error");
+        if (input) input.focus();
+        return;
+      }
+      if (!(total > 0)) { showToast("إجمالي الطلب مش مظبوط", "error"); return; }
+      if (paid > total) {
+        showToast(shipPending
+          ? `المبلغ أكبر من إجمالي الطلب قبل الشحن (${total} ج.م) — لو الدفع شامل الشحن سجّلي الشحن الأول وبعدين احفظي المدفوع`
+          : `المبلغ أكبر من إجمالي الطلب (${total} ج.م) — راجعي الرقم، الزيادة عن الإجمالي ما بتتسجلش هنا`, "error");
+        if (input) input.focus();
+        return;
+      }
+      const remaining = orderRemainingCalc(order, paid);
+      const deposit = _money2(order.depositRequired);
+      const base = { total, deposit, status: orderStatusOf(order), paidInFull: isOrderPaidInFull(order) };
+      _paidSaving.add(id); // lock BEFORE confirm, like paid-in-full/shipping
+      try {
+        const bostaWarning = order.bostaTrackingNumber
+          ? "\nتنبيه: شحنة بوسطة اتعملت بالفعل، والحفظ هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة."
+          : "";
+        const underDeposit = deposit > 0 && paid < deposit
+          ? `\nتنبيه: المدفوع أقل من العربون المطلوب (${deposit} ج.م).` : "";
+        if (!window.confirm(`تأكيد تسجيل مدفوع الطلب ${order.id}؟\nتم دفع: ${paid} ج.م من إجمالي ${total} ج.م${shipPending ? " (دون الشحن)" : ""}\nالباقي عند الاستلام هيبقى: ${remaining} ج.م${shipPending ? " + الشحن لاحقًا" : ""}${underDeposit}${bostaWarning}`)) return;
+        order = appState.orders.find(o => o.id === id) || order; // re-find after confirm
+        if (orderStatusOf(order) === "cancelled" || _money2(order.grandTotal) !== base.total ||
+            _money2(order.depositRequired) !== base.deposit) {
+          showToast("بيانات الطلب اتغيرت — راجعيه وسجّلي المدفوع من جديد", "error");
+          return;
+        }
+        const snapshot = { ...order };
+        const previousStatus = orderStatusOf(order);
+        order.amountPaid = paid;
+        order.remainingOnDelivery = remaining;
+        if (paid >= total) {
+          // Full payment of the current total = خالص. With shipping still
+          // pending, registering shipping later leaves exactly the fee as
+          // remaining (registerOrderShipping uses amountPaid).
+          if (!isOrderPaidInFull(order)) {
+            order.paidInFullPreviousRemaining = orderRemainingCalc(snapshot);
+            order.paidInFullPreviousStatus = previousStatus;
+          }
+          order.paidInFull = true;
+          order.paidInFullAt = order.paidInFullAt || Date.now();
+        } else {
+          delete order.paidInFull;
+          delete order.paidInFullAt;
+          delete order.paidInFullPreviousRemaining;
+          delete order.paidInFullPreviousStatus;
+        }
+        // Deposit (or more) actually received confirms a pending order,
+        // same as خالص did. Editing down never un-confirms/ships back.
+        let statusChanged = false;
+        if (previousStatus === "pending" && ((deposit > 0 && paid >= deposit) || paid >= total)) {
+          order.status = "confirmed";
+          statusChanged = true;
+        }
+        order.updatedAt = Date.now();
+        await savePaidInFullChange(order, snapshot, statusChanged,
+          paid >= total
+            ? `الطلب ${order.id} بقى ✅ خالص — تم دفع ${paid} ج.م والمتبقي 0 ج.م${shipPending ? " + الشحن لاحقًا" : ""}`
+            : `اتسجل مدفوع الطلب ${order.id}: تم دفع ${paid} ج.م — الباقي عند الاستلام ${remaining} ج.م${shipPending ? " + الشحن لاحقًا" : ""}`);
+      } catch (e) { console.warn(e); showToast("تعذر حفظ المدفوع — جربي تاني", "error"); }
+      finally {
+        _paidSaving.delete(id);
+        renderAdminOrdersList();
+      }
+    };
+    function orderPaymentHtml(o) {
+      const saving = _paidSaving.has(o.id) || _paidInFullSaving.has(o.id);
+      const _shipPending = orderShippingState(o).kind === "pending";
+      const total = _money2(o.grandTotal);
+      const deposit = _money2(o.depositRequired);
+      const paid = orderEffectivePaid(o);
+      const remaining = orderRemainingCalc(o, paid);
+      if (orderStatusOf(o) === "cancelled") {
+        return `<span class="text-plum-muted">ديبوزت مطلوب: ${deposit} ج.م — تم دفع: ${paid} ج.م — المتبقي: ${remaining} ج.م (طلب ملغي)</span>`;
+      }
+      const fullButton = isOrderPaidInFull(o)
+        ? `<button type="button" ${saving ? "disabled" : ""} onclick="undoOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-white border border-blush-border text-plum-muted text-[11px] font-extrabold cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "إلغاء خالص"}</button>`
+        : `<button type="button" ${saving ? "disabled" : ""} onclick="markOrderPaidInFull('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-sm cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "✅ خالص"}</button>`;
+      return `<div class="basis-full w-full rounded-xl border border-blush-border bg-blush-soft px-3 py-2 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-rosegold">العربون المطلوب (${escapeHtml(o.depositMethod)}): ${deposit} ج.م</span>
+            <label class="flex items-center gap-1.5 text-plum">تم دفع (ج.م):
+              <input type="text" inputmode="decimal" data-paid-input="${escapeHtml(o.id)}" id="paid-input-${escapeHtml(o.id)}" value="${paid}" oninput="previewOrderPaid('${escapeJsStr(o.id)}')" ${saving ? "disabled" : ""} class="w-24 rounded-lg border border-blush-border bg-white px-2 py-1.5 text-xs font-extrabold text-plum focus:outline-none focus:border-rosegold" />
+            </label>
+            <button type="button" ${saving ? "disabled" : ""} onclick="saveOrderPaid('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-plum text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "حفظ المدفوع"}</button>
+            ${fullButton}
+          </div>
+          <p id="paid-remaining-${escapeHtml(o.id)}" class="text-[11px] font-extrabold text-plum">الباقي عند الاستلام: ${remaining} ج.م${_shipPending ? " + الشحن لاحقًا (قبل إضافة الشحن)" : ""}</p>
+        </div>`;
     }
     // v73: record the actual shipping fee on a shippingPending order.
     // Bosta collects remainingOnDelivery, so this must happen BEFORE the
     // Bosta shipment is created (creation is blocked while pending).
     function orderShippingHtml(o) {
       const st = orderShippingState(o);
-      if (st.kind === "pending") {
-        if (orderStatusOf(o) === "cancelled") {
-          return `<div class="pt-1 text-[11px] font-bold text-plum-muted bg-blush-soft border border-blush-border rounded-xl px-3 py-2">🚚 الشحن ما اتحددش (الطلب ملغي — مفيش تسجيل شحن).</div>`;
-        }
-        const saving = _shippingSaving.has(o.id);
-        return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 space-y-2">
-          <p>🚚 الشحن لسه ما اتحددش — سجّليه هنا قبل إنشاء شحنة بوسطة عشان مبلغ التحصيل عند الاستلام يشمله.${o.bostaTrackingNumber ? " تنبيه: شحنة بوسطة للطلب ده اتعملت بالفعل، والتسجيل هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة." : ""}</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="flex items-center gap-1.5">مبلغ الشحن (ج.م):
-              <input type="text" inputmode="decimal" data-ship-input="${escapeHtml(o.id)}" id="ship-input-${escapeHtml(o.id)}" placeholder="مثال: 65" ${saving ? "disabled" : ""} class="w-24 rounded-lg border border-amber-300 bg-white px-2 py-1.5 text-xs font-extrabold text-plum focus:outline-none focus:border-rosegold" />
-            </label>
-            <button type="button" ${saving ? "disabled" : ""} onclick="registerOrderShipping('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-extrabold hover:bg-amber-700 transition-colors cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : "تسجيل الشحن"}</button>
-          </div>
-        </div>`;
+      if (orderStatusOf(o) === "cancelled") {
+        return `<div class="pt-1 text-[11px] font-bold text-plum-muted bg-blush-soft border border-blush-border rounded-xl px-3 py-2">🚚 مصاريف الشحن: ${st.kind === "pending" ? "ما اتحددتش" : st.amount + " ج.م"} (طلب ملغي — مفيش تعديل شحن).</div>`;
       }
-      if (st.kind === "amount") {
-        return `<div class="pt-1 text-[11px] font-bold text-plum-muted">🚚 الشحن المسجل: ${st.amount} ج.م</div>`;
-      }
-      if (st.kind === "free") {
-        return `<div class="pt-1 text-[11px] font-bold text-emerald-700">🚚 الشحن: مجاني</div>`;
-      }
-      return "";
+      // v84: shipping is editable on ANY order (pending, recorded, or
+      // free/0), so the admin sets the exact fee on the order itself and
+      // it flows into total, remaining, invoice and Bosta COD.
+      const saving = _shippingSaving.has(o.id);
+      const pending = st.kind === "pending";
+      const current = pending ? "" : st.amount;
+      return `<div class="pt-1 text-[11px] font-bold ${pending ? "text-amber-800 bg-amber-50 border-amber-200" : "text-plum-muted bg-blush-soft border-blush-border"} border rounded-xl px-3 py-2 space-y-2">
+        <p>🚚 ${pending
+          ? "الشحن لسه ما اتحددش — سجّليه هنا قبل إنشاء شحنة بوسطة عشان مبلغ التحصيل والفاتورة يشملوه."
+          : st.kind === "free" ? "الشحن الحالي: مجاني (0 ج.م) — تقدر تعدّله من هنا لو احتجت."
+          : `الشحن الحالي: ${st.amount} ج.م — تقدر تعدّله من هنا.`}${o.bostaTrackingNumber ? " تنبيه: شحنة بوسطة للطلب ده اتعملت بالفعل، والتعديل هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة." : ""}</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5">مصاريف الشحن (ج.م):
+            <input type="text" inputmode="decimal" data-ship-input="${escapeHtml(o.id)}" id="ship-input-${escapeHtml(o.id)}" value="${current}" placeholder="مثال: 80 — صفر يعني مجاني" ${saving ? "disabled" : ""} class="w-28 rounded-lg border ${pending ? "border-amber-300" : "border-blush-border"} bg-white px-2 py-1.5 text-xs font-extrabold text-plum focus:outline-none focus:border-rosegold" />
+          </label>
+          <button type="button" ${saving ? "disabled" : ""} onclick="registerOrderShipping('${escapeJsStr(o.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-extrabold hover:bg-amber-700 transition-colors cursor-pointer disabled:opacity-60">${saving ? "جاري الحفظ..." : pending ? "تسجيل الشحن" : "حفظ الشحن"}</button>
+        </div>
+      </div>`;
     }
     window.registerOrderShipping = async function (id) {
       if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); return; }
       let order = appState.orders.find(o => o.id === id);
-      if (!order || orderShippingState(order).kind !== "pending") { showToast("الطلب ده شحنه مش منتظر تسجيل — راجعيه", "error"); renderAdminOrdersList(); return; }
+      if (!order) return; // v84: any order's shipping can be set/edited
       if (orderStatusOf(order) === "cancelled") { showToast("الطلب الملغي ما يتسجلش له شحن", "error"); return; }
       // Read + validate BEFORE locking/re-rendering, so the typed amount
       // is never wiped by the lock's re-render.
       const input = document.getElementById("ship-input-" + id);
       const rawText = normalizeArabicDigits(input ? input.value : "").replace(/[٫]/g, ".").replace(/[٬,]/g, "").trim();
       if (!/^\d+(\.\d{1,2})?$/.test(rawText)) {
-        showToast("اكتبي مبلغ شحن صحيح بالأرقام (صفر أو أكتر، من غير علامة سالب) وبعدين دوسي تسجيل الشحن", "error");
+        showToast("اكتبي مصاريف شحن صحيحة بالأرقام (صفر يعني مجاني، من غير علامة سالب) وبعدين دوسي حفظ الشحن", "error");
         if (input) input.focus();
         return;
       }
@@ -10508,29 +10642,34 @@
         showToast("مبلغ الشحن مش مظبوط — راجعي الرقم وحاولي تاني", "error");
         return;
       }
+      const _shipState = orderShippingState(order);
       const base = {
         grandTotal: Number(order.grandTotal) || 0,
-        shipping: Number(order.shipping) || 0,
+        shipping: _shipState.amount,
+        shippingKind: _shipState.kind,
         depositRequired: Number(order.depositRequired) || 0,
-        amountPaid: Number(order.amountPaid ?? order.grandTotal) || 0,
+        amountPaid: orderEffectivePaid(order),
         paidInFull: isOrderPaidInFull(order)
       };
-      // Pending orders carry shipping 0, so new grand = old grand + fee;
-      // subtracting any (inconsistent) old fee first avoids double-counting.
+      // New grand = old grand - old fee + new fee (pending/free old fee
+      // is 0), so editing never double-counts shipping.
       const newGrandTotal = Math.round((base.grandTotal - base.shipping + amount) * 100) / 100;
-      const newRemaining = Math.max(0, Math.round((newGrandTotal - (base.paidInFull ? base.amountPaid : base.depositRequired)) * 100) / 100);
+      // v84: remaining is always new total - amount actually paid
+      // (partial payments included), not total - deposit.
+      const newRemaining = Math.max(0, Math.round((newGrandTotal - base.amountPaid) * 100) / 100);
       _shippingSaving.add(id); // lock BEFORE confirm, like paid-in-full
       try {
         const bostaWarning = order.bostaTrackingNumber
           ? "\nتنبيه: شحنة بوسطة اتعملت بالفعل، والتسجيل هنا مش هيغيّر مبلغ التحصيل المسجل عند بوسطة."
           : "\nسجّلي الشحن قبل إنشاء شحنة بوسطة عشان التحصيل يشمله.";
-        if (!window.confirm(`تأكيد تسجيل شحن الطلب ${order.id}؟\nالشحن: ${amount} ج.م\nالإجمالي: ${base.grandTotal} ← ${newGrandTotal} ج.م\nالمتبقي عند الاستلام هيبقى: ${newRemaining} ج.م${bostaWarning}`)) return;
+        const _freeWarn = base.shippingKind === "free" && amount > 0 ? "\nتنبيه: الشحن كان مجانيًا وهيبقى بمبلغ." : "";
+        if (!window.confirm(`تأكيد مصاريف شحن الطلب ${order.id}؟\nالشحن: ${base.shippingKind === "pending" ? "غير محدد" : base.shipping + " ج.م"} ← ${amount} ج.م${amount === 0 ? " (مجاني)" : ""}\nالإجمالي الكلي: ${base.grandTotal} ← ${newGrandTotal} ج.م\nتم دفع: ${base.amountPaid} ج.م — الباقي عند الاستلام هيبقى: ${newRemaining} ج.م${_freeWarn}${bostaWarning}`)) return;
         order = appState.orders.find(o => o.id === id) || order; // re-find after confirm
-        if (orderShippingState(order).kind !== "pending" || orderStatusOf(order) === "cancelled" ||
+        if (orderShippingState(order).kind !== base.shippingKind || orderShippingState(order).amount !== base.shipping || orderStatusOf(order) === "cancelled" ||
             (Number(order.grandTotal) || 0) !== base.grandTotal ||
             (Number(order.depositRequired) || 0) !== base.depositRequired ||
             isOrderPaidInFull(order) !== base.paidInFull ||
-            (base.paidInFull && (Number(order.amountPaid ?? order.grandTotal) || 0) !== base.amountPaid)) {
+            orderEffectivePaid(order) !== base.amountPaid) {
           showToast("بيانات الطلب اتغيرت — راجعيه وسجّلي الشحن من جديد", "error");
           return;
         }
@@ -10540,9 +10679,19 @@
         order.shippingRegisteredAt = Date.now();
         order.grandTotal = newGrandTotal;
         order.remainingOnDelivery = newRemaining;
-        // Undoing "خالص" later must restore the remaining WITH shipping.
-        if (base.paidInFull && order.paidInFullPreviousRemaining != null) {
-          order.paidInFullPreviousRemaining = newRemaining;
+        // Preserve a legacy خالص amount explicitly so a later shipping
+        // edit cannot silently inflate what was actually paid.
+        if (base.paidInFull && orderExplicitPaid(order) == null) order.amountPaid = base.amountPaid;
+        // خالص follows the money: full cover of the new total is خالص,
+        // any remaining (e.g. shipping added after full payment) is not.
+        if (newRemaining <= 0 && base.amountPaid >= newGrandTotal) {
+          order.paidInFull = true;
+          order.paidInFullAt = order.paidInFullAt || Date.now();
+        } else if (base.paidInFull && newRemaining > 0) {
+          delete order.paidInFull;
+          delete order.paidInFullAt;
+          delete order.paidInFullPreviousRemaining;
+          delete order.paidInFullPreviousStatus;
         }
         order.updatedAt = Date.now();
         persistData();
@@ -10550,10 +10699,10 @@
         const res = await saveOrderWithTimeout(order);
         if (res !== "ok") {
           restoreOrderSnapshot(snapshot);
-          showToast("الشحن ما اتحفظش في قاعدة البيانات، فرجع الطلب زي ما كان (الشحن لسه منتظر التسجيل). اتأكدي من النت ودخول الأدمن وحاولي تاني", "error");
+          showToast("الشحن ما اتحفظش في قاعدة البيانات، فرجع الطلب زي ما كان. اتأكدي من النت ودخول الأدمن وحاولي تاني", "error");
           return;
         }
-        showToast(`اتسجل شحن الطلب ${order.id}: ${amount} ج.م — الإجمالي ${newGrandTotal} ج.م والمتبقي عند الاستلام ${newRemaining} ج.م`);
+        showToast(`اتسجل شحن الطلب ${order.id}: ${amount} ج.م — الإجمالي الكلي ${newGrandTotal} ج.م، تم دفع ${base.amountPaid} ج.م، والباقي عند الاستلام ${newRemaining} ج.م`);
       } catch (e) { console.warn(e); showToast("تعذر تسجيل الشحن — جربي تاني", "error"); }
       finally {
         _shippingSaving.delete(id);
@@ -10651,7 +10800,11 @@
       const currentStatus = orderStatusOf(order);
       const restorePending = order.paidInFullPreviousStatus === "pending" && currentStatus === "confirmed";
         delete order.paidInFull;
-        delete order.amountPaid;
+        // v84: undoing خالص after a partial payment restores that partial
+        // amount (total - previous remaining), not just the deposit.
+        const _restoredPaid = Math.round(((Number(order.grandTotal) || 0) - remaining) * 100) / 100;
+        if (_restoredPaid >= 0 && _restoredPaid !== (Number(order.depositRequired) || 0)) order.amountPaid = _restoredPaid;
+        else delete order.amountPaid;
         delete order.paidInFullAt;
         delete order.paidInFullPreviousRemaining;
         delete order.paidInFullPreviousStatus;
@@ -10681,7 +10834,7 @@
       if (o && orderShippingState(o).kind === "pending" && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
         return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🚚 إنشاء شحنة بوسطة مقفول لحد ما تسجّلي الشحن من بطاقة الطلب، عشان مبلغ التحصيل عند الاستلام يشمل الشحن.</div>`;
       }
-      if (o && isOrderPaidInFull(o) && !(Number(o.remainingOnDelivery) > 0) && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
+      if (o && !(orderRemainingCalc(o) > 0) && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
         return `<div class="pt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🚚 إنشاء شحنة بوسطة مقفول للطلب الخالص، عشان المندوب ما يحصّلش مبلغ اتدفع بالفعل. اشحنيه يدويًا بمبلغ تحصيل 0.</div>`;
       }
       if (o && ["confirmed", "shipped"].includes(orderStatusOf(o))) {
@@ -10700,6 +10853,9 @@
       // amount the admin is in the middle of typing.
       const _shipInputValues = {};
       container.querySelectorAll("[data-ship-input]").forEach(el => { _shipInputValues[el.getAttribute("data-ship-input")] = el.value; });
+      // v84: same for a "تم دفع" amount being typed.
+      const _paidInputValues = {};
+      container.querySelectorAll("[data-paid-input]").forEach(el => { _paidInputValues[el.getAttribute("data-paid-input")] = el.value; });
 
       if (appState.orders.length === 0) {
         container.innerHTML = `
@@ -10750,6 +10906,10 @@
       container.querySelectorAll("[data-ship-input]").forEach(el => {
         const v = _shipInputValues[el.getAttribute("data-ship-input")];
         if (v) el.value = v;
+      });
+      container.querySelectorAll("[data-paid-input]").forEach(el => {
+        const v = _paidInputValues[el.getAttribute("data-paid-input")];
+        if (v != null && v !== el.value) { el.value = v; previewOrderPaid(el.getAttribute("data-paid-input")); }
       });
     }
 
@@ -10812,10 +10972,16 @@
           }
         } else {
           const dep = _salesNum(o.depositRequired);
-          if (status === "pending") r.depositPending += dep; else r.depositCollected += dep;
+          // v84: an explicitly recorded amountPaid is money actually
+          // received (even above the deposit), never the deposit alone.
+          const explicitPaid = (o.amountPaid != null && String(o.amountPaid).trim() !== "" && Number.isFinite(Number(o.amountPaid)) && Number(o.amountPaid) >= 0)
+            ? Number(o.amountPaid) : null;
+          const paid = explicitPaid != null ? explicitPaid : dep;
+          if (explicitPaid != null || status !== "pending") r.depositCollected += paid;
+          else r.depositPending += paid;
           if (status !== "delivered") {
             r.remainingOnDelivery += (o.remainingOnDelivery != null && String(o.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(o.remainingOnDelivery)))
-              ? Number(o.remainingOnDelivery) : Math.max(0, total - dep);
+              ? Number(o.remainingOnDelivery) : Math.max(0, total - paid);
           }
         }
         const gov = String(o.governorate || "").trim() || "غير محددة";
@@ -10889,7 +11055,7 @@
             <h4 class="font-extrabold text-plum mb-1">الفلوس في الفترة المختارة</h4>
             ${moneyRow("إجمالي المبيعات", _salesFmt(sel.total), sel.count + " طلب")}
             ${moneyRow("متوسط قيمة الطلب", _salesFmt(sel.average))}
-            ${moneyRow("عربون مستلم فعلًا", _salesFmt(sel.depositCollected), "طلبات مؤكدة فأعلى")}
+            ${moneyRow("مدفوع مستلم فعلًا", _salesFmt(sel.depositCollected), "عربون أو دفع جزئي مسجل")}
             ${moneyRow("عربون لسه منتظر", _salesFmt(sel.depositPending), "قيد المراجعة")}
             ${moneyRow("متبقي عند الاستلام", _salesFmt(sel.remainingOnDelivery), "طلبات لسه ما اتسلمتش")}
             ${moneyRow("خالص — مدفوع بالكامل", _salesFmt(sel.paidInFullValue), sel.paidInFullCount + " طلب")}
@@ -11095,7 +11261,7 @@
         showToast("سجّلي الشحن من بطاقة الطلب الأول قبل إنشاء شحنة بوسطة، عشان مبلغ التحصيل يشمل الشحن", "error");
         return;
       }
-      if (isOrderPaidInFull(order) && !(Number(order.remainingOnDelivery) > 0)) {
+      if (!(orderRemainingCalc(order) > 0)) {
         showToast("الطلب خالص ومدفوع بالكامل — إنشاء شحنة بوسطة من هنا مقفول عشان المندوب ما يحصّلش الفلوس تاني. اشحنيه يدويًا بمبلغ تحصيل 0", "error");
         return;
       }
@@ -11239,7 +11405,7 @@
       const totalsLine = order
         ? (isOrderPaidInFull(order)
           ? `<p class="font-extrabold text-emerald-700">✅ خالص — المدفوع: ${Number(order.amountPaid ?? order.grandTotal) || 0} ج.م — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.amountPaid ?? order.grandTotal) || 0))} ج.م${_trackPending ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</p>`
-          : `<p class="font-extrabold text-plum">${_trackPending ? "الإجمالي دون الشحن" : "الإجمالي"}: ${Number(order.grandTotal) || 0} ج.م — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.depositRequired) || 0))} ج.م${_trackPending ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</p>`)
+          : `<p class="font-extrabold text-plum">${_trackPending ? "الإجمالي دون الشحن" : "الإجمالي"}: ${Number(order.grandTotal) || 0} ج.م${(order.amountPaid != null && String(order.amountPaid).trim() !== "" && Number.isFinite(Number(order.amountPaid))) ? ` — تم دفع: ${Number(order.amountPaid)} ج.م` : ""} — المتبقي عند الاستلام: ${(order.remainingOnDelivery != null && String(order.remainingOnDelivery).trim() !== "" && Number.isFinite(Number(order.remainingOnDelivery))) ? Number(order.remainingOnDelivery) : Math.max(0, (Number(order.grandTotal) || 0) - (Number(order.depositRequired) || 0))} ج.م${_trackPending ? " + الشحن (يتحدد ويتأكد على واتساب)" : ""}</p>`)
         : `<p class="text-plum-muted">لو محتاجة تفاصيل الطلب كلمينا واتساب.</p>`;
       result.innerHTML = `
         <div class="rounded-2xl border border-blush-border bg-blush-soft p-3.5 text-xs space-y-1.5">
