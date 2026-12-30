@@ -980,6 +980,12 @@
       <button type="button" onclick="closeFlyerLightbox()" aria-label="إغلاق" class="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-white text-plum text-lg font-bold flex items-center justify-center cursor-pointer shadow-lg">✕</button>
       <img id="flyer-lightbox-img" alt="فلاير عروض رزان مكبر" class="max-w-full max-h-full rounded-2xl">
     </div>
+    <!-- v92: admin order-item photo preview (admin only) -->
+    <div id="order-item-lightbox" class="hidden fixed inset-0 z-[95] bg-black/85 flex flex-col items-center justify-center p-3" onclick="if(event.target===this) closeOrderItemPreview()" role="dialog" aria-modal="true" tabindex="-1" aria-label="صورة منتج من طلب">
+      <button type="button" onclick="closeOrderItemPreview()" aria-label="إغلاق" class="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-white text-plum text-lg font-bold flex items-center justify-center cursor-pointer shadow-lg">✕</button>
+      <img id="order-item-lightbox-img" alt="صورة منتج مطلوب" class="max-w-full rounded-2xl" style="max-height:82vh;object-fit:contain">
+      <p id="order-item-lightbox-caption" class="mt-3 max-w-full text-center text-white text-sm font-bold leading-relaxed"></p>
+    </div>
 
     <!-- v63: EXCHANGE POLICY -->
     <section id="exchange-policy" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12" aria-label="سياسة الاستبدال والإرجاع">
@@ -1183,10 +1189,10 @@
 
           <div class="flex items-center justify-between p-3.5 rounded-2xl bg-blush-soft border border-blush-border">
             <div>
-              <span class="block text-[11px] font-bold text-plum-muted">عنوان إنستاباي (InstaPay)</span>
-              <span id="contact-ip-display" dir="ltr" class="text-sm font-extrabold text-plum">aymanelshorbagi@instapay</span>
+              <span class="block text-[11px] font-bold text-plum-muted">رقم إنستاباي (InstaPay)</span>
+              <span id="contact-ip-display" dir="ltr" class="text-sm font-extrabold text-plum">01008485337</span>
             </div>
-            <button type="button" onclick="copySettingValue('instapay')" class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">نسخ العنوان</button>
+            <button type="button" onclick="copySettingValue('instapay')" class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-border hover:border-rosegold text-xs font-bold text-plum cursor-pointer">نسخ الرقم</button>
           </div>
         </div>
 
@@ -1383,11 +1389,11 @@
 
             <div class="flex items-center justify-between bg-white/95 rounded-xl px-3 py-2 border border-blush-border">
               <div class="text-right">
-                <span class="block text-[10px] font-bold text-plum-muted">عنوان إنستاباي (InstaPay):</span>
-                <span id="cart-ip-address" dir="ltr" class="text-xs font-extrabold text-plum">aymanelshorbagi@instapay</span>
+                <span class="block text-[10px] font-bold text-plum-muted">رقم إنستاباي (InstaPay):</span>
+                <span id="cart-ip-address" dir="ltr" class="text-xs font-extrabold text-plum">01008485337</span>
               </div>
               <button type="button" onclick="copySettingValue('instapay')" class="px-2.5 py-1 rounded-lg bg-blush-tint hover:bg-rosegold hover:text-white text-rosegold text-[11px] font-extrabold transition-colors cursor-pointer">
-                نسخ العنوان
+                نسخ الرقم
               </button>
             </div>
           </div>
@@ -1546,7 +1552,7 @@
           <button type="button" onclick="copySettingValue('vodafone')" class="px-2.5 py-1 rounded-lg bg-white border border-blush-border text-[11px] font-bold text-rosegold cursor-pointer">نسخ</button>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-plum-muted">إنستاباي: <strong id="modal-ip-id" dir="ltr" class="text-plum">aymanelshorbagi@instapay</strong></span>
+          <span class="text-plum-muted">رقم إنستاباي: <strong id="modal-ip-id" dir="ltr" class="text-plum">01008485337</strong></span>
           <button type="button" onclick="copySettingValue('instapay')" class="px-2.5 py-1 rounded-lg bg-white border border-blush-border text-[11px] font-bold text-rosegold cursor-pointer">نسخ</button>
         </div>
       </div>
@@ -1640,7 +1646,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v91</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v93</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1706,7 +1712,7 @@
                 <input type="text" id="admin-set-vodafone" dir="ltr" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
-                <label for="admin-set-instapay" class="block text-xs font-bold text-plum mb-1">عنوان إنستاباي (InstaPay) *</label>
+                <label for="admin-set-instapay" class="block text-xs font-bold text-plum mb-1">رقم إنستاباي (InstaPay) *</label>
                 <input type="text" id="admin-set-instapay" dir="ltr" required class="w-full rounded-xl border border-blush-border bg-blush/40 px-3.5 py-2 text-sm font-bold text-plum focus:bg-white focus:outline-none focus:border-rosegold" />
               </div>
               <div>
@@ -2501,11 +2507,22 @@
       INSTAGRAM_POSTS: "razan_instagram_posts_v1"
     };
 
+    // v93: InstaPay is shown as ayman's phone number, not the old
+    // @instapay address. The legacy value below exists ONLY so a saved
+    // settings doc / local cache still holding it is migrated on load;
+    // it is never displayed. Any other admin-entered value is kept.
+    const INSTAPAY_PHONE = "01008485337";
+    const LEGACY_INSTAPAY_ADDRESS = "aymanelshorbagi@instapay";
+    function normalizeInstapaySetting(value) {
+      const v = String(value ?? "").trim();
+      return (!v || v.toLowerCase() === LEGACY_INSTAPAY_ADDRESS) ? INSTAPAY_PHONE : v;
+    }
+
     const DEFAULT_SETTINGS = {
       whatsapp: "01008485337",
       whatsapp2: "01024604385",
       vodafone: "01008485337",
-      instapay: "aymanelshorbagi@instapay",
+      instapay: INSTAPAY_PHONE,
       facebookUrl: "https://www.facebook.com/share/1FUvX4vgSQ/",
       instagramUrl: "https://www.instagram.com/razan.store.eg/",
       tiktokUrl: "https://www.tiktok.com/@razan.store.eg",
@@ -2779,6 +2796,7 @@
         // v72: purge legacy email fields from cached settings so they can
         // never be written back to the public-read settings document.
         purgeLegacyEmailSettings(appState.settings);
+        appState.settings.instapay = normalizeInstapaySetting(appState.settings.instapay); // v93
         // v72: admin orders and the promo-code list are never persisted on
         // a visitor device any more — drop the legacy keys on first run.
         // Orders live in session memory after admin sign-in; a customer
@@ -7222,7 +7240,7 @@
       if (type === "vodafone") {
         copyTextWithExecCommand(appState.settings.vodafone, `تم نسخ رقم فودافون كاش: ${appState.settings.vodafone}`);
       } else if (type === "instapay") {
-        copyTextWithExecCommand(appState.settings.instapay, `تم نسخ عنوان إنستاباي: ${appState.settings.instapay}`);
+        copyTextWithExecCommand(appState.settings.instapay, `تم نسخ رقم إنستاباي: ${appState.settings.instapay}`);
       } else if (type === "whatsapp") {
         copyTextWithExecCommand(appState.settings.whatsapp, `تم نسخ رقم واتساب: ${appState.settings.whatsapp}`);
       } else if (type === "whatsapp2") {
@@ -8588,7 +8606,7 @@
             // v72: legacy emailjs* fields in the doc are ignored here and
             // purged by deleteField on the next admin settings save.
             vodafone: data.vodafone ?? DEFAULT_SETTINGS.vodafone,
-            instapay: data.instapay ?? DEFAULT_SETTINGS.instapay,
+            instapay: normalizeInstapaySetting(data.instapay ?? DEFAULT_SETTINGS.instapay), // v93: migrate legacy @instapay address to the phone number
             depositPercent: data.depositPercent ?? DEFAULT_SETTINGS.depositPercent,
             facebookUrl: data.facebookUrl ?? DEFAULT_SETTINGS.facebookUrl,
             instagramUrl: data.instagramUrl ?? DEFAULT_SETTINGS.instagramUrl,
@@ -9147,7 +9165,7 @@
         if (_depRaw !== appState.settings.depositPercent) { _warnings++; showToast("نسبة الديبوزت لازم بين 0 و50% — اتظبطت لـ " + appState.settings.depositPercent + "%"); }
       }
       appState.settings.vodafone = _contact("admin-set-vodafone", "فودافون كاش", "01008485337");
-      appState.settings.instapay = _contact("admin-set-instapay", "إنستاباي", "aymanelshorbagi@instapay");
+      appState.settings.instapay = normalizeInstapaySetting(_contact("admin-set-instapay", "إنستاباي", INSTAPAY_PHONE)); // v93
       const _socialUrl = (id, label, prev) => { const raw = g(id); if (raw && !/^https:\/\/[^\s]+$/.test(raw)) { _warnings++; const keep = /^https:\/\/[^\s]+$/.test(prev || "") ? prev : ""; const el = document.getElementById(id); if (el) el.value = keep; showToast("رابط " + label + " لازم يبدأ بـ https:// — فضل الرابط القديم زي ما هو", "error"); return keep; } return raw; };
       appState.settings.facebookUrl = _socialUrl("admin-set-facebook", "فيسبوك", appState.settings.facebookUrl);
       appState.settings.instagramUrl = _socialUrl("admin-set-instagram", "إنستجرام", appState.settings.instagramUrl);
@@ -10908,6 +10926,75 @@
       return "";
     }
 
+
+    // v92: ordered product photos inside the admin order card. The order
+    // item already carries productId + an https image (cart line, with the
+    // Worker's thumbnail as fallback at order time); the card simply never
+    // rendered it. Candidates, safest first: the item's own saved image,
+    // then the catalog product by id (live thumbnail, then non-fbcdn
+    // images). Expired fbcdn URLs and placeholder art are never chosen
+    // while a live photo exists; a deleted product falls back to the
+    // rose-gold placeholder without breaking the card layout.
+    function orderItemImageCandidates(item) {
+      const out = [];
+      const push = (u) => {
+        const v = sanitizeImageUrl(u, "");
+        if (!v || isExpiringFbCdnUrl(v) || v.startsWith("data:image/svg")) return;
+        if (!out.includes(v)) out.push(v);
+      };
+      if (!item) return out;
+      push(item.image);
+      push(item.thumbnail);
+      const prod = (appState.products || []).find(pr => String(pr.id) === String(item.productId));
+      if (prod) {
+        push(prod.thumbnail);
+        getProductImages(prod).forEach(push);
+        push(prod.image);
+      }
+      return out;
+    }
+    function orderItemHtml(order, item, idx) {
+      item = item || {};
+      const fallbackSvg = createRoseGoldIllustrationUrl(item.category, item.name);
+      const cands = orderItemImageCandidates(item);
+      const src = cands[0] || fallbackSvg;
+      const next = cands[1] || "";
+      const name = escapeHtml(item.name || "منتج");
+      const variant = escapeHtml(item.variant || "");
+      const qty = Number(item.qty) || 0;
+      return `<div class="flex items-center gap-2.5">
+              <button type="button" onclick="openOrderItemPreview('${escapeJsStr(order.id)}', ${idx})" aria-label="معاينة صورة ${name}" class="shrink-0 rounded-xl overflow-hidden border border-blush-border bg-blush-soft cursor-pointer p-0">
+                <img src="${escapeHtml(src)}" alt="${name}" loading="lazy" data-thumb-fallback="${escapeHtml(next)}" data-svg-fallback="${escapeHtml(fallbackSvg)}" onerror="window.__razanImgFallback(this)" style="width:52px;height:64px;object-fit:cover;display:block">
+              </button>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-plum leading-snug break-words">${name}</p>
+                <p class="text-plum-muted mt-0.5">${variant ? `(${variant}) · ` : ""}الكمية: ${qty}</p>
+              </div>
+            </div>`;
+    }
+    window.openOrderItemPreview = function (orderId, idx) {
+      const order = (appState.orders || []).find(o => String(o.id) === String(orderId));
+      const item = order && Array.isArray(order.items) ? order.items[idx] : null;
+      if (!item) return;
+      const box = document.getElementById("order-item-lightbox");
+      const img = document.getElementById("order-item-lightbox-img");
+      const cap = document.getElementById("order-item-lightbox-caption");
+      if (!box || !img) return;
+      const fallbackSvg = createRoseGoldIllustrationUrl(item.category, item.name);
+      const cands = orderItemImageCandidates(item);
+      img.onerror = () => window.__razanImgFallback(img);
+      img.setAttribute("data-thumb-fallback", cands[1] || "");
+      img.setAttribute("data-svg-fallback", fallbackSvg);
+      img.src = cands[0] || fallbackSvg;
+      img.alt = String(item.name || "منتج مطلوب");
+      if (cap) cap.textContent = String(item.name || "منتج") + (item.variant ? ` (${item.variant})` : "") + ` × ${Number(item.qty) || 0}`;
+      box.classList.remove("hidden");
+      try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
+    };
+    window.closeOrderItemPreview = function () {
+      const box = document.getElementById("order-item-lightbox");
+      if (box) box.classList.add("hidden");
+    };
     function renderAdminOrdersList() {
       const container = document.getElementById("admin-orders-list");
       if (!container) return;
@@ -10951,7 +11038,10 @@
             </div>
           </div>
           <p class="text-plum-muted"><strong class="text-plum">العنوان:</strong> ${escapeHtml(o.governorate)} - ${escapeHtml(o.address)}</p>
-          <p class="text-plum-muted"><strong class="text-plum">المنتجات:</strong> ${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${Number(i.qty) || 0}`).join(" • ")}</p>
+          <div>
+            <p class="font-extrabold text-plum mb-1.5">المنتجات:</p>
+            <div class="space-y-2">${(o.items || []).map((i, idx) => orderItemHtml(o, i, idx)).join("")}</div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-extrabold">
             <span class="text-plum">${orderShippingState(o).kind === "pending" ? "الإجمالي دون الشحن" : "الإجمالي"}: ${Number(o.grandTotal) || 0} ج.م</span>
             ${orderPaymentHtml(o)}
@@ -11488,6 +11578,7 @@
     // the topmost open one; Tab is trapped inside it.
     function _topmostDialog() {
       const stack = [
+        ["order-item-lightbox", () => closeOrderItemPreview()],
         ["flyer-lightbox", () => closeFlyerLightbox()],
         ["edit-product-modal", () => closeEditProductModal()],
         ["google-auth-modal", () => closeGoogleAuthModal()],
