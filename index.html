@@ -124,6 +124,11 @@
       } catch (_) {}
     })();
   </script>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="RAZAN | رزان">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -1647,7 +1652,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v96</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v98</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -6697,6 +6702,7 @@
             product_unavailable: "فيه منتج في السلة بقى غير متاح للطلب — شيليه من السلة وحاولي تاني.",
             promo_invalid: "كود الخصم لم يعد صالحاً لهذا الطلب — شيليه وحاولي تاني.",
             invalid_input: "فيه بيانات في الطلب محتاجة مراجعة — راجعي الاسم والموبايل والعنوان وحاولي تاني.",
+            quantity_limit: "الكمية أكبر من المسموح في الطلب الواحد (حد أقصى 5 من نفس المنتج و10 قطع إجمالي) — قللي الكمية أو كلمينا واتساب لطلب أكبر.",
             rate_limited: "وصلنا طلبات كتير من الرقم ده في وقت قصير — استني شوية وحاولي تاني، أو كلمينا واتساب.",
             turnstile_failed: "ما قدرناش نتأكد إن الطلب من متصفح حقيقي — استني ثواني لحد ما التحقق اللي تحت يجدد، ودوسي تأكيد الطلب تاني من غير تحديث الصفحة.",
             idempotency_conflict: "تعذّر إرسال الطلب دلوقتي — حدّثي الصفحة وحاولي تاني."
@@ -6704,7 +6710,7 @@
           // v80: a definite server rejection means no order was created
           // under this key (except conflict, where the key is unusable),
           // so rotate it; network/server errors keep it for a safe replay.
-          if (["insufficient_stock", "product_unavailable", "promo_invalid", "invalid_input", "idempotency_conflict"].includes(_workerRes.error)) {
+          if (["insufficient_stock", "product_unavailable", "promo_invalid", "invalid_input", "idempotency_conflict", "quantity_limit"].includes(_workerRes.error)) {
             clearCheckoutIdempotency();
           }
           resetTurnstile(); // v79: token is single-use, retry needs a fresh one
@@ -11042,7 +11048,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-blush-border">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-blush-tint text-rosegold font-extrabold">${escapeHtml(o.id)}</span>
-              ${orderStatusChip(orderStatusOf(o))}
+              ${orderStatusChip(orderStatusOf(o))}${o.expireReason === "deposit_timeout_24h" ? '<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold bg-gray-100 text-gray-600 border-gray-200">منتهي — عربون ما اتدفعش خلال 24 ساعة والمخزون رجع</span>' : ''}
               ${orderPaidInFullChip(o)}
               <span class="font-extrabold text-plum">${escapeHtml(o.customerName)}</span>
               <span dir="ltr" class="text-plum-muted">(${escapeHtml(o.phone)})</span>
@@ -11406,6 +11412,10 @@
       // v56: explicit confirm with order + COD before any shipment exists.
       const _bOrder = appState.orders.find(o => o.id === orderId);
       if (!_bOrder) return;
+      if (orderStatusOf(_bOrder) === "cancelled") {
+        showToast("الطلب ملغي/منتهي — ما ينفعش يتشحن. لو العميلة دفعت متأخر، رجّعي حالته لمؤكد الأول (المخزون هيتخصم تاني لو متاح).", "error");
+        return;
+      }
       if (orderShippingState(_bOrder).kind === "pending") {
         showToast("سجّلي الشحن من بطاقة الطلب الأول قبل إنشاء شحنة بوسطة، عشان مبلغ التحصيل يشمل الشحن", "error");
         return;
