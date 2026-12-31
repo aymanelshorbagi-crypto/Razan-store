@@ -1647,7 +1647,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v94</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v96</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1782,6 +1782,12 @@
                 <p class="text-[11px] text-plum-muted leading-relaxed">المنتجات القديمة اللي مالهاش حالة نشر بتتختم «منشور» (واللي سعرها صفر «مسودة») عشان قواعد v79 تقدر تقفل المسودات عن الزوار من غير ما منتج شغال يختفي. شغّلي الزر وكرريه لحد ما يقول صفر، وبعدين بس انشري قواعد v79.</p>
                 <button type="button" id="backfill-status-btn" onclick="backfillProductStatus()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer disabled:opacity-60">ختم حالة المنتجات القديمة</button>
                 <p id="backfill-status-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum mb-1">اختصار أسماء 4 منتجات (v96) — خطوة مرة واحدة</label>
+                <p class="text-[11px] text-plum-muted leading-relaxed">بيختصر أسماء 4 منتجات طويلة مستوردة من فيسبوك عشان الكارت والمشاركة يبقوا أرتب، والكلام التسويقي يفضل في الوصف. آمن يتكرر: اللي اتختصر قبل كده بيتم تخطيه.</p>
+                <button type="button" id="shorten-names-btn" onclick="shortenProductNames()" class="mt-2 px-4 py-2 rounded-full bg-white text-plum text-xs font-bold border border-blush-border hover:border-rosegold cursor-pointer disabled:opacity-60">اختصار أسماء 4 منتجات</button>
+                <p id="shorten-names-status" class="text-[11px] font-bold text-plum-muted mt-2"></p>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-plum mb-1">نسخة احتياطية من بيانات المتجر</label>
@@ -8206,6 +8212,74 @@
         setStatus("تعذّر الختم: " + String(e?.code || e?.message || e).slice(0, 100));
       } finally {
         _backfillStatusBusy = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    // v96 one-time (Admin > Settings button): shorten 4 long
+    // Facebook-imported product names approved by the owner. Matches
+    // by exact doc id AND exact current name, so a renamed/missing
+    // product is skipped, never guessed. Idempotent: already-short
+    // names are skipped and the old name is prepended to the
+    // description only where approved and only if not present.
+    // Touches name (and description for 2 items) only.
+    let _shortenNamesBusy = false;
+    window.shortenProductNames = async function () {
+      if (_shortenNamesBusy) return;
+      const RENAMES = [
+        { id: "fb-1434257006440408_122111292225569374", from: "بلوفر سمبوكسات اللي قالب الدنيا علي انستجرام تحفه ف اللبس وتحته شميز ابيض بجد", to: "بلوفر سمبوكسات بشميز أبيض", prependOld: false },
+        { id: "fb-1434257006440408_122111980869569374", from: "بجامه بسيطه ،، عميله جدا .، مميزه بتفاصيل تخطف قطعه للدفاااااا مش بجامه عاديه", to: "بيجامة بسيطة عملية للدفا", prependOld: false },
+        { id: "rz-1796140362514", from: "طقم كاروه قطعتين بلوفر اوفر سايز فراشه و جيب كلوش كاروهات", to: "طقم كاروه بلوفر وجيب كلوش", prependOld: true },
+        { id: "rz-1796036811795", from: "بنطلون روزالين ماتريال روزالين مستورد ❤️❤️", to: "بنطلون روزالين مستورد عملي", prependOld: true }
+      ];
+      const btn = document.getElementById("shorten-names-btn");
+      const statusEl = document.getElementById("shorten-names-status");
+      const setStatus = t => { if (statusEl) statusEl.textContent = t; };
+      const confirmText = "هنختصر أسماء 4 منتجات:\n" +
+        RENAMES.map(r => "• " + r.from + "\n  ← " + r.to).join("\n") +
+        "\nالكلام التسويقي يفضل في الوصف، ومفيش سعر أو مخزون أو صورة هيتغير. نكمل؟";
+      if (!window.confirm(confirmText)) return;
+      _shortenNamesBusy = true;
+      if (btn) btn.disabled = true;
+      try {
+        const fb = await getFirebaseAuth();
+        if (!fb || !fb.auth.currentUser || !(await isEmailAuthorized(fb.auth.currentUser.email))) {
+          setStatus("سجّلي دخول الإدارة الأول، وبعدين دوسي الزر تاني.");
+          return;
+        }
+        const fsCtx = _productsFirestoreCtx || await getFirestoreDb();
+        if (!fsCtx) { setStatus("تعذّر الاتصال بـ Firestore."); return; }
+        _productsFirestoreCtx = fsCtx;
+        let done = 0, skipped = 0, failed = 0;
+        for (const r of RENAMES) {
+          try {
+            const ref = fsCtx.doc(fsCtx.db, "razan_products", r.id);
+            const snap = await fsCtx.getDoc(ref);
+            if (!snap.exists()) { skipped++; continue; }
+            const p = snap.data() || {};
+            if (p.name === r.to) { skipped++; continue; }
+            if (p.name !== r.from) { skipped++; continue; }
+            const fields = { name: r.to };
+            if (r.prependOld) {
+              const desc = String(p.description || "");
+              if (!desc.includes(r.from)) {
+                fields.description = desc.trim() ? r.from + "\n\n" + desc : r.from;
+              }
+            }
+            await fsCtx.updateDoc(ref, fields);
+            done++;
+          } catch (_) { failed++; }
+          setStatus(`جاري الاختصار... اتعدل ${done} واتخطى ${skipped} وفشل ${failed} من ${RENAMES.length}`);
+        }
+        setStatus(failed
+          ? `اتعدل ${done} واتخطى ${skipped} وفشل ${failed} — دوسي الزر تاني، اللي اتعدل مش هيتكرر.`
+          : `خلص ✅ اتعدل ${done} واتخطى ${skipped} (كانوا مختصرين أو الاسم اتغير).`);
+        showToast(failed ? `اتعدل ${done} وفشل ${failed}` : `اتختصر ${done} اسم ✅`, failed ? "error" : undefined);
+        loadAdminAllProducts().catch(() => {});
+      } catch (e) {
+        setStatus("تعذّر الاختصار: " + String(e?.code || e?.message || e).slice(0, 100));
+      } finally {
+        _shortenNamesBusy = false;
         if (btn) btn.disabled = false;
       }
     };
