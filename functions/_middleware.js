@@ -1,3 +1,5 @@
+// v95: no second images read for draft/unpriced products; deposit % read
+// from public settings (fallback 25); stale FIELD_MASK comment removed.
 // v77: + ?admin noindex, + server-rendered product summary section in the
 // body (product URLs were modal-over-homepage duplicates for crawlers),
 // + brand/sku in Product JSON-LD, + og/twitter image alt rewrite.
@@ -30,10 +32,7 @@ const PROJECT_ID = "razan-store-7585a";
 const SITE_ORIGIN = "https://razan-store.pages.dev";
 const DEFAULT_IMAGE = SITE_ORIGIN + "/og-image.jpg";
 const FIRESTORE_TIMEOUT_MS = 2500;
-// Light fields only. "images" is included because older products may only
-// have an https URL there (thumbnail can be a data: URI); we take the first
-// https entry and ignore the rest.
-// v74: "images" is NOT in the first mask — a legacy product could carry
+// Light fields only. "images" is NOT in the first mask — a legacy product could carry
 // megabytes of base64 there and the edge would pull it all just to find
 // one https URL. It is fetched in a second masked read only when
 // image/thumbnail yield no https URL (see fetchProduct).
@@ -46,6 +45,11 @@ const FIELD_MASK = [
   "image",
   "thumbnail",
 ];
+// Mirrors FREE_SHIPPING_THRESHOLD in index.html — a code constant there,
+// NOT a settings field, so it stays a constant here too. Update both
+// together if the free-shipping threshold ever changes.
+const FREE_SHIPPING_THRESHOLD = 1200;
+const DEFAULT_DEPOSIT_PERCENT = 25;
 const PRODUCT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 
 // ---------------------------------------------------------------------------
@@ -192,7 +196,7 @@ export function buildHeadSnippet(tags) {
 // could treat product pages as duplicates of the homepage despite the
 // canonical/OG rewrite. Same facts as the modal (name/price/description
 // from Firestore + the store's real policy); all values escaped.
-export function buildProductSummary(tags) {
+export function buildProductSummary(tags, depositPercent) {
   const desc = tags.descText
     ? '<p style="margin:8px 0;color:#6b5560;line-height:1.9">' +
       escapeAttr(tags.descText) +
@@ -218,7 +222,13 @@ export function buildProductSummary(tags) {
     '" alt="' +
     escapeAttr(tags.name) +
     '" loading="lazy" style="max-width:420px;width:100%;height:auto;border-radius:16px;margin:10px 0" />' +
-    '<p style="margin:8px 0;color:#6b5560;line-height:1.9">أول طلب بعربون 25% والباقي عند الاستلام بعد المعاينة، وبعد أول استلام ناجح الطلبات الجاية من غير عربون. الشحن حسب المحافظة ويتأكد على واتساب بعد الطلب، ومجاني للطلبات من 1200 ج.م فأكثر. استبدال المقاس أو اللون خلال 14 يوم والمنتج بحالته.</p>' +
+    '<p style="margin:8px 0;color:#6b5560;line-height:1.9">' +
+    (depositPercent > 0
+      ? "أول طلب بعربون " + depositPercent + "% والباقي عند الاستلام بعد المعاينة، وبعد أول استلام ناجح الطلبات الجاية من غير عربون. "
+      : "الدفع عند الاستلام بعد المعاينة. ") +
+    "الشحن حسب المحافظة ويتأكد على واتساب بعد الطلب، ومجاني للطلبات من " +
+    FREE_SHIPPING_THRESHOLD +
+    " ج.م فأكثر. استبدال المقاس أو اللون خلال 14 يوم والمنتج بحالته.</p>" +
     '<p style="margin:8px 0"><a href="' +
     escapeAttr(tags.url) +
     '">اطلبي ' +
@@ -268,12 +278,57 @@ async function fetchProductFields(productId, fields) {
 async function fetchProduct(productId) {
   const product = await fetchProductFields(productId, FIELD_MASK);
   if (!product) return null;
+  // v95: buildOgTags will reject drafts / unpriced / unnamed products and
+  // serve the generic page, so never spend the second images read on them
+  // (a draft's images array can also be megabytes of legacy base64).
+  if (
+    product.status === "draft" ||
+    !(Number(product.price) > 0) ||
+    !cleanText(product.name, 90)
+  ) {
+    return product;
+  }
   if (pickHttpsImage(product)) return product;
   // No https image in the light fields: one extra masked read for the
   // images array only, so OG still finds a photo on older products.
   const extra = await fetchProductFields(productId, ["images"]);
   if (extra && Array.isArray(extra.images)) product.images = extra.images;
   return product;
+}
+
+// Deposit percent lives in the public settings doc (razan_store/settings,
+// depositPercent) and the admin can change it, so the summary reads it
+// instead of hardcoding 25. One masked field, 5-minute edge cache, short
+// timeout, any failure falls back to 25 — OG never breaks over settings.
+// Clamp mirrors clampDepositPercent in index.html (0..50).
+async function fetchDepositPercent() {
+  const url =
+    "https://firestore.googleapis.com/v1/projects/" +
+    PROJECT_ID +
+    "/databases/(default)/documents/razan_store/settings" +
+    "?mask.fieldPaths=depositPercent";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FIRESTORE_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+      cf: { cacheTtl: 300, cacheEverything: true },
+    });
+    if (!res.ok) return DEFAULT_DEPOSIT_PERCENT;
+    const doc = await res.json();
+    const raw = doc && doc.fields ? unwrapValue(doc.fields.depositPercent) : undefined;
+    if (raw == null || typeof raw === "boolean" || (typeof raw === "string" && !raw.trim())) {
+      return DEFAULT_DEPOSIT_PERCENT;
+    }
+    const v = Number(raw);
+    if (!Number.isFinite(v)) return DEFAULT_DEPOSIT_PERCENT;
+    return Math.min(50, Math.max(0, v));
+  } catch {
+    return DEFAULT_DEPOSIT_PERCENT;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -316,8 +371,9 @@ export async function onRequest(context) {
 
   // Fetch the product and the static page in parallel so the rewrite adds
   // at most the Firestore round-trip, never a serial wait.
-  const [product, response] = await Promise.all([
+  const [product, depositPercent, response] = await Promise.all([
     fetchProduct(productId),
+    fetchDepositPercent(),
     context.next(),
   ]);
 
@@ -370,7 +426,7 @@ export async function onRequest(context) {
     .on('meta[name="twitter:image:alt"]', setContent(tags.name + " | متجر رزان RAZAN"))
     .on("footer", {
       element(el) {
-        el.before(buildProductSummary(tags), { html: true });
+        el.before(buildProductSummary(tags, depositPercent), { html: true });
       },
     })
     .on("head", {
