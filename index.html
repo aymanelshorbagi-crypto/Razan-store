@@ -124,6 +124,7 @@
       } catch (_) {}
     })();
   </script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -1646,7 +1647,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v93</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v94</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -7901,15 +7902,6 @@
       if (FIREBASE_AUTH_CONFIG.apiKey) params.set("key", FIREBASE_AUTH_CONFIG.apiKey);
     }
 
-    function buildLightCatalogUrl(pageToken) {
-      const params = new URLSearchParams();
-      params.set("pageSize", "50");
-      LIGHT_PRODUCT_FIELDS.forEach(field => params.append("mask.fieldPaths", field));
-      if (pageToken) params.set("pageToken", pageToken);
-      addFirestoreRestKey(params);
-      return firestoreRestBaseUrl() + "/razan_products?" + params.toString();
-    }
-
     function buildProductDocumentUrl(docId, fields) {
       const params = new URLSearchParams();
       (fields || []).forEach(field => params.append("mask.fieldPaths", field));
@@ -7998,22 +7990,10 @@
       return product;
     }
 
-    // v79 draft lock, transitional catalog: under rules v72 the old
-    // unfiltered list still works (drafts filtered client-side, exactly
-    // as before); under rules v79 that list is denied and only a
-    // status == 'published' query is allowed. Try unfiltered first so
-    // legacy products without a status field never vanish before the
-    // admin backfill + rules publish; on permission-denied switch to
-    // published-only and remember it on this device so later loads skip
-    // the doomed request. New visitors after rules v79 pay one denied
-    // request on first load only.
-    const _CATALOG_PUBLISHED_ONLY_KEY = "razan_catalog_published_only_v79";
-    function _catalogPublishedOnly() {
-      try { return localStorage.getItem(_CATALOG_PUBLISHED_ONLY_KEY) === "1"; } catch (_) { return false; }
-    }
-    function _rememberCatalogPublishedOnly() {
-      try { localStorage.setItem(_CATALOG_PUBLISHED_ONLY_KEY, "1"); } catch (_) {}
-    }
+    // v94: rules v80 are live and drafts are locked, so the visitor
+    // catalog queries status == 'published' directly. The v79
+    // transitional unfiltered attempt (and its localStorage flag) is
+    // gone: a first visit no longer pays a deliberate 403.
     function _collectLightProduct(doc, products) {
       const product = parseFirestoreRestDocument(doc, { light: true });
       // v52: a draft may carry a blank/non-numeric price; coerce, don't drop it.
@@ -8024,23 +8004,6 @@
         product.price = (typeof product.price === "number" || typeof product.price === "string") ? Number(product.price) || 0 : 0;
         products.push(product);
       }
-    }
-    async function fetchLightCatalogUnfiltered() {
-      const products = [];
-      const seenTokens = new Set();
-      let pageToken = "";
-      for (let page = 0; page < 100; page++) {
-        const data = await fetchFirestoreRestJson(buildLightCatalogUrl(pageToken), 8000);
-        (data.documents || []).forEach(doc => _collectLightProduct(doc, products));
-        pageToken = data.nextPageToken || "";
-        if (!pageToken) break;
-        if (seenTokens.has(pageToken)) {
-          throw Object.assign(new Error("Firestore pagination token repeated"), { code: "internal" });
-        }
-        seenTokens.add(pageToken);
-        if (page === 99 && pageToken) throw Object.assign(new Error("Firestore catalog truncated"), { code: "internal" }); // v56
-      }
-      return products;
     }
     async function fetchLightCatalogPublishedOnly() {
       const products = [];
@@ -8073,16 +8036,7 @@
       return products;
     }
     async function fetchLightProductCatalog() {
-      if (_catalogPublishedOnly()) return fetchLightCatalogPublishedOnly();
-      try {
-        return await fetchLightCatalogUnfiltered();
-      } catch (e) {
-        if (String(e?.code || "").includes("permission-denied")) {
-          _rememberCatalogPublishedOnly();
-          return fetchLightCatalogPublishedOnly();
-        }
-        throw e;
-      }
+      return fetchLightCatalogPublishedOnly();
     }
 
     async function getProductChunk(fsCtx, productsQuery) {
@@ -8160,20 +8114,9 @@
           }
           return cloudProducts;
         };
-        let cloudProducts;
-        if (adminAll) {
-          cloudProducts = await run(false);
-        } else if (_catalogPublishedOnly()) {
-          cloudProducts = await run(true);
-        } else {
-          try {
-            cloudProducts = await run(false);
-          } catch (e) {
-            if (!String(e?.code || "").includes("permission-denied")) throw e;
-            _rememberCatalogPublishedOnly();
-            cloudProducts = await run(true);
-          }
-        }
+        // v94: visitors go straight to published-only (rules v80
+        // live); the signed-in admin still reads everything.
+        const cloudProducts = await run(!adminAll);
         // v52: an empty collection is a valid store state, not an error.
         applyCloudProducts(cloudProducts, true);
         return cloudProducts;
