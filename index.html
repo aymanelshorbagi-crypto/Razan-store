@@ -637,6 +637,52 @@
       overflow: hidden;
     }
   </style>
+  <style id="rz-redesign">
+    /* Satin redesign: visual layer only. Delete this block to restore the old look. */
+    :root{--rz-bg:#FBF5F6;--rz-card:#fff;--rz-line:#EBD5DB;--rz-wine:#4A1F31;--rz-pipe:#E8B9C1}
+    html.dark{--rz-bg:#170E12;--rz-card:#24161C;--rz-line:#3D2630;--rz-wine:#3A1827}
+    html, html body{background-color:var(--rz-bg);background-image:none}
+    html body>header{background:var(--rz-card);border-bottom:1px solid var(--rz-line);box-shadow:inset 0 3px 0 var(--rz-wine)}
+
+    /* Hero: a satin pyjama panel with contrast piping */
+    html .rz-hero{background:linear-gradient(118deg,var(--rz-wine) 35%,#6E3148 52%,var(--rz-wine) 72%);
+      border-radius:28px 28px 8px 28px;padding:clamp(1.5rem,5vw,4rem);position:relative;isolation:isolate}
+    html .rz-hero::after{content:"";position:absolute;inset:9px;border:1.5px solid var(--rz-pipe);
+      border-radius:20px 20px 3px 20px;pointer-events:none}
+    html .rz-hero h1{color:#FFF6F7;line-height:1.35}
+    html .rz-hero #hero-subtext{color:#F3D9DE}
+
+    /* Product cards: solid, calm, photo first */
+    html #products-grid article, html #offers-showcase-grid>div{background:var(--rz-card);
+      backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--rz-line);
+      border-radius:20px 20px 6px 20px;overflow:hidden;box-shadow:none}
+    html #products-grid article:hover{border-color:#9A4F62;box-shadow:0 14px 30px -20px rgba(74,31,49,.55)}
+
+    /* Section headings get a short piping stitch */
+    html main h2, html body section[id] h2{font-family:'El Messiri',serif}
+    html body section[id] h2::after{content:"";display:block;width:44px;height:5px;margin-top:6px;
+      border-block:1.5px solid #9A4F62}
+
+    html #category-tabs button{border-radius:999px;min-height:40px}
+    html body input, html body select, html body textarea{border-radius:12px}
+    html body :focus-visible{outline:2px solid #9A4F62;outline-offset:2px}
+    html body>footer{background:var(--rz-card);border-top:3px double var(--rz-line)}
+    /* deeper rose over the prebuilt Tailwind file */
+    html .bg-rosegold{background-color:rgb(154,79,98 / 1)}
+    html .border-rosegold{border-color:rgb(154,79,98 / 1)}
+    html .border-rosegold\/30{border-color:rgb(154,79,98 / 0.3)}
+    html .border-rosegold\/35{border-color:rgb(154,79,98 / 0.35)}
+    html .border-rosegold\/40{border-color:rgb(154,79,98 / 0.4)}
+    html .border-rosegold\/50{border-color:rgb(154,79,98 / 0.5)}
+    html .focus\:border-rosegold:focus{border-color:rgb(154,79,98 / 1)}
+    html .group:hover .group-hover\:border-rosegold{border-color:rgb(154,79,98 / 1)}
+    html .hover\:bg-rosegold:hover{background-color:rgb(154,79,98 / 1)}
+    html .hover\:border-rosegold:hover{border-color:rgb(154,79,98 / 1)}
+    html .hover\:text-rosegold:hover{color:rgb(154,79,98 / 1)}
+    html .hover\:text-rosegold-hover:hover{color:rgb(126,60,78 / 1)}
+    html .text-rosegold{color:rgb(154,79,98 / 1)}
+    html .text-rosegold-hover{color:rgb(126,60,78 / 1)}
+  </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
 
