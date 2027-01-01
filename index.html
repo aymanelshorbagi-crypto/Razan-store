@@ -172,7 +172,8 @@
        Access-Control-Allow-Origin header, and browsers require CORS for
        integrity checks — an integrity attribute would block the script.
        unsafe-eval stays until a static-CSS build replaces the Play CDN. -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- v102 تجريبي: Tailwind ثابت مولّد محليًا 3.4.17 بدل CDN -->
+  <link rel="stylesheet" href="razan-tailwind-v102.css" />
   <!-- v72: order email is sent server-side by the Order Worker. The site
        loads no email library and holds no email keys. v73: that email must
        say shipping is confirmed on WhatsApp after the order (or free at
@@ -190,37 +191,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            blush: {
-              DEFAULT: '#FFF8FA',
-              soft: '#FDF0F4',
-              tint: '#F8E5EA',
-              border: '#F3DCE3'
-            },
-            rosegold: {
-              DEFAULT: '#9A4F62',
-              hover: '#7E3C4E',
-              light: '#F8E5EA',
-              champagne: '#D49B9E'
-            },
-            plum: {
-              DEFAULT: '#2B1B1F',
-              muted: '#6E545B'
-            }
-          },
-          fontFamily: {
-            cairo: ['"Cairo"', 'sans-serif'],
-            amiri: ['"El Messiri"', 'serif']
-          }
-        }
-      }
-    };
-  </script>
 
   <style>
     html {
@@ -666,37 +636,6 @@
       line-clamp: 2;
       overflow: hidden;
     }
-  </style>
-  <style id="rz-redesign">
-    /* Satin redesign: visual layer only. Delete this block to restore the old look. */
-    :root{--rz-bg:#FBF5F6;--rz-card:#fff;--rz-line:#EBD5DB;--rz-wine:#4A1F31;--rz-pipe:#E8B9C1}
-    html.dark{--rz-bg:#170E12;--rz-card:#24161C;--rz-line:#3D2630;--rz-wine:#3A1827}
-    html, html body{background-color:var(--rz-bg);background-image:none}
-    html body>header{background:var(--rz-card);border-bottom:1px solid var(--rz-line);box-shadow:inset 0 3px 0 var(--rz-wine)}
-
-    /* Hero: a satin pyjama panel with contrast piping */
-    html .rz-hero{background:linear-gradient(118deg,var(--rz-wine) 35%,#6E3148 52%,var(--rz-wine) 72%);
-      border-radius:28px 28px 8px 28px;padding:clamp(1.5rem,5vw,4rem);position:relative;isolation:isolate}
-    html .rz-hero::after{content:"";position:absolute;inset:9px;border:1.5px solid var(--rz-pipe);
-      border-radius:20px 20px 3px 20px;pointer-events:none}
-    html .rz-hero h1{color:#FFF6F7;line-height:1.35}
-    html .rz-hero #hero-subtext{color:#F3D9DE}
-
-    /* Product cards: solid, calm, photo first */
-    html #products-grid article, html #offers-showcase-grid>div{background:var(--rz-card);
-      backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--rz-line);
-      border-radius:20px 20px 6px 20px;overflow:hidden;box-shadow:none}
-    html #products-grid article:hover{border-color:#9A4F62;box-shadow:0 14px 30px -20px rgba(74,31,49,.55)}
-
-    /* Section headings get a short piping stitch */
-    html main h2, html body section[id] h2{font-family:'El Messiri',serif}
-    html body section[id] h2::after{content:"";display:block;width:44px;height:5px;margin-top:6px;
-      border-block:1.5px solid #9A4F62}
-
-    html #category-tabs button{border-radius:999px;min-height:40px}
-    html body input, html body select, html body textarea{border-radius:12px}
-    html body :focus-visible{outline:2px solid #9A4F62;outline-offset:2px}
-    html body>footer{background:var(--rz-card);border-top:3px double var(--rz-line)}
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -1687,7 +1626,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v101</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v102</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
