@@ -172,7 +172,7 @@
        Access-Control-Allow-Origin header, and browsers require CORS for
        integrity checks — an integrity attribute would block the script.
        unsafe-eval stays until a static-CSS build replaces the Play CDN. -->
-  <!-- v102 تجريبي: Tailwind ثابت مولّد محليًا 3.4.17 بدل CDN -->
+  <!-- v102: Tailwind ثابت مولّد محليًا 3.4.17 بدل CDN. v103: أكواد خصم بحد استخدام/انتهاء — من غير أي كلاس Tailwind جديد، فملف CSS يفضل razan-tailwind-v102.css زي ما هو -->
   <link rel="stylesheet" href="razan-tailwind-v102.css" />
   <!-- v72: order email is sent server-side by the Order Worker. The site
        loads no email library and holds no email keys. v73: that email must
@@ -636,52 +636,6 @@
       line-clamp: 2;
       overflow: hidden;
     }
-  </style>
-  <style id="rz-redesign">
-    /* Satin redesign: visual layer only. Delete this block to restore the old look. */
-    :root{--rz-bg:#FBF5F6;--rz-card:#fff;--rz-line:#EBD5DB;--rz-wine:#4A1F31;--rz-pipe:#E8B9C1}
-    html.dark{--rz-bg:#170E12;--rz-card:#24161C;--rz-line:#3D2630;--rz-wine:#3A1827}
-    html, html body{background-color:var(--rz-bg);background-image:none}
-    html body>header{background:var(--rz-card);border-bottom:1px solid var(--rz-line);box-shadow:inset 0 3px 0 var(--rz-wine)}
-
-    /* Hero: a satin pyjama panel with contrast piping */
-    html .rz-hero{background:linear-gradient(118deg,var(--rz-wine) 35%,#6E3148 52%,var(--rz-wine) 72%);
-      border-radius:28px 28px 8px 28px;padding:clamp(1.5rem,5vw,4rem);position:relative;isolation:isolate}
-    html .rz-hero::after{content:"";position:absolute;inset:9px;border:1.5px solid var(--rz-pipe);
-      border-radius:20px 20px 3px 20px;pointer-events:none}
-    html .rz-hero h1{color:#FFF6F7;line-height:1.35}
-    html .rz-hero #hero-subtext{color:#F3D9DE}
-
-    /* Product cards: solid, calm, photo first */
-    html #products-grid article, html #offers-showcase-grid>div{background:var(--rz-card);
-      backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--rz-line);
-      border-radius:20px 20px 6px 20px;overflow:hidden;box-shadow:none}
-    html #products-grid article:hover{border-color:#9A4F62;box-shadow:0 14px 30px -20px rgba(74,31,49,.55)}
-
-    /* Section headings get a short piping stitch */
-    html main h2, html body section[id] h2{font-family:'El Messiri',serif}
-    html body section[id] h2::after{content:"";display:block;width:44px;height:5px;margin-top:6px;
-      border-block:1.5px solid #9A4F62}
-
-    html #category-tabs button{border-radius:999px;min-height:40px}
-    html body input, html body select, html body textarea{border-radius:12px}
-    html body :focus-visible{outline:2px solid #9A4F62;outline-offset:2px}
-    html body>footer{background:var(--rz-card);border-top:3px double var(--rz-line)}
-    /* deeper rose over the prebuilt Tailwind file */
-    html .bg-rosegold{background-color:rgb(154,79,98 / 1)}
-    html .border-rosegold{border-color:rgb(154,79,98 / 1)}
-    html .border-rosegold\/30{border-color:rgb(154,79,98 / 0.3)}
-    html .border-rosegold\/35{border-color:rgb(154,79,98 / 0.35)}
-    html .border-rosegold\/40{border-color:rgb(154,79,98 / 0.4)}
-    html .border-rosegold\/50{border-color:rgb(154,79,98 / 0.5)}
-    html .focus\:border-rosegold:focus{border-color:rgb(154,79,98 / 1)}
-    html .group:hover .group-hover\:border-rosegold{border-color:rgb(154,79,98 / 1)}
-    html .hover\:bg-rosegold:hover{background-color:rgb(154,79,98 / 1)}
-    html .hover\:border-rosegold:hover{border-color:rgb(154,79,98 / 1)}
-    html .hover\:text-rosegold:hover{color:rgb(154,79,98 / 1)}
-    html .hover\:text-rosegold-hover:hover{color:rgb(126,60,78 / 1)}
-    html .text-rosegold{color:rgb(154,79,98 / 1)}
-    html .text-rosegold-hover{color:rgb(126,60,78 / 1)}
   </style>
 </head>
 <body class="bg-blush text-plum antialiased selection:bg-rosegold/20 selection:text-plum overflow-x-clip min-h-screen flex flex-col">
@@ -1672,7 +1626,7 @@
           <img src="/apple-touch-icon.png" alt="RAZAN" class="w-9 h-9 rounded-xl   flex items-center justify-center font-amiri font-bold text-xl object-cover">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-plum">إدارة متجر رزان | RAZAN</h2>
-            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v102</p>
+            <p class="text-[11px] text-plum-muted">تعديل بيانات التحويل، الديبوزت، المنتجات، ومتابعة الطلبات · v103</p>
             <p id="admin-auth-source" class="text-[11px] text-plum-muted"></p>
           </div>
         </div>
@@ -1970,7 +1924,7 @@
       <!-- TAB 4: PROMO CODES (أكواد الخصم) -->
       <div id="admin-panel-promos" class="hidden space-y-6">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl space-y-4">
-          <h3 class="text-sm font-extrabold text-plum">إضافة كود خصم جديد</h3>
+          <h3 id="promo-form-title" class="text-sm font-extrabold text-plum">إضافة كود خصم جديد</h3>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label for="promo-new-code" class="block text-xs font-bold text-plum mb-1">الكود *</label>
@@ -1992,11 +1946,24 @@
               <label for="promo-new-min" class="block text-xs font-bold text-plum mb-1">حد أدنى للطلب (ج.م)</label>
               <input type="number" id="promo-new-min" min="0" value="0" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
             </div>
+            <div>
+              <label for="promo-new-max-uses" class="block text-xs font-bold text-plum mb-1">حد الاستخدام (مرة)</label>
+              <input type="number" id="promo-new-max-uses" min="0" step="1" placeholder="فاضي = بلا حد" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+              <p class="text-[10px] text-plum-muted mt-1">فاضي أو صفر = بلا حد. مثال: 1 = الكود يشتغل مرة واحدة بس وبعدها يقف.</p>
+            </div>
+            <div>
+              <label for="promo-new-expires" class="block text-xs font-bold text-plum mb-1">تاريخ انتهاء الكود (اختياري)</label>
+              <input type="date" id="promo-new-expires" class="w-full rounded-xl border border-blush-border bg-blush/40 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-rosegold" />
+              <p class="text-[10px] text-plum-muted mt-1">فاضي = بلا انتهاء. الكود يقف آخر اليوم المختار.</p>
+            </div>
           </div>
           <label class="flex items-center gap-2 text-xs font-bold text-plum cursor-pointer">
             <input type="checkbox" id="promo-new-active" checked class="accent-[#B76E79]" /> الكود مفعّل
           </label>
-          <button type="button" onclick="addAdminPromo()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة الكود</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="promo-save-btn" onclick="addAdminPromo()" class="px-5 py-2.5 rounded-full rose-gold-gradient text-white text-xs font-bold shadow-sm cursor-pointer">إضافة الكود</button>
+            <button type="button" id="promo-cancel-edit-btn" onclick="cancelEditAdminPromo()" class="hidden px-4 py-2.5 rounded-full bg-white border border-blush-border text-plum text-xs font-bold cursor-pointer">إلغاء التعديل</button>
+          </div>
           <p id="promo-panel-note" class="text-[11px] text-plum-muted leading-relaxed">العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. الديبوزت 25% بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن، والشحن نفسه بيتحدد حسب المحافظة ويتأكد على واتساب بعد الطلب وبيتسجل من بطاقة الطلب. والشحن المجاني (من 1200 ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.</p>
         </div>
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-border shadow-sm max-w-2xl">
@@ -3142,7 +3109,7 @@
       const _sh = document.getElementById("steps-heading"); if (_sh) _sh.textContent = depPct > 0 ? "خطوات تأكيد الطلب بنظام الديبوزت (عربون جدية الحجز)" : "خطوات تأكيد الطلب — الدفع عند الاستلام";
       const _s3 = document.getElementById("step3-desc"); if (_s3) _s3.textContent = (depPct > 0 ? "يُخصم مبلغ الديبوزت بالكامل من إجمالي المنتجات بعد الخصم، وتدفعي المتبقي ومعاه الشحن اللي اتأكد على واتساب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة." : "ادفعي إجمالي المنتجات بعد الخصم ومعاه الشحن اللي اتأكد على واتساب للمندوب عند استلام الشحنة مع حق المعاينة الكاملة.") + ` والطلبات من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر (قبل الخصم) شحنها مجاني. مدة الشحن: خلال أسبوعين عمل من يوم تأكيد الطلب.`;
       const _pn = document.getElementById("promo-panel-note");
-      if (_pn) _pn.textContent = `العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. ${depPct > 0 ? `الديبوزت ${depPct}% بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن` : "مفيش ديبوزت — الدفع بالكامل عند الاستلام"}، والشحن بيتحدد حسب المحافظة ويتأكد على واتساب بعد الطلب وبيتسجل من بطاقة الطلب قبل بوسطة. والشحن المجاني (من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني.`;
+      if (_pn) _pn.textContent = `العميلة تكتب الكود في سلة التسوق قبل تأكيد الطلب. ${depPct > 0 ? `الديبوزت ${depPct}% بيتحسب على إجمالي المنتجات بعد الخصم دون الشحن` : "مفيش ديبوزت — الدفع بالكامل عند الاستلام"}، والشحن بيتحدد حسب المحافظة ويتأكد على واتساب بعد الطلب وبيتسجل من بطاقة الطلب قبل بوسطة. والشحن المجاني (من ${FREE_SHIPPING_THRESHOLD} ج.م فأكثر) بيتحسب على إجمالي المنتجات قبل الخصم — يعني الكود عمره ما يضيّع الشحن المجاني. حد الاستخدام وتاريخ الانتهاء اختياريين، والسيرفر بيفرضهم وقت الطلب: الكود المنتهي أو اللي خلّص مراته بيترفض، وإلغاء طلب أو انتهاؤه من غير دفع بيرجّع مرة للكود.`;
 
       const heroSub = document.getElementById("hero-subtext");
       if (heroSub) {
@@ -4482,7 +4449,9 @@
 
     // =========================================================================
     // PROMO CODES (أكواد الخصم) — v72
-    // A promo is { id, code, type: "percent"|"fixed", value, minOrder, active }
+    // A promo is { id, code, type: "percent"|"fixed", value, minOrder, active,
+    //   maxUses (v103, 0/absent = unlimited), expiresAt (v103, epoch ms or
+    //   null = no expiry), usedCount (v103, counted by the Worker) }
     // in the `razan_promos` Firestore collection. Visitors NEVER read that
     // collection and never store the code list: the customer verifies ONE
     // code through the Order Worker (POST {orderWorkerUrl}/promo), which
@@ -4728,6 +4697,96 @@
       setPromoMsg("", true);
     };
 
+    // v103 promo limits (admin display/form only — the Worker enforces).
+    function promoMaxUsesOf(p) {
+      const n = Math.floor(Number(p && p.maxUses));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    function promoUsedCountOf(p) {
+      const n = Math.floor(Number(p && p.usedCount));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    function promoExpiresAtMsOf(p) {
+      const raw = p ? p.expiresAt : null;
+      if (raw == null || raw === "") return null;
+      if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? raw : NaN;
+      const t = Date.parse(String(raw));
+      return Number.isFinite(t) ? t : NaN;
+    }
+    function promoLimitsLabel(p) {
+      const max = promoMaxUsesOf(p);
+      const used = promoUsedCountOf(p);
+      const exp = promoExpiresAtMsOf(p);
+      let label = max > 0 ? `اتستخدم ${used} من ${max}` : `اتستخدم ${used} • بلا حد استخدام`;
+      if (exp === null) label += " • بلا انتهاء";
+      else if (Number.isFinite(exp)) {
+        let d = "";
+        try { d = new Date(exp).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); }
+        catch (_) { d = new Date(exp).toISOString().slice(0, 10); }
+        label += ` • ينتهي ${d}`;
+        if (Date.now() >= exp) label += " (منتهي)";
+      } else label += " • تاريخ انتهاء غير صالح (الكود واقف)";
+      if (max > 0 && used >= max) label += " (خلّص مراته)";
+      return label;
+    }
+    // Form expiry date -> epoch ms at END of that local day (admin device
+    // is in Egypt), so "ينتهي يوم كذا" means usable through that day.
+    function promoExpiryInputToMs(value) {
+      const v = String(value || "").trim();
+      if (!v) return null;
+      const t = new Date(v + "T23:59:59").getTime();
+      return Number.isFinite(t) ? t : NaN;
+    }
+    function promoExpiryMsToInput(ms) {
+      if (!Number.isFinite(ms)) return "";
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+    let _editingPromoId = null;
+    function setPromoFormMode(editingPromo) {
+      _editingPromoId = editingPromo ? editingPromo.id : null;
+      const title = document.getElementById("promo-form-title");
+      const saveBtn = document.getElementById("promo-save-btn");
+      const cancelBtn = document.getElementById("promo-cancel-edit-btn");
+      const codeInput = document.getElementById("promo-new-code");
+      if (title) title.textContent = editingPromo ? `تعديل كود الخصم ${editingPromo.code}` : "إضافة كود خصم جديد";
+      if (saveBtn) saveBtn.textContent = editingPromo ? "حفظ التعديل" : "إضافة الكود";
+      if (cancelBtn) cancelBtn.classList.toggle("hidden", !editingPromo);
+      // The code text itself never changes in edit (its doc id derives
+      // from it); delete + recreate is the way to rename a code.
+      if (codeInput) codeInput.disabled = !!editingPromo;
+    }
+    function resetPromoForm() {
+      ["promo-new-code", "promo-new-value", "promo-new-max-uses", "promo-new-expires"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
+      });
+      const minEl = document.getElementById("promo-new-min");
+      if (minEl) minEl.value = "0";
+      const typeEl = document.getElementById("promo-new-type");
+      if (typeEl) typeEl.value = "percent";
+      const activeEl = document.getElementById("promo-new-active");
+      if (activeEl) activeEl.checked = true;
+      setPromoFormMode(null);
+    }
+    window.editAdminPromo = function (id) {
+      const promo = appState.promos.find(p => p.id === id);
+      if (!promo) return;
+      const set = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = v; };
+      set("promo-new-code", promo.code || "");
+      set("promo-new-type", promo.type === "fixed" ? "fixed" : "percent");
+      set("promo-new-value", Number(promo.value) || "");
+      set("promo-new-min", Number(promo.minOrder) || 0);
+      const max = promoMaxUsesOf(promo);
+      set("promo-new-max-uses", max > 0 ? max : "");
+      set("promo-new-expires", promoExpiryMsToInput(promoExpiresAtMsOf(promo)));
+      const activeEl = document.getElementById("promo-new-active");
+      if (activeEl) activeEl.checked = promo.active !== false;
+      setPromoFormMode(promo);
+      document.getElementById("promo-form-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.cancelEditAdminPromo = function () { resetPromoForm(); };
+
     // v72: the admin promo list is session-memory only. This just purges
     // the legacy localStorage copy wherever admin promo actions run.
     function persistPromos() {
@@ -4768,6 +4827,21 @@
       }
     }
 
+    // v103 edit: field-only update — usedCount is deliberately NOT in the
+    // payload, so saving an edit can never roll back uses the Worker
+    // counted while the form was open.
+    async function updatePromoFieldsInFirestore(id, fields) {
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || !id) return false;
+        await fsCtx.updateDoc(fsCtx.doc(fsCtx.db, "razan_promos", id), fields);
+        return true;
+      } catch (e) {
+        console.warn("Firestore promo update error:", e.message);
+        return false;
+      }
+    }
+
     async function deletePromoFromFirestore(promo) {
       try {
         const fsCtx = await getFirestoreDb();
@@ -4788,17 +4862,52 @@
       finally { _adminPromoBusy = false; }
     };
     async function _addAdminPromoInner() {
-      const code = normalizePromoCode(document.getElementById("promo-new-code")?.value);
+      const editing = _editingPromoId
+        ? appState.promos.find(p => p.id === _editingPromoId) : null;
+      if (_editingPromoId && !editing) { resetPromoForm(); showToast("الكود اللي بتعدليه ما بقاش موجود — النموذج اتصفّر", "error"); return; }
+      const code = editing ? normalizePromoCode(editing.code)
+        : normalizePromoCode(document.getElementById("promo-new-code")?.value);
       const type = document.getElementById("promo-new-type")?.value === "fixed" ? "fixed" : "percent";
       const value = parseArabicNumber(document.getElementById("promo-new-value")?.value);
       const minOrder = Math.max(0, parseArabicNumber(document.getElementById("promo-new-min")?.value) || 0);
       const active = document.getElementById("promo-new-active")?.checked !== false;
+      // v103 limits: empty/0 max uses = unlimited; empty expiry = none.
+      const maxUsesRaw = String(document.getElementById("promo-new-max-uses")?.value || "").trim();
+      const maxUses = maxUsesRaw === "" ? 0 : parseArabicNumber(maxUsesRaw);
+      const expiresAt = promoExpiryInputToMs(document.getElementById("promo-new-expires")?.value);
       if (!code) { showToast("اكتبي كود الخصم الأول", "error"); return; }
       if (!/^[A-Z0-9_-]+$/.test(code)) { showToast("الكود لازم يكون حروف إنجليزية وأرقام بس (من غير مسافات)", "error"); return; }
       if (!(value > 0)) { showToast("اكتبي قيمة خصم أكبر من صفر", "error"); return; }
       if (type === "percent" && value > 90) { showToast("النسبة القصوى 90%", "error"); return; }
+      if (!Number.isInteger(maxUses) || maxUses < 0 || maxUses > 100000) {
+        showToast("حد الاستخدام لازم يكون عدد صحيح (فاضي أو صفر = بلا حد)", "error"); return;
+      }
+      if (Number.isNaN(expiresAt)) { showToast("تاريخ الانتهاء مش صالح — اختاري تاريخ أو سيبيه فاضي", "error"); return; }
+      if (expiresAt !== null && expiresAt < Date.now() &&
+          !(editing && promoExpiresAtMsOf(editing) === expiresAt)) {
+        showToast("تاريخ الانتهاء عدى خلاص — اختاري تاريخ جاي أو سيبيه فاضي لبلا انتهاء", "error"); return;
+      }
+      if (editing) {
+        const fields = { type, value, minOrder, active, maxUses, expiresAt, updatedAt: Date.now() };
+        const prev = { type: editing.type, value: editing.value, minOrder: editing.minOrder,
+          active: editing.active, maxUses: editing.maxUses, expiresAt: editing.expiresAt };
+        Object.assign(editing, fields);
+        persistPromos(); renderAdminPromosList();
+        const _editSaved = await updatePromoFieldsInFirestore(editing.id, fields);
+        if (!_editSaved) {
+          Object.assign(editing, prev);
+          persistPromos(); renderAdminPromosList();
+          showToast("تعذر حفظ تعديل كود الخصم في Firestore — رجع زي ما كان، جربي تاني", "error");
+          return;
+        }
+        resetPromoForm();
+        renderAdminPromosList();
+        showToast(`تم حفظ تعديل كود الخصم ${code}`);
+        return;
+      }
       if (findPromo(code)) { showToast("الكود ده موجود بالفعل — اختاري كود تاني", "error"); return; }
-      const promo = { id: "promo-" + code.toLowerCase(), code, type, value, minOrder, active, createdAt: Date.now() };
+      const promo = { id: "promo-" + code.toLowerCase(), code, type, value, minOrder, active,
+        maxUses, expiresAt, usedCount: 0, createdAt: Date.now() };
       appState.promos.unshift(promo);
       persistPromos();
       const _promoSaved = await syncPromoToFirestore(promo, true);
@@ -4808,9 +4917,7 @@
         showToast("تعذر حفظ كود الخصم في Firestore أو الكود موجود من أدمن تاني — ما اتضافش، جربي تاني", "error");
         return;
       }
-      ["promo-new-code", "promo-new-value"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      const minEl = document.getElementById("promo-new-min");
-      if (minEl) minEl.value = "0";
+      resetPromoForm();
       renderAdminPromosList();
       showToast(`تمت إضافة كود الخصم ${code}`);
     };
@@ -4823,6 +4930,7 @@
     };
     async function _deleteAdminPromoInner(id) {
       const _promo = (appState.promos||[]).find(x=>x.id===id); if (!window.confirm(`حذف كود الخصم ${_promo?.code||""} نهائيًا؟`)) return;
+      if (_editingPromoId === id) resetPromoForm();
       const _removedIdx = appState.promos.findIndex(p => p.id === id);
       const removed = appState.promos[_removedIdx];
       const _prevAppliedPromo = appState.appliedPromoCode;
@@ -6043,8 +6151,10 @@
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-plum" dir="ltr">${escapeHtml(p.code)}</div>
             <div class="text-[11px] text-plum-muted">${p.type === "percent" ? `خصم ${Number(p.value) || 0}%` : `خصم ${Number(p.value) || 0} ج.م`}${Number(p.minOrder) > 0 ? ` • حد أدنى ${Number(p.minOrder)} ج.م` : ""} • ${p.active ? "مفعّل" : "متوقف"}</div>
+            <div class="text-[11px] text-plum-muted">${escapeHtml(promoLimitsLabel(p))}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editAdminPromo('${escapeJsStr(p.id)}')" class="px-3 py-1.5 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum cursor-pointer">تعديل</button>
             <button type="button" onclick="toggleAdminPromo('${escapeJsStr(p.id)}')" class="px-3 py-1.5 rounded-full bg-white border border-blush-border text-[11px] font-bold text-plum cursor-pointer">${p.active ? "إيقاف" : "تفعيل"}</button>
             <button type="button" onclick="deleteAdminPromo('${escapeJsStr(p.id)}')" class="px-3 py-1.5 rounded-full bg-white border border-red-200 text-[11px] font-bold text-red-600 cursor-pointer">حذف</button>
           </div>
@@ -11291,6 +11401,47 @@
       return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${s.chip}">${s.label}</span>`;
     }
 
+    // v103: return (delta -1, admin cancel) or re-count (delta +1,
+    // un-cancel) this order's promo use, atomically with the order's
+    // promoUseRestored flag in ONE Firestore transaction — the flag is
+    // re-read inside the transaction, so racing the Worker's 24h expiry
+    // or a second admin can never decrement/increment twice. Only orders
+    // the Worker actually counted (promoUseCounted) take part; a deleted
+    // promo doc just flips the flag. Returns true when settled (including
+    // nothing-to-do), false when the transaction could not be confirmed.
+    async function adjustPromoUseForOrder(order, delta) {
+      if (!order || order.promoUseCounted !== true || !order.promoId) return true;
+      if (delta < 0 && order.promoUseRestored === true) return true;
+      if (delta > 0 && order.promoUseRestored !== true) return true;
+      try {
+        const fsCtx = await getFirestoreDb();
+        if (!fsCtx || typeof fsCtx.runTransaction !== "function") return false;
+        const orderDocId = String(order.id || "").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const orderRef = fsCtx.doc(fsCtx.db, "razan_orders", orderDocId);
+        const promoRef = fsCtx.doc(fsCtx.db, "razan_promos", String(order.promoId));
+        const settled = await fsCtx.runTransaction(fsCtx.db, async tx => {
+          const orderSnap = await tx.get(orderRef);
+          if (!orderSnap.exists()) return false;
+          const cloud = orderSnap.data() || {};
+          if (cloud.promoUseCounted !== true) return true;
+          if (delta < 0 && cloud.promoUseRestored === true) return true;
+          if (delta > 0 && cloud.promoUseRestored !== true) return true;
+          const promoSnap = await tx.get(promoRef);
+          if (promoSnap.exists()) {
+            const used = Math.max(0, Math.floor(Number(promoSnap.data()?.usedCount) || 0));
+            tx.update(promoRef, { usedCount: Math.max(0, used + delta) });
+          }
+          tx.update(orderRef, { promoUseRestored: delta < 0, updatedAt: Date.now() });
+          return true;
+        });
+        if (settled) order.promoUseRestored = delta < 0;
+        return !!settled;
+      } catch (e) {
+        console.warn("Firestore promo use adjust error:", e.message);
+        return false;
+      }
+    }
+
     window.setOrderStatus = async function (id, status) {
       if (_orderBusy(id)) { showToast("فيه عملية شغالة على الطلب ده — استني تخلص وحاولي تاني", "error"); renderAdminOrdersList(); return; }
       _orderMutating.add(id);
@@ -11412,6 +11563,24 @@
         renderAdminProductsList();
         renderProductsGrid();
         updateLowStockAlerts();
+      }
+      // v103 promo use: mirrors the stock rule — cancelling from
+      // pending/confirmed without a Bosta shipment returns the use;
+      // shipped/delivered cancels keep it counted (benefit already out).
+      // Un-cancelling re-counts it even if the code has since expired or
+      // filled up: the discount was promised on this real order, and the
+      // admin reviving it is a deliberate business decision. Deleting an
+      // order does NOT return a use — cancel first, then delete.
+      if (status === "cancelled" && ["pending", "confirmed"].includes(prevStatus) && !order.bostaTrackingNumber) {
+        if (!(await adjustPromoUseForOrder(order, -1))) {
+          stockNote += "، بس إرجاع مرة كود الخصم ما اتأكدش — راجعي عدّاد الكود يدويًا";
+        }
+        persistData();
+      } else if (leavingCancelled) {
+        if (!(await adjustPromoUseForOrder(order, +1))) {
+          stockNote += "، بس إعادة عدّ مرة كود الخصم ما اتأكدتش — راجعي عدّاد الكود يدويًا";
+        }
+        persistData();
       }
       const trackingOk = await saveTrackingDoc(order);
       showToast(trackingOk
